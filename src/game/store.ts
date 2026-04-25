@@ -76,5 +76,5 @@ export const useGameStore = create<GameStoreState>()(
 
 export function getEngineSettings(): GameSettings {
   const s = useGameStore.getState();
-  return { difficulty: s.difficulty, sensitivity: s.sensitivity, reducedFx: s.reducedFx };
+  return { difficulty: s.difficulty, sensitivity: s.sensitivity, reducedFx: s.reducedFx, vibrate: s.vibrate };
 }

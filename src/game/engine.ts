@@ -31,6 +31,7 @@ export interface GameSettings {
   difficulty: Difficulty;
   sensitivity: number; // 0.6..1.6 multiplier for swipe distance threshold
   reducedFx: boolean;
+  vibrate: boolean;
 }
 
 export interface GameCallbacks {
@@ -547,7 +548,7 @@ export class GameEngine {
     sfx.hit();
     this.shakeAmt = 14;
     this.shakeT = 0.35;
-    if ("vibrate" in navigator) navigator.vibrate(80);
+    if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(80);
     if (this.dogGap <= MIN_DOG_GAP) this.gameOver();
   }
 
@@ -555,7 +556,7 @@ export class GameEngine {
     this.running = false;
     cancelAnimationFrame(this.raf);
     sfx.gameover();
-    if ("vibrate" in navigator) navigator.vibrate([40, 60, 80]);
+    if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate([40, 60, 80]);
     this.cb.onGameOver(Math.floor(this.distance), this.collected);
   }
 
