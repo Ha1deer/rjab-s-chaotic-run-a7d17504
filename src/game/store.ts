@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Lang } from "./i18n";
+import type { Difficulty, GameSettings } from "./engine";
 
 export type SkinId = "classic" | "football" | "groom" | "tourist";
 
@@ -18,12 +19,21 @@ interface GameStoreState {
   ownedSkins: SkinId[];
   equippedSkin: SkinId;
   muted: boolean;
+  // gameplay settings
+  difficulty: Difficulty;
+  sensitivity: number; // 0.6 to 1.6 — lower = easier swipe
+  reducedFx: boolean;
+  vibrate: boolean;
   setLang: (l: Lang) => void;
   addCoins: (n: number) => void;
   setHighScore: (n: number) => void;
   buySkin: (id: SkinId) => boolean;
   equipSkin: (id: SkinId) => void;
   toggleMuted: () => void;
+  setDifficulty: (d: Difficulty) => void;
+  setSensitivity: (n: number) => void;
+  setReducedFx: (v: boolean) => void;
+  setVibrate: (v: boolean) => void;
 }
 
 export const useGameStore = create<GameStoreState>()(
@@ -35,6 +45,10 @@ export const useGameStore = create<GameStoreState>()(
       ownedSkins: ["classic"],
       equippedSkin: "classic",
       muted: false,
+      difficulty: "normal",
+      sensitivity: 1.0,
+      reducedFx: false,
+      vibrate: true,
       setLang: (lang) => set({ lang }),
       addCoins: (n) => set((s) => ({ coins: s.coins + n })),
       setHighScore: (n) => set((s) => ({ highScore: Math.max(s.highScore, n) })),
@@ -51,7 +65,16 @@ export const useGameStore = create<GameStoreState>()(
         if (get().ownedSkins.includes(id)) set({ equippedSkin: id });
       },
       toggleMuted: () => set((s) => ({ muted: !s.muted })),
+      setDifficulty: (difficulty) => set({ difficulty }),
+      setSensitivity: (sensitivity) => set({ sensitivity }),
+      setReducedFx: (reducedFx) => set({ reducedFx }),
+      setVibrate: (vibrate) => set({ vibrate }),
     }),
-    { name: "ejrii-rjab-store" }
+    { name: "ejrii-rjab-store", version: 2 }
   )
 );
+
+export function getEngineSettings(): GameSettings {
+  const s = useGameStore.getState();
+  return { difficulty: s.difficulty, sensitivity: s.sensitivity, reducedFx: s.reducedFx, vibrate: s.vibrate };
+}

@@ -1,9 +1,16 @@
 import { sfx } from "./audio";
 
-import rjabRunImg from "@/assets/rjab-run.png";
+import rjabRun1 from "@/assets/rjab-run-1.png";
+import rjabRun2 from "@/assets/rjab-run-2.png";
+import rjabRun3 from "@/assets/rjab-run-3.png";
+import rjabRun4 from "@/assets/rjab-run-4.png";
 import rjabJumpImg from "@/assets/rjab-jump.png";
 import rjabSlideImg from "@/assets/rjab-slide.png";
-import dogImg from "@/assets/dog.png";
+
+import dog1 from "@/assets/dog-1.png";
+import dog2 from "@/assets/dog-2.png";
+import dog3 from "@/assets/dog-3.png";
+
 import binImg from "@/assets/obstacle-bin.png";
 import scooterImg from "@/assets/obstacle-scooter.png";
 import barrierImg from "@/assets/obstacle-barrier.png";
@@ -18,11 +25,21 @@ import midImg from "@/assets/bg-midground.png";
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
 
+export type Difficulty = "chill" | "normal" | "hard";
+
+export interface GameSettings {
+  difficulty: Difficulty;
+  sensitivity: number; // 0.6..1.6 multiplier for swipe distance threshold
+  reducedFx: boolean;
+  vibrate: boolean;
+}
+
 export interface GameCallbacks {
   onScore: (score: number, coins: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
   getSkinFilter: () => string;
+  getSettings: () => GameSettings;
 }
 
 interface Obstacle {
@@ -34,15 +51,26 @@ interface Coin { x: number; y: number; collected: boolean; pulse: number; }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; }
 interface FloatText { x: number; y: number; vy: number; life: number; text: string; color: string; }
 
-const GROUND_RATIO = 0.82; // fraction of canvas height where ground sits
-const PLAYER_W = 90;
-const PLAYER_H = 110;
-const PLAYER_X = 120;
-const GRAVITY = 2400;
-const JUMP_VEL = -1050;
-const DOG_BASE_X = 20;
-const MAX_DOG_GAP = 240;
-const MIN_DOG_GAP = 30; // closer = caught
+// ---------- constants ----------
+const GROUND_RATIO = 0.82;
+const PLAYER_W = 96;
+const PLAYER_H = 116;
+const PLAYER_X = 130;
+const GRAVITY = 2600;
+const JUMP_VEL = -1080;
+const JUMP_CUT = -380; // variable jump cap when released
+const COYOTE_TIME = 0.12;
+const JUMP_BUFFER = 0.16;
+const DOG_BASE_X = 16;
+const MAX_DOG_GAP = 260;
+const MIN_DOG_GAP = 26;
+
+// difficulty tuning
+const DIFFICULTY_TUNING: Record<Difficulty, { startSpeed: number; maxSpeed: number; spawnMul: number; gapDecay: number }> = {
+  chill: { startSpeed: 460, maxSpeed: 900, spawnMul: 1.25, gapDecay: 50 },
+  normal: { startSpeed: 540, maxSpeed: 1100, spawnMul: 1.0, gapDecay: 70 },
+  hard: { startSpeed: 640, maxSpeed: 1300, spawnMul: 0.8, gapDecay: 95 },
+};
 
 function loadImage(src: string): HTMLImageElement {
   const img = new Image();
@@ -62,11 +90,12 @@ export class GameEngine {
   // world
   private width = 800;
   private height = 450;
-  private speed = 540; // px/s
+  private speed = 540;
   private maxSpeed = 1100;
   private bgX = 0;
   private midX = 0;
   private groundX = 0;
+  private timeAlive = 0;
 
   // player
   private px = PLAYER_X;
@@ -76,11 +105,22 @@ export class GameEngine {
   private isSliding = false;
   private slideTimer = 0;
   private hurtTimer = 0;
+  private coyoteTimer = 0;
+  private jumpBuffer = 0;
+  private runFrameTimer = 0;
+  private runFrame = 0;
+  private dogFrameTimer = 0;
+  private dogFrame = 0;
+
+  // shake
+  private shakeAmt = 0;
+  private shakeT = 0;
 
   // dog
   private dogGap = MAX_DOG_GAP;
   private dogBob = 0;
   private barkTimer = 0;
+  private dogShowBark = 0;
 
   // entities
   private obstacles: Obstacle[] = [];
@@ -102,15 +142,19 @@ export class GameEngine {
   private waterAlpha = 0;
 
   // stats
-  private distance = 0; // meters
+  private distance = 0;
   private collected = 0;
+
+  // cached gradients
+  private skyGradient: CanvasGradient | null = null;
+  private skyGradientH = 0;
 
   // assets
   private imgs = {
-    run: loadImage(rjabRunImg),
+    runFrames: [loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4)],
     jump: loadImage(rjabJumpImg),
     slide: loadImage(rjabSlideImg),
-    dog: loadImage(dogImg),
+    dogFrames: [loadImage(dog1), loadImage(dog2), loadImage(dog3)],
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     barrier: loadImage(barrierImg),
@@ -125,7 +169,7 @@ export class GameEngine {
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
-    const c = canvas.getContext("2d");
+    const c = canvas.getContext("2d", { alpha: false });
     if (!c) throw new Error("No 2D context");
     this.ctx = c;
     this.cb = cb;
@@ -133,23 +177,28 @@ export class GameEngine {
   }
 
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 1.5 for perf
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width;
     this.height = rect.height;
-    this.canvas.width = Math.floor(rect.width * dpr);
-    this.canvas.height = Math.floor(rect.height * dpr);
+    this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.skyGradient = null; // invalidate cached gradient
   }
 
   private get groundY() { return this.height * GROUND_RATIO; }
 
   start() {
+    const tuning = DIFFICULTY_TUNING[this.cb.getSettings().difficulty];
     this.running = true;
     this.paused = false;
     this.last = performance.now();
-    this.speed = 540;
+    this.speed = tuning.startSpeed;
+    this.maxSpeed = tuning.maxSpeed;
     this.distance = 0;
+    this.timeAlive = 0;
     this.collected = 0;
     this.dogGap = MAX_DOG_GAP;
     this.obstacles = [];
@@ -168,6 +217,14 @@ export class GameEngine {
     this.isSliding = false;
     this.hurtTimer = 0;
     this.waterAlpha = 0;
+    this.shakeAmt = 0;
+    this.shakeT = 0;
+    this.runFrame = 0;
+    this.runFrameTimer = 0;
+    this.dogFrame = 0;
+    this.dogFrameTimer = 0;
+    this.coyoteTimer = 0;
+    this.jumpBuffer = 0;
     cancelAnimationFrame(this.raf);
     this.loop(this.last);
   }
@@ -178,20 +235,41 @@ export class GameEngine {
   }
 
   pause() { this.paused = true; }
-  resume() { if (this.running) { this.paused = false; this.last = performance.now(); this.loop(this.last); } }
+  resume() {
+    if (this.running) {
+      this.paused = false;
+      this.last = performance.now();
+      this.loop(this.last);
+    }
+  }
 
   jump() {
     if (!this.running || this.paused) return;
-    if (!this.isJumping && !this.isSliding) {
-      this.vy = JUMP_VEL;
-      this.isJumping = true;
-      sfx.jump();
+    // buffer the jump if airborne briefly
+    this.jumpBuffer = JUMP_BUFFER;
+    if (this.isSliding) {
+      // slide-cancel with jump
+      this.isSliding = false;
+      this.slideTimer = 0;
+    }
+  }
+
+  /** Called when jump key/touch is released — for variable jump height */
+  jumpRelease() {
+    if (!this.running || this.paused) return;
+    if (this.isJumping && this.vy < JUMP_CUT) {
+      this.vy = JUMP_CUT;
     }
   }
 
   slide() {
     if (!this.running || this.paused) return;
-    if (!this.isJumping && !this.isSliding) {
+    if (this.isJumping) {
+      // slam down if airborne
+      this.vy = Math.max(this.vy, 1500);
+      return;
+    }
+    if (!this.isSliding) {
       this.isSliding = true;
       this.slideTimer = 0.7;
       sfx.slide();
@@ -208,13 +286,34 @@ export class GameEngine {
     this.raf = requestAnimationFrame(this.loop);
   };
 
+  private tryJump() {
+    if (this.jumpBuffer > 0 && (this.coyoteTimer > 0 || !this.isJumping)) {
+      const onGround = this.coyoteTimer > 0 || (!this.isJumping && this.py >= this.groundY - PLAYER_H - 0.5);
+      if (onGround) {
+        this.vy = JUMP_VEL;
+        this.isJumping = true;
+        this.coyoteTimer = 0;
+        this.jumpBuffer = 0;
+        sfx.jump();
+        // little dust burst
+        for (let i = 0; i < 6; i++) {
+          this.particles.push({
+            x: this.px + 30, y: this.groundY - 4,
+            vx: -120 - Math.random() * 80, vy: -20 - Math.random() * 80,
+            life: 0.45, max: 0.45, color: "rgba(220,180,130,0.85)", size: 3 + Math.random() * 4,
+          });
+        }
+      }
+    }
+  }
+
   private update(dt: number) {
-    // speed scales over time, reduced by police event
+    this.timeAlive += dt;
     const speedMul = this.activeEvent === "police" ? 0.55 : 1;
     this.speed = Math.min(this.maxSpeed, this.speed + dt * 8);
     const s = this.speed * speedMul;
 
-    // distance (1 meter per 40 px)
+    // distance (~1m per 40px)
     this.distance += (s * dt) / 40;
 
     // parallax
@@ -222,14 +321,31 @@ export class GameEngine {
     this.midX = (this.midX - s * dt * 0.45) % this.width;
     this.groundX = (this.groundX - s * dt) % 80;
 
-    // player physics
+    // jump buffer/coyote
+    this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    if (!this.isJumping) this.coyoteTimer = COYOTE_TIME;
+    else this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    this.tryJump();
+
+    // physics
     this.vy += GRAVITY * dt;
     this.py += this.vy * dt;
     const floorY = this.groundY - (this.isSliding ? PLAYER_H * 0.45 : PLAYER_H);
     if (this.py >= floorY) {
+      const wasJumping = this.isJumping;
       this.py = floorY;
       this.vy = 0;
       this.isJumping = false;
+      if (wasJumping) {
+        // landing dust
+        for (let i = 0; i < 5; i++) {
+          this.particles.push({
+            x: this.px + 30 + (Math.random() - 0.5) * 30, y: this.groundY - 4,
+            vx: (Math.random() - 0.5) * 200, vy: -30 - Math.random() * 40,
+            life: 0.35, max: 0.35, color: "rgba(220,180,130,0.7)", size: 3 + Math.random() * 3,
+          });
+        }
+      }
     }
     if (this.isSliding) {
       this.slideTimer -= dt;
@@ -237,16 +353,39 @@ export class GameEngine {
     }
     if (this.hurtTimer > 0) this.hurtTimer -= dt;
 
-    // dog gap recovers slowly with survival
+    // shake decay
+    if (this.shakeT > 0) {
+      this.shakeT -= dt;
+      this.shakeAmt = Math.max(0, this.shakeAmt - dt * 30);
+    } else {
+      this.shakeAmt = 0;
+    }
+
+    // run animation cycle (faster with speed)
+    const cyclePerSec = 6 + (this.speed - 460) / 200;
+    this.runFrameTimer += dt * cyclePerSec;
+    if (this.runFrameTimer >= 1) {
+      this.runFrameTimer -= 1;
+      this.runFrame = (this.runFrame + 1) % 4;
+    }
+    // dog gallop (3 frames at slightly higher speed)
+    this.dogFrameTimer += dt * (cyclePerSec * 1.1);
+    if (this.dogFrameTimer >= 1) {
+      this.dogFrameTimer -= 1;
+      this.dogFrame = (this.dogFrame + 1) % 3;
+    }
+
+    // dog gap recovers
     this.dogGap = Math.min(MAX_DOG_GAP, this.dogGap + dt * 6);
     this.dogBob += dt * 12;
     this.barkTimer -= dt;
+    this.dogShowBark = Math.max(0, this.dogShowBark - dt);
     if (this.barkTimer <= 0) {
       this.barkTimer = 3 + Math.random() * 3;
+      this.dogShowBark = 0.7;
       sfx.bark();
     }
 
-    // dog catches player
     if (this.dogGap <= MIN_DOG_GAP) {
       this.gameOver();
       return;
@@ -254,14 +393,15 @@ export class GameEngine {
 
     // spawn obstacles
     this.spawnTimer += dt;
+    const spawnMul = DIFFICULTY_TUNING[this.cb.getSettings().difficulty].spawnMul;
     if (this.spawnTimer >= this.nextSpawn && this.activeEvent !== "wedding") {
       this.spawnTimer = 0;
       const difficulty = Math.min(1, this.distance / 800);
-      this.nextSpawn = 1.4 - 0.7 * difficulty + Math.random() * 0.5;
+      this.nextSpawn = (1.4 - 0.7 * difficulty + Math.random() * 0.5) * spawnMul;
       this.spawnObstacle();
     }
 
-    // spawn coins
+    // coins
     this.coinTimer += dt;
     if (this.coinTimer > 0.9 + Math.random() * 0.6) {
       this.coinTimer = 0;
@@ -284,36 +424,33 @@ export class GameEngine {
       this.triggerRandomEvent();
     }
 
-    // move/clean obstacles
     for (const o of this.obstacles) o.x -= s * dt;
     this.obstacles = this.obstacles.filter((o) => o.x + o.w > -50);
 
-    // move/clean coins
     for (const c of this.coins) { c.x -= s * dt; c.pulse += dt * 6; }
     this.coins = this.coins.filter((c) => c.x > -40 && !c.collected);
 
-    // particles
+    // particles (cap)
     for (const p of this.particles) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.life -= dt;
     }
     this.particles = this.particles.filter((p) => p.life > 0);
+    if (this.particles.length > 80) this.particles.length = 80;
 
-    // floats
     for (const f of this.floats) { f.y += f.vy * dt; f.life -= dt; }
     this.floats = this.floats.filter((f) => f.life > 0);
 
-    // collisions
     this.handleCollisions();
 
-    // dust
-    if (!this.isJumping && Math.random() < 0.3) {
+    // running dust trail (lighter)
+    if (!this.isJumping && !this.cb.getSettings().reducedFx && Math.random() < 0.25) {
       this.particles.push({
-        x: this.px + 10, y: this.groundY - 4, vx: -100 - Math.random() * 80, vy: -40 - Math.random() * 60,
-        life: 0.4, max: 0.4, color: "rgba(180,140,90,0.7)", size: 4 + Math.random() * 4,
+        x: this.px + 14, y: this.groundY - 2,
+        vx: -60 - Math.random() * 80, vy: -20 - Math.random() * 30,
+        life: 0.3, max: 0.3, color: "rgba(220,180,130,0.55)", size: 3 + Math.random() * 3,
       });
     }
 
-    // emit score
     this.cb.onScore(Math.floor(this.distance), this.collected);
   }
 
@@ -323,8 +460,7 @@ export class GameEngine {
       { img: this.imgs.scooter, w: 110, h: 75, type: "ground" },
       { img: this.imgs.barrier, w: 130, h: 65, type: "ground" },
     ];
-    // overhead (slide-under) appears more often as difficulty rises
-    if (this.distance > 150 && Math.random() < 0.35) {
+    if (this.distance > 120 && Math.random() < 0.32) {
       types.push({ img: this.imgs.laundry, w: 180, h: 90, type: "overhead" });
     }
     const t = types[Math.floor(Math.random() * types.length)];
@@ -336,7 +472,7 @@ export class GameEngine {
 
   private spawnCoinArc() {
     const count = 4 + Math.floor(Math.random() * 4);
-    const baseY = this.groundY - 80 - Math.random() * 100;
+    const baseY = this.groundY - 80 - Math.random() * 110;
     const arc = Math.random() > 0.5;
     for (let i = 0; i < count; i++) {
       const x = this.width + 40 + i * 50;
@@ -356,7 +492,6 @@ export class GameEngine {
     if (e === "wedding") {
       this.eventTimer = 4;
       this.weddingX = this.width + 100;
-      // wedding cluster: 3 ground obstacles spaced
       for (let i = 0; i < 3; i++) {
         const t = i % 2 === 0 ? this.imgs.bin : this.imgs.barrier;
         const w = i % 2 === 0 ? 70 : 130;
@@ -368,32 +503,31 @@ export class GameEngine {
 
   private playerBox() {
     if (this.isSliding) return { x: this.px + 5, y: this.py + 30, w: PLAYER_W + 10, h: PLAYER_H * 0.45 - 5 };
-    return { x: this.px + 18, y: this.py + 8, w: PLAYER_W - 36, h: PLAYER_H - 16 };
+    return { x: this.px + 22, y: this.py + 10, w: PLAYER_W - 44, h: PLAYER_H - 18 };
   }
 
   private handleCollisions() {
     const pb = this.playerBox();
-    // coins
     for (const c of this.coins) {
       if (c.collected) continue;
       const dx = c.x - (pb.x + pb.w / 2);
       const dy = c.y - (pb.y + pb.h / 2);
-      if (dx * dx + dy * dy < 40 * 40) {
+      if (dx * dx + dy * dy < 42 * 42) {
         c.collected = true;
         this.collected++;
         sfx.coin();
-        this.floats.push({ x: c.x, y: c.y, vy: -80, life: 0.8, text: "+1", color: "hsl(45 100% 55%)" });
-        // sparkle
-        for (let i = 0; i < 6; i++) {
-          this.particles.push({
-            x: c.x, y: c.y,
-            vx: (Math.random() - 0.5) * 200, vy: (Math.random() - 0.5) * 200,
-            life: 0.5, max: 0.5, color: "hsl(45 100% 60%)", size: 3,
-          });
+        this.floats.push({ x: c.x, y: c.y, vy: -80, life: 0.8, text: "+1", color: "hsl(45 100% 65%)" });
+        if (!this.cb.getSettings().reducedFx) {
+          for (let i = 0; i < 6; i++) {
+            this.particles.push({
+              x: c.x, y: c.y,
+              vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.5) * 220,
+              life: 0.5, max: 0.5, color: "hsl(45 100% 65%)", size: 3,
+            });
+          }
         }
       }
     }
-    // obstacles
     if (this.hurtTimer > 0) return;
     for (const o of this.obstacles) {
       if (this.boxesOverlap(pb, o)) {
@@ -409,10 +543,12 @@ export class GameEngine {
 
   private hit() {
     this.hurtTimer = 1;
-    this.dogGap = Math.max(MIN_DOG_GAP - 1, this.dogGap - 70);
+    this.dogGap = Math.max(MIN_DOG_GAP - 1, this.dogGap - DIFFICULTY_TUNING[this.cb.getSettings().difficulty].gapDecay);
     this.speed = Math.max(380, this.speed * 0.75);
     sfx.hit();
-    if ("vibrate" in navigator) navigator.vibrate(80);
+    this.shakeAmt = 14;
+    this.shakeT = 0.35;
+    if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(80);
     if (this.dogGap <= MIN_DOG_GAP) this.gameOver();
   }
 
@@ -420,38 +556,68 @@ export class GameEngine {
     this.running = false;
     cancelAnimationFrame(this.raf);
     sfx.gameover();
-    if ("vibrate" in navigator) navigator.vibrate([40, 60, 80]);
+    if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate([40, 60, 80]);
     this.cb.onGameOver(Math.floor(this.distance), this.collected);
   }
 
   // ---------- render ----------
   private render() {
     const ctx = this.ctx;
-    ctx.clearRect(0, 0, this.width, this.height);
 
-    // sky gradient
-    const g = ctx.createLinearGradient(0, 0, 0, this.height);
-    g.addColorStop(0, "hsl(200, 90%, 75%)");
-    g.addColorStop(1, "hsl(35, 100%, 80%)");
-    ctx.fillStyle = g;
+    // shake offset
+    let sx = 0, sy = 0;
+    if (this.shakeAmt > 0) {
+      sx = (Math.random() - 0.5) * this.shakeAmt;
+      sy = (Math.random() - 0.5) * this.shakeAmt;
+    }
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    // sunset sky (cached)
+    if (!this.skyGradient || this.skyGradientH !== this.height) {
+      const g = ctx.createLinearGradient(0, 0, 0, this.height);
+      g.addColorStop(0, "#2d1b4e");      // deep purple top
+      g.addColorStop(0.25, "#7a1f5a");   // magenta
+      g.addColorStop(0.55, "#e0421f");   // red-orange
+      g.addColorStop(0.78, "#ffa524");   // amber
+      g.addColorStop(1, "#ffd97a");      // gold near horizon
+      this.skyGradient = g;
+      this.skyGradientH = this.height;
+    }
+    ctx.fillStyle = this.skyGradient;
+    ctx.fillRect(-20, -20, this.width + 40, this.height + 40);
+
+    // sun glow
+    const sunY = this.height * 0.55;
+    const sunR = Math.min(this.width, this.height) * 0.18;
+    const glow = ctx.createRadialGradient(this.width * 0.35, sunY, sunR * 0.3, this.width * 0.35, sunY, sunR * 2.5);
+    glow.addColorStop(0, "rgba(255,220,130,0.55)");
+    glow.addColorStop(1, "rgba(255,120,40,0)");
+    ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background (parallax slow)
+    // background medina (parallax slow)
     this.drawTiled(this.imgs.bg, this.bgX, 0, this.height * 0.95);
     // midground (parallax mid)
     this.drawTiled(this.imgs.mid, this.midX, this.groundY - 220, 240);
 
-    // ground
-    ctx.fillStyle = "hsl(25, 30%, 35%)";
-    ctx.fillRect(0, this.groundY, this.width, this.height - this.groundY);
-    // road stripes
-    ctx.fillStyle = "hsl(45, 95%, 60%)";
+    // road
+    ctx.fillStyle = "#3a2415"; // warm dark earth
+    ctx.fillRect(-20, this.groundY, this.width + 40, this.height - this.groundY + 20);
+    // road glow at horizon
+    const roadGlow = ctx.createLinearGradient(0, this.groundY, 0, this.groundY + 80);
+    roadGlow.addColorStop(0, "rgba(255,150,60,0.35)");
+    roadGlow.addColorStop(1, "rgba(255,150,60,0)");
+    ctx.fillStyle = roadGlow;
+    ctx.fillRect(0, this.groundY, this.width, 80);
+    // stripes
+    ctx.fillStyle = "#ffcc4a";
     for (let x = this.groundX; x < this.width; x += 80) {
-      ctx.fillRect(x, this.groundY + 28, 40, 6);
+      ctx.fillRect(x, this.groundY + 30, 40, 6);
     }
-    // ground edge highlight
-    ctx.fillStyle = "hsl(28, 45%, 45%)";
-    ctx.fillRect(0, this.groundY, this.width, 6);
+    // edge highlight
+    ctx.fillStyle = "#5a3520";
+    ctx.fillRect(-20, this.groundY, this.width + 40, 5);
 
     // wedding decoration in front of cluster
     if (this.activeEvent === "wedding" && this.imgs.wedding.complete) {
@@ -462,8 +628,8 @@ export class GameEngine {
     // coins
     for (const c of this.coins) {
       if (c.collected || !this.imgs.coin.complete) continue;
-      const s = 36 + Math.sin(c.pulse) * 4;
-      ctx.drawImage(this.imgs.coin, c.x - s / 2, c.y - s / 2, s, s);
+      const sz = 36 + Math.sin(c.pulse) * 4;
+      ctx.drawImage(this.imgs.coin, c.x - sz / 2, c.y - sz / 2, sz, sz);
     }
 
     // obstacles
@@ -475,7 +641,7 @@ export class GameEngine {
     // dog (behind player)
     this.drawDog();
 
-    // cat (event)
+    // cat
     if (this.activeEvent === "cat" && this.imgs.cat.complete) {
       ctx.drawImage(this.imgs.cat, this.catX, this.groundY - 60, 70, 60);
     }
@@ -483,7 +649,7 @@ export class GameEngine {
     // player
     this.drawPlayer();
 
-    // police above (event indicator)
+    // police above
     if (this.activeEvent === "police" && this.imgs.police.complete) {
       const px = this.width - 130;
       ctx.drawImage(this.imgs.police, px, this.groundY - 130, 110, 130);
@@ -512,11 +678,10 @@ export class GameEngine {
     }
     ctx.globalAlpha = 1;
 
-    // water splash overlay
+    // water overlay
     if (this.waterAlpha > 0) {
       ctx.fillStyle = `rgba(120, 180, 230, ${this.waterAlpha * 0.55})`;
       ctx.fillRect(0, 0, this.width, this.height);
-      // droplets
       ctx.fillStyle = `rgba(255,255,255,${this.waterAlpha * 0.8})`;
       for (let i = 0; i < 25; i++) {
         const x = ((i * 73) % this.width);
@@ -524,10 +689,12 @@ export class GameEngine {
         ctx.fillRect(x, y, 3, 18);
       }
     }
+
+    ctx.restore();
   }
 
   private drawTiled(img: HTMLImageElement, offset: number, y: number, h: number) {
-    if (!img.complete) return;
+    if (!img.complete || !img.naturalWidth) return;
     const aspect = img.width / img.height;
     const w = h * aspect;
     let x = offset;
@@ -545,54 +712,89 @@ export class GameEngine {
   }
 
   private drawDog() {
-    if (!this.imgs.dog.complete) return;
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
     const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6;
-    const bob = Math.sin(this.dogBob) * 6;
-    const w = 95, h = 80;
+    const bob = Math.sin(this.dogBob) * 5;
+    const w = 100, h = 88;
+    const frame = this.imgs.dogFrames[this.dogFrame];
+    if (!frame.complete) return;
     ctx.save();
     if (distracted) {
-      // dog turning to chase cat — flip
       ctx.translate(dogX + w, this.groundY - h + bob);
       ctx.scale(-1, 1);
-      ctx.drawImage(this.imgs.dog, 0, 0, w, h);
+      ctx.drawImage(frame, 0, 0, w, h);
     } else {
-      ctx.drawImage(this.imgs.dog, dogX, this.groundY - h + bob, w, h);
+      ctx.drawImage(frame, dogX, this.groundY - h + bob, w, h);
     }
     ctx.restore();
 
-    // bark text bubble occasionally
-    if (this.barkTimer > 2.7) {
+    // bark bubble while showing
+    if (this.dogShowBark > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, this.dogShowBark / 0.7);
       ctx.font = "bold 18px Bangers, Fredoka";
       ctx.fillStyle = "white";
       ctx.strokeStyle = "black";
       ctx.lineWidth = 3;
       ctx.textAlign = "left";
-      const bx = dogX + 50, by = this.groundY - h - 10 + bob;
+      const bx = dogX + 60, by = this.groundY - h - 12 + bob;
       ctx.beginPath();
-      ctx.ellipse(bx + 25, by - 8, 32, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx + 30, by - 8, 38, 18, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "black";
-      ctx.fillText("WOOF!", bx, by - 4);
+      ctx.fillText("WOOF!", bx + 4, by - 2);
+      ctx.restore();
     }
   }
 
   private drawPlayer() {
     const ctx = this.ctx;
-    let img = this.imgs.run;
+    let img: HTMLImageElement;
     let w = PLAYER_W, h = PLAYER_H;
-    if (this.isSliding) { img = this.imgs.slide; w = PLAYER_W + 30; h = PLAYER_H * 0.55; }
-    else if (this.isJumping) { img = this.imgs.jump; }
+    let yOffset = 0;
+    if (this.isSliding) {
+      img = this.imgs.slide;
+      w = PLAYER_W + 30;
+      h = PLAYER_H * 0.55;
+    } else if (this.isJumping) {
+      img = this.imgs.jump;
+      // slight rotation based on vertical velocity
+    } else {
+      img = this.imgs.runFrames[this.runFrame] || this.imgs.runFrames[0];
+      // subtle bob
+      yOffset = Math.sin(performance.now() / 80) * 2;
+    }
     if (!img.complete) return;
+
+    // shadow
+    if (!this.cb.getSettings().reducedFx) {
+      const groundDist = Math.max(0, (this.groundY - PLAYER_H - this.py) / 200);
+      const shadowAlpha = 0.35 * (1 - Math.min(1, groundDist));
+      const shadowScale = 1 - Math.min(0.5, groundDist * 0.5);
+      ctx.fillStyle = `rgba(20,10,5,${shadowAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(this.px + w / 2, this.groundY - 2, (w * 0.4) * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.save();
-    if (this.hurtTimer > 0 && Math.floor(this.hurtTimer * 10) % 2 === 0) ctx.globalAlpha = 0.4;
+    if (this.hurtTimer > 0 && Math.floor(this.hurtTimer * 12) % 2 === 0) ctx.globalAlpha = 0.4;
     const filter = this.cb.getSkinFilter();
     if (filter) ctx.filter = filter;
-    // running bob
-    const bob = !this.isJumping && !this.isSliding ? Math.sin(performance.now() / 80) * 3 : 0;
-    ctx.drawImage(img, this.px, this.py + bob, w, h);
+
+    // jump rotation
+    if (this.isJumping) {
+      const cx = this.px + w / 2;
+      const cy = this.py + h / 2;
+      const rot = Math.max(-0.25, Math.min(0.25, this.vy / 4000));
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.translate(-cx, -cy);
+    }
+
+    ctx.drawImage(img, this.px, this.py + yOffset, w, h);
     ctx.restore();
   }
 }

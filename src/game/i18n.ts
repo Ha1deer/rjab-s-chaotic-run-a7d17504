@@ -44,6 +44,20 @@ type Dict = {
   };
   skins: Record<string, { name: string; desc: string }>;
   bark: string;
+  // settings
+  difficulty: string;
+  diffChill: string;
+  diffNormal: string;
+  diffHard: string;
+  sensitivity: string;
+  sensLow: string;
+  sensHigh: string;
+  effects: string;
+  vibration: string;
+  sound: string;
+  controls: string;
+  on: string;
+  off: string;
 };
 
 export const T: Record<Lang, Dict> = {
@@ -87,6 +101,19 @@ export const T: Record<Lang, Dict> = {
       tourist: { name: "Touriste", desc: "Chamsiyya w short" },
     },
     bark: "WAW WAW!",
+    difficulty: "Su3oubaa",
+    diffChill: "Hadi",
+    diffNormal: "3aadi",
+    diffHard: "S3iib",
+    sensitivity: "Hassasiyya",
+    sensLow: "Battii",
+    sensHigh: "Sari3",
+    effects: "Effets",
+    vibration: "Vibration",
+    sound: "Sout",
+    controls: "Controls",
+    on: "Khdma",
+    off: "Mafrouqa",
   },
   en: {
     title: "Run, Rjab!",
@@ -128,6 +155,19 @@ export const T: Record<Lang, Dict> = {
       tourist: { name: "Tourist", desc: "Hat and shorts" },
     },
     bark: "WOOF WOOF!",
+    difficulty: "Difficulty",
+    diffChill: "Chill",
+    diffNormal: "Normal",
+    diffHard: "Hard",
+    sensitivity: "Swipe sensitivity",
+    sensLow: "Low",
+    sensHigh: "High",
+    effects: "Visual effects",
+    vibration: "Vibration",
+    sound: "Sound",
+    controls: "Controls",
+    on: "On",
+    off: "Off",
   },
   fr: {
     title: "Cours, Rjab !",
@@ -169,6 +209,19 @@ export const T: Record<Lang, Dict> = {
       tourist: { name: "Touriste", desc: "Chapeau et short" },
     },
     bark: "OUAF OUAF !",
+    difficulty: "Difficulté",
+    diffChill: "Cool",
+    diffNormal: "Normal",
+    diffHard: "Difficile",
+    sensitivity: "Sensibilité",
+    sensLow: "Faible",
+    sensHigh: "Élevée",
+    effects: "Effets visuels",
+    vibration: "Vibration",
+    sound: "Son",
+    controls: "Contrôles",
+    on: "Activé",
+    off: "Désactivé",
   },
   ar: {
     title: "اجري يا رجب!",
@@ -210,5 +263,18 @@ export const T: Record<Lang, Dict> = {
       tourist: { name: "السائح", desc: "قبعة وشورت" },
     },
     bark: "هاو هاو!",
+    difficulty: "الصعوبة",
+    diffChill: "هادئ",
+    diffNormal: "عادي",
+    diffHard: "صعب",
+    sensitivity: "حساسية السحب",
+    sensLow: "منخفضة",
+    sensHigh: "عالية",
+    effects: "المؤثرات",
+    vibration: "الاهتزاز",
+    sound: "الصوت",
+    controls: "التحكم",
+    on: "مفعل",
+    off: "متوقف",
   },
 };
