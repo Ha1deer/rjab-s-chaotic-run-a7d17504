@@ -18,7 +18,6 @@ const Index = () => {
   const setHighScore = useGameStore((s) => s.setHighScore);
   const high = useGameStore((s) => s.highScore);
 
-  // RTL handling for Arabic
   useEffect(() => {
     document.documentElement.dir = LANG_META[lang].dir;
     document.documentElement.lang = lang === "derja" ? "ar-TN" : lang;
@@ -34,9 +33,8 @@ const Index = () => {
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-background">
-      {/* portrait/landscape friendly container */}
       <div className="relative h-full w-full max-w-[820px] mx-auto">
-        {screen === "start" && (
+        {(screen === "start" || screen === "gameover") && (
           <StartScreen
             onPlay={() => setScreen("play")}
             onShop={() => setScreen("shop")}
@@ -49,21 +47,13 @@ const Index = () => {
         {screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
         {screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
         {screen === "gameover" && (
-          <>
-            {/* keep last frame look — render start as background */}
-            <StartScreen
-              onPlay={() => setScreen("play")}
-              onShop={() => setScreen("shop")}
-              onSettings={() => setScreen("settings")}
-            />
-            <GameOverScreen
-              score={result.score}
-              coins={result.coins}
-              isNewRecord={result.isNew}
-              onRetry={() => setScreen("play")}
-              onHome={() => setScreen("start")}
-            />
-          </>
+          <GameOverScreen
+            score={result.score}
+            coins={result.coins}
+            isNewRecord={result.isNew}
+            onRetry={() => setScreen("play")}
+            onHome={() => setScreen("start")}
+          />
         )}
       </div>
     </div>
