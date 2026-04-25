@@ -44,6 +44,20 @@ type Dict = {
   };
   skins: Record<string, { name: string; desc: string }>;
   bark: string;
+  // settings
+  difficulty: string;
+  diffChill: string;
+  diffNormal: string;
+  diffHard: string;
+  sensitivity: string;
+  sensLow: string;
+  sensHigh: string;
+  effects: string;
+  vibration: string;
+  sound: string;
+  controls: string;
+  on: string;
+  off: string;
 };
 
 export const T: Record<Lang, Dict> = {
