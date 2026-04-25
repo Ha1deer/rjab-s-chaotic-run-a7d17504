@@ -83,11 +83,8 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
     else engineRef.current.resume();
   }, [paused]);
 
-  useEffect(() => {
-    if (engineRef.current) {
-      engineRef.current.updateSkin(SKINS.find((s) => s.id === equippedSkin)?.tint || "");
-    }
-  }, [equippedSkin]);
+  // engine reads equipped skin via getSkinFilter callback every frame
+  useEffect(() => {}, [equippedSkin]);
 
   return (
     <div ref={wrapRef} className="absolute inset-0 touch-none">
