@@ -2,104 +2,159 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* ===========================================================
+   EJRII YAA RJAB! — Tunisian street runner design system
+   Bright, sun-baked, playful. All HSL.
+   =========================================================== */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Surfaces */
+    --background: 35 95% 96%;
+    --foreground: 230 35% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 35 100% 98%;
+    --card-foreground: 230 35% 12%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 35 100% 98%;
+    --popover-foreground: 230 35% 12%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Tunisian flag red */
+    --primary: 354 78% 48%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Mediterranean blue (Sidi Bou Said) */
+    --secondary: 205 80% 52%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 35 40% 90%;
+    --muted-foreground: 230 20% 35%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Sun gold */
+    --accent: 42 95% 55%;
+    --accent-foreground: 230 40% 12%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 35 30% 80%;
+    --input: 35 30% 85%;
+    --ring: 354 78% 48%;
 
-    --radius: 0.5rem;
+    --radius: 1rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* Game palette */
+    --sky-top: 200 90% 75%;
+    --sky-bottom: 35 100% 80%;
+    --road: 25 30% 35%;
+    --road-line: 45 95% 60%;
+    --coin: 45 100% 55%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    /* Gradients */
+    --gradient-sky: linear-gradient(180deg, hsl(var(--sky-top)) 0%, hsl(var(--sky-bottom)) 100%);
+    --gradient-sunset: linear-gradient(135deg, hsl(354 85% 55%) 0%, hsl(28 95% 58%) 50%, hsl(45 100% 60%) 100%);
+    --gradient-flag: linear-gradient(90deg, hsl(354 78% 48%) 0%, hsl(354 78% 48%) 50%, hsl(0 0% 100%) 50%, hsl(0 0% 100%) 100%);
 
-    --sidebar-primary: 240 5.9% 10%;
+    /* Shadows */
+    --shadow-pop: 0 8px 0 hsl(230 35% 12%), 0 12px 24px hsl(230 35% 12% / 0.25);
+    --shadow-card: 0 6px 0 hsl(230 35% 12% / 0.2), 0 18px 40px hsl(230 35% 12% / 0.18);
+    --shadow-soft: 0 4px 14px hsl(230 35% 12% / 0.15);
 
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Motion */
+    --ease-bounce: cubic-bezier(.34,1.56,.64,1);
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 230 35% 8%;
+    --foreground: 35 95% 96%;
+    --card: 230 30% 12%;
+    --card-foreground: 35 95% 96%;
+    --popover: 230 30% 12%;
+    --popover-foreground: 35 95% 96%;
+    --primary: 354 78% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 205 80% 55%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 230 25% 18%;
+    --muted-foreground: 35 30% 70%;
+    --accent: 42 95% 55%;
+    --accent-foreground: 230 40% 12%;
+    --border: 230 25% 22%;
+    --input: 230 25% 22%;
+    --ring: 354 78% 55%;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
+  * { @apply border-border; }
+  html, body, #root { height: 100%; }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Fredoka', 'Cairo', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    user-select: none;
   }
+  h1, h2, h3 {
+    font-family: 'Bangers', 'Fredoka', system-ui, sans-serif;
+    letter-spacing: 0.04em;
+  }
+  [dir="rtl"] body {
+    font-family: 'Cairo', 'Fredoka', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .title-pop {
+    background: var(--gradient-sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 3px hsl(230 35% 12%);
+    paint-order: stroke fill;
+    filter: drop-shadow(0 6px 0 hsl(230 35% 12% / 0.9)) drop-shadow(0 10px 24px hsl(354 80% 40% / 0.4));
+  }
+
+  .btn-pop {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-4 font-bold text-lg transition-transform;
+    box-shadow: var(--shadow-pop);
+    transform: translateY(0);
+  }
+  .btn-pop:active { transform: translateY(4px); box-shadow: 0 4px 0 hsl(230 35% 12%); }
+  .btn-pop:hover { transform: translateY(-2px); }
+
+  .panel {
+    @apply rounded-3xl border-4 border-foreground bg-card p-6;
+    box-shadow: var(--shadow-card);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 py-1 text-sm font-bold;
+  }
+}
+
+@layer utilities {
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .animate-shake { animation: shake 0.4s ease-in-out; }
+  .animate-pop-in { animation: pop-in 0.4s var(--ease-bounce); }
+  .animate-bark { animation: bark 0.6s ease-out; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-2deg); }
+  75% { transform: translateX(6px) rotate(2deg); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes bark {
+  0% { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+  40% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 0; }
 }

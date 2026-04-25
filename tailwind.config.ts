@@ -63,23 +63,23 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        display: ["Bangers", "Fredoka", "system-ui", "sans-serif"],
+        body: ["Fredoka", "Cairo", "system-ui", "sans-serif"],
+        arabic: ["Cairo", "Fredoka", "system-ui", "sans-serif"],
+      },
+      backgroundImage: {
+        "gradient-sky": "var(--gradient-sky)",
+        "gradient-sunset": "var(--gradient-sunset)",
+      },
+      boxShadow: {
+        pop: "var(--shadow-pop)",
+        card: "var(--shadow-card)",
+        soft: "var(--shadow-soft)",
+      },
       keyframes: {
-        "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
-        },
-        "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
-        },
+        "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
+        "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
