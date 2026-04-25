@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { GameEngine, type GameEventKey } from "@/game/engine";
-import { useGameStore, SKINS } from "@/game/store";
+import { useGameStore, SKINS, getEngineSettings } from "@/game/store";
 import { unlockAudio, setMuted } from "@/game/audio";
 
 interface Props {
@@ -14,67 +14,132 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const equippedSkin = useGameStore((s) => s.equippedSkin);
   const muted = useGameStore((s) => s.muted);
 
   useEffect(() => { setMuted(muted); }, [muted]);
 
   useEffect(() => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || !wrapRef.current) return;
     unlockAudio();
     const engine = new GameEngine(canvasRef.current, {
       onScore,
       onEvent,
       onGameOver,
       getSkinFilter: () => SKINS.find((s) => s.id === useGameStore.getState().equippedSkin)?.tint || "",
+      getSettings: getEngineSettings,
     });
     engineRef.current = engine;
 
     const ro = new ResizeObserver(() => engine.resize());
-    if (wrapRef.current) ro.observe(wrapRef.current);
+    ro.observe(wrapRef.current);
 
     engine.start();
 
-    const el = wrapRef.current!;
-    let touchStartY = 0;
-    let touchStartX = 0;
-    let touchTime = 0;
+    const el = wrapRef.current;
 
-    const onTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0].clientY;
-      touchStartX = e.touches[0].clientX;
-      touchTime = Date.now();
+    // ---- Pointer-based input with refined gestures ----
+    let pStartX = 0;
+    let pStartY = 0;
+    let pStartT = 0;
+    let pActive = false;
+    let pHandled = false; // gesture already triggered (swipe)
+    let lastX = 0;
+    let lastY = 0;
+
+    const getSwipeThreshold = () => {
+      // sensitivity: lower value = smaller threshold = easier swipe
+      const sens = useGameStore.getState().sensitivity;
+      const base = 36; // px
+      return base / sens;
     };
-    const onTouchEnd = (e: TouchEvent) => {
-      const t = e.changedTouches[0];
-      const dy = t.clientY - touchStartY;
-      const dx = t.clientX - touchStartX;
-      const dt = Date.now() - touchTime;
-      if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) && dy > 0) {
+
+    const onPointerDown = (e: PointerEvent) => {
+      pActive = true;
+      pHandled = false;
+      pStartX = lastX = e.clientX;
+      pStartY = lastY = e.clientY;
+      pStartT = performance.now();
+      try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch {}
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pActive || pHandled) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      const dx = e.clientX - pStartX;
+      const dy = e.clientY - pStartY;
+      const th = getSwipeThreshold();
+      // swipe down → slide / slam
+      if (dy > th && Math.abs(dy) > Math.abs(dx)) {
         engine.slide();
-      } else if (dt < 300 && Math.abs(dy) < 30 && Math.abs(dx) < 30) {
+        pHandled = true;
+      }
+      // swipe up → jump (alt control)
+      else if (dy < -th && Math.abs(dy) > Math.abs(dx)) {
         engine.jump();
+        pHandled = true;
       }
     };
-    const onMouseDown = () => engine.jump();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); engine.jump(); }
-      if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); engine.slide(); }
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!pActive) return;
+      const dx = (e.clientX || lastX) - pStartX;
+      const dy = (e.clientY || lastY) - pStartY;
+      const dt = performance.now() - pStartT;
+      // tap = jump
+      if (!pHandled && dt < 280 && Math.abs(dx) < 18 && Math.abs(dy) < 18) {
+        engine.jump();
+      }
+      // release jump (variable height)
+      engine.jumpRelease();
+      pActive = false;
+      pHandled = false;
     };
 
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchend", onTouchEnd);
-    el.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("keydown", onKey);
+    const onPointerCancel = () => { pActive = false; pHandled = false; };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        engine.jump();
+      }
+      if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault();
+        engine.slide();
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        engine.jumpRelease();
+      }
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+
+    // prevent native gestures
+    const prevent = (e: Event) => e.preventDefault();
+    el.addEventListener("contextmenu", prevent);
+    el.addEventListener("touchstart", prevent, { passive: false });
 
     return () => {
       ro.disconnect();
       engine.stop();
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchend", onTouchEnd);
-      el.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("keydown", onKey);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerCancel);
+      el.removeEventListener("contextmenu", prevent);
+      el.removeEventListener("touchstart", prevent as EventListener);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -83,11 +148,8 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
     else engineRef.current.resume();
   }, [paused]);
 
-  // engine reads equipped skin via getSkinFilter callback every frame
-  useEffect(() => {}, [equippedSkin]);
-
   return (
-    <div ref={wrapRef} className="absolute inset-0 touch-none">
+    <div ref={wrapRef} className="absolute inset-0 touch-none select-none" style={{ touchAction: "none" }}>
       <canvas ref={canvasRef} className="h-full w-full block" />
     </div>
   );
