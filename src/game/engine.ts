@@ -4,8 +4,11 @@ import rjabRun1 from "@/assets/rjab-run-1.png";
 import rjabRun2 from "@/assets/rjab-run-2.png";
 import rjabRun3 from "@/assets/rjab-run-3.png";
 import rjabRun4 from "@/assets/rjab-run-4.png";
+import rjabRun5 from "@/assets/rjab-run-5.png";
+import rjabRun6 from "@/assets/rjab-run-6.png";
+import rjabRun7 from "@/assets/rjab-run-7.png";
+import rjabRun8 from "@/assets/rjab-run-8.png";
 import rjabJumpImg from "@/assets/rjab-jump.png";
-import rjabSlideImg from "@/assets/rjab-slide.png";
 
 import dog1 from "@/assets/dog-1.png";
 import dog2 from "@/assets/dog-2.png";
@@ -14,13 +17,16 @@ import dog3 from "@/assets/dog-3.png";
 import binImg from "@/assets/obstacle-bin.png";
 import scooterImg from "@/assets/obstacle-scooter.png";
 import barrierImg from "@/assets/obstacle-barrier.png";
-import laundryImg from "@/assets/obstacle-laundry.png";
+import watermelonImg from "@/assets/obstacle-watermelon.png";
+import sleepingCatImg from "@/assets/obstacle-sleeping-cat.png";
+import tagineImg from "@/assets/obstacle-tagine.png";
+import grandmaImg from "@/assets/obstacle-grandma.png";
+import breadImg from "@/assets/obstacle-bread.png";
 import coinImg from "@/assets/coin.png";
 import catImg from "@/assets/cat.png";
 import policeImg from "@/assets/police.png";
 import weddingImg from "@/assets/wedding.png";
 import bgImg from "@/assets/bg-city.jpg";
-import midImg from "@/assets/bg-midground.png";
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
@@ -45,7 +51,6 @@ export interface GameCallbacks {
 interface Obstacle {
   x: number; y: number; w: number; h: number;
   img: HTMLImageElement;
-  type: "ground" | "overhead";
 }
 interface Coin { x: number; y: number; collected: boolean; pulse: number; }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; }
@@ -93,7 +98,6 @@ export class GameEngine {
   private speed = 540;
   private maxSpeed = 1100;
   private bgX = 0;
-  private midX = 0;
   private groundX = 0;
   private timeAlive = 0;
 
@@ -102,8 +106,6 @@ export class GameEngine {
   private py = 0;
   private vy = 0;
   private isJumping = false;
-  private isSliding = false;
-  private slideTimer = 0;
   private hurtTimer = 0;
   private coyoteTimer = 0;
   private jumpBuffer = 0;
@@ -151,20 +153,25 @@ export class GameEngine {
 
   // assets
   private imgs = {
-    runFrames: [loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4)],
+    runFrames: [
+      loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4),
+      loadImage(rjabRun5), loadImage(rjabRun6), loadImage(rjabRun7), loadImage(rjabRun8),
+    ],
     jump: loadImage(rjabJumpImg),
-    slide: loadImage(rjabSlideImg),
     dogFrames: [loadImage(dog1), loadImage(dog2), loadImage(dog3)],
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     barrier: loadImage(barrierImg),
-    laundry: loadImage(laundryImg),
+    watermelon: loadImage(watermelonImg),
+    sleepingCat: loadImage(sleepingCatImg),
+    tagine: loadImage(tagineImg),
+    grandma: loadImage(grandmaImg),
+    bread: loadImage(breadImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
     wedding: loadImage(weddingImg),
     bg: loadImage(bgImg),
-    mid: loadImage(midImg),
   };
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
@@ -214,7 +221,6 @@ export class GameEngine {
     this.py = this.groundY - PLAYER_H;
     this.vy = 0;
     this.isJumping = false;
-    this.isSliding = false;
     this.hurtTimer = 0;
     this.waterAlpha = 0;
     this.shakeAmt = 0;
@@ -247,11 +253,6 @@ export class GameEngine {
     if (!this.running || this.paused) return;
     // buffer the jump if airborne briefly
     this.jumpBuffer = JUMP_BUFFER;
-    if (this.isSliding) {
-      // slide-cancel with jump
-      this.isSliding = false;
-      this.slideTimer = 0;
-    }
   }
 
   /** Called when jump key/touch is released — for variable jump height */
@@ -259,20 +260,6 @@ export class GameEngine {
     if (!this.running || this.paused) return;
     if (this.isJumping && this.vy < JUMP_CUT) {
       this.vy = JUMP_CUT;
-    }
-  }
-
-  slide() {
-    if (!this.running || this.paused) return;
-    if (this.isJumping) {
-      // slam down if airborne
-      this.vy = Math.max(this.vy, 1500);
-      return;
-    }
-    if (!this.isSliding) {
-      this.isSliding = true;
-      this.slideTimer = 0.7;
-      sfx.slide();
     }
   }
 
@@ -317,8 +304,7 @@ export class GameEngine {
     this.distance += (s * dt) / 40;
 
     // parallax
-    this.bgX = (this.bgX - s * dt * 0.15) % this.width;
-    this.midX = (this.midX - s * dt * 0.45) % this.width;
+    this.bgX = (this.bgX - s * dt * 0.18) % this.width;
     this.groundX = (this.groundX - s * dt) % 80;
 
     // jump buffer/coyote
@@ -330,7 +316,7 @@ export class GameEngine {
     // physics
     this.vy += GRAVITY * dt;
     this.py += this.vy * dt;
-    const floorY = this.groundY - (this.isSliding ? PLAYER_H * 0.45 : PLAYER_H);
+    const floorY = this.groundY - PLAYER_H;
     if (this.py >= floorY) {
       const wasJumping = this.isJumping;
       this.py = floorY;
@@ -347,10 +333,6 @@ export class GameEngine {
         }
       }
     }
-    if (this.isSliding) {
-      this.slideTimer -= dt;
-      if (this.slideTimer <= 0) this.isSliding = false;
-    }
     if (this.hurtTimer > 0) this.hurtTimer -= dt;
 
     // shake decay
@@ -361,12 +343,12 @@ export class GameEngine {
       this.shakeAmt = 0;
     }
 
-    // run animation cycle (faster with speed)
-    const cyclePerSec = 6 + (this.speed - 460) / 200;
+    // run animation cycle (faster with speed) — 8 frames
+    const cyclePerSec = 10 + (this.speed - 460) / 140;
     this.runFrameTimer += dt * cyclePerSec;
     if (this.runFrameTimer >= 1) {
       this.runFrameTimer -= 1;
-      this.runFrame = (this.runFrame + 1) % 4;
+      this.runFrame = (this.runFrame + 1) % 8;
     }
     // dog gallop (3 frames at slightly higher speed)
     this.dogFrameTimer += dt * (cyclePerSec * 1.1);
@@ -455,19 +437,20 @@ export class GameEngine {
   }
 
   private spawnObstacle() {
-    const types: { img: HTMLImageElement; w: number; h: number; type: "ground" | "overhead" }[] = [
-      { img: this.imgs.bin, w: 70, h: 80, type: "ground" },
-      { img: this.imgs.scooter, w: 110, h: 75, type: "ground" },
-      { img: this.imgs.barrier, w: 130, h: 65, type: "ground" },
+    const types: { img: HTMLImageElement; w: number; h: number }[] = [
+      { img: this.imgs.bin, w: 70, h: 80 },
+      { img: this.imgs.scooter, w: 110, h: 75 },
+      { img: this.imgs.barrier, w: 130, h: 65 },
+      { img: this.imgs.watermelon, w: 140, h: 95 },
+      { img: this.imgs.sleepingCat, w: 80, h: 55 },
+      { img: this.imgs.tagine, w: 95, h: 100 },
+      { img: this.imgs.bread, w: 80, h: 85 },
     ];
-    if (this.distance > 120 && Math.random() < 0.32) {
-      types.push({ img: this.imgs.laundry, w: 180, h: 90, type: "overhead" });
+    if (this.distance > 150) {
+      types.push({ img: this.imgs.grandma, w: 90, h: 130 });
     }
     const t = types[Math.floor(Math.random() * types.length)];
-    const y = t.type === "overhead"
-      ? this.groundY - PLAYER_H - 30
-      : this.groundY - t.h;
-    this.obstacles.push({ x: this.width + 50, y, w: t.w, h: t.h, img: t.img, type: t.type });
+    this.obstacles.push({ x: this.width + 50, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
   }
 
   private spawnCoinArc() {
@@ -496,13 +479,12 @@ export class GameEngine {
         const t = i % 2 === 0 ? this.imgs.bin : this.imgs.barrier;
         const w = i % 2 === 0 ? 70 : 130;
         const h = i % 2 === 0 ? 80 : 65;
-        this.obstacles.push({ x: this.width + 200 + i * 200, y: this.groundY - h, w, h, img: t, type: "ground" });
+        this.obstacles.push({ x: this.width + 200 + i * 200, y: this.groundY - h, w, h, img: t });
       }
     }
   }
 
   private playerBox() {
-    if (this.isSliding) return { x: this.px + 5, y: this.py + 30, w: PLAYER_W + 10, h: PLAYER_H * 0.45 - 5 };
     return { x: this.px + 22, y: this.py + 10, w: PLAYER_W - 44, h: PLAYER_H - 18 };
   }
 
@@ -596,10 +578,8 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background medina (parallax slow)
+    // background medina (parallax slow) — seamless mirrored bg
     this.drawTiled(this.imgs.bg, this.bgX, 0, this.height * 0.95);
-    // midground (parallax mid)
-    this.drawTiled(this.imgs.mid, this.midX, this.groundY - 220, 240);
 
     // road
     ctx.fillStyle = "#3a2415"; // warm dark earth
@@ -697,17 +677,11 @@ export class GameEngine {
     if (!img.complete || !img.naturalWidth) return;
     const aspect = img.width / img.height;
     const w = h * aspect;
-    let x = offset;
-    while (x < this.width) {
+    // normalize offset to (-w, 0]
+    let startX = offset % w;
+    if (startX > 0) startX -= w;
+    for (let x = startX; x < this.width; x += w - 1) {
       this.ctx.drawImage(img, x, y, w, h);
-      x += w - 1;
-    }
-    if (offset > 0) {
-      let xb = offset - w + 1;
-      while (xb > -w) {
-        this.ctx.drawImage(img, xb, y, w, h);
-        xb -= w - 1;
-      }
     }
   }
 
@@ -752,15 +726,10 @@ export class GameEngine {
   private drawPlayer() {
     const ctx = this.ctx;
     let img: HTMLImageElement;
-    let w = PLAYER_W, h = PLAYER_H;
+    const w = PLAYER_W, h = PLAYER_H;
     let yOffset = 0;
-    if (this.isSliding) {
-      img = this.imgs.slide;
-      w = PLAYER_W + 30;
-      h = PLAYER_H * 0.55;
-    } else if (this.isJumping) {
+    if (this.isJumping) {
       img = this.imgs.jump;
-      // slight rotation based on vertical velocity
     } else {
       img = this.imgs.runFrames[this.runFrame] || this.imgs.runFrames[0];
       // subtle bob
