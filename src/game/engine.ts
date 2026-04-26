@@ -677,17 +677,11 @@ export class GameEngine {
     if (!img.complete || !img.naturalWidth) return;
     const aspect = img.width / img.height;
     const w = h * aspect;
-    let x = offset;
-    while (x < this.width) {
+    // normalize offset to (-w, 0]
+    let startX = offset % w;
+    if (startX > 0) startX -= w;
+    for (let x = startX; x < this.width; x += w - 1) {
       this.ctx.drawImage(img, x, y, w, h);
-      x += w - 1;
-    }
-    if (offset > 0) {
-      let xb = offset - w + 1;
-      while (xb > -w) {
-        this.ctx.drawImage(img, xb, y, w, h);
-        xb -= w - 1;
-      }
     }
   }
 
