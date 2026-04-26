@@ -8,12 +8,16 @@ import rjab5 from "@/assets/rjab-run-5.png";
 import rjab6 from "@/assets/rjab-run-6.png";
 import rjab7 from "@/assets/rjab-run-7.png";
 import rjab8 from "@/assets/rjab-run-8.png";
+import rjab9 from "@/assets/rjab-run-9.png";
+import rjab10 from "@/assets/rjab-run-10.png";
+import rjab11 from "@/assets/rjab-run-11.png";
+import rjab12 from "@/assets/rjab-run-12.png";
 import bgCity from "@/assets/bg-city.jpg";
 import { useGameStore, SKINS } from "@/game/store";
 import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
 
-const FRAMES = [rjab1, rjab2, rjab3, rjab4, rjab5, rjab6, rjab7, rjab8];
+const FRAMES = [rjab1, rjab2, rjab3, rjab4, rjab5, rjab6, rjab7, rjab8, rjab9, rjab10, rjab11, rjab12];
 
 interface Props {
   onPlay: () => void;
@@ -32,7 +36,7 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
   const skinFilter = SKINS.find((s) => s.id === equipped)?.tint || "";
 
   useEffect(() => {
-    const id = setInterval(() => setFrame((f) => (f + 1) % 8), 90);
+    const id = setInterval(() => setFrame((f) => (f + 1) % 12), 70);
     return () => clearInterval(id);
   }, []);
 
@@ -74,7 +78,7 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
           <img
             src={FRAMES[frame]}
             alt="Rjab"
-            className="h-full w-full object-contain drop-shadow-[0_10px_0_rgba(0,0,0,0.4)]"
+            className="h-full w-full object-contain drop-shadow-[0_10px_0_rgba(0,0,0,0.4)] -scale-x-100"
             style={{ filter: skinFilter }}
           />
           {/* shadow under */}

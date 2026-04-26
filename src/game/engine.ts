@@ -8,11 +8,18 @@ import rjabRun5 from "@/assets/rjab-run-5.png";
 import rjabRun6 from "@/assets/rjab-run-6.png";
 import rjabRun7 from "@/assets/rjab-run-7.png";
 import rjabRun8 from "@/assets/rjab-run-8.png";
+import rjabRun9 from "@/assets/rjab-run-9.png";
+import rjabRun10 from "@/assets/rjab-run-10.png";
+import rjabRun11 from "@/assets/rjab-run-11.png";
+import rjabRun12 from "@/assets/rjab-run-12.png";
 import rjabJumpImg from "@/assets/rjab-jump.png";
 
 import dog1 from "@/assets/dog-1.png";
 import dog2 from "@/assets/dog-2.png";
 import dog3 from "@/assets/dog-3.png";
+import dog4 from "@/assets/dog-4.png";
+import dog5 from "@/assets/dog-5.png";
+import dog6 from "@/assets/dog-6.png";
 
 import binImg from "@/assets/obstacle-bin.png";
 import scooterImg from "@/assets/obstacle-scooter.png";
@@ -156,9 +163,13 @@ export class GameEngine {
     runFrames: [
       loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4),
       loadImage(rjabRun5), loadImage(rjabRun6), loadImage(rjabRun7), loadImage(rjabRun8),
+      loadImage(rjabRun9), loadImage(rjabRun10), loadImage(rjabRun11), loadImage(rjabRun12),
     ],
     jump: loadImage(rjabJumpImg),
-    dogFrames: [loadImage(dog1), loadImage(dog2), loadImage(dog3)],
+    dogFrames: [
+      loadImage(dog1), loadImage(dog2), loadImage(dog3),
+      loadImage(dog4), loadImage(dog5), loadImage(dog6),
+    ],
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     barrier: loadImage(barrierImg),
@@ -348,13 +359,13 @@ export class GameEngine {
     this.runFrameTimer += dt * cyclePerSec;
     if (this.runFrameTimer >= 1) {
       this.runFrameTimer -= 1;
-      this.runFrame = (this.runFrame + 1) % 8;
+      this.runFrame = (this.runFrame + 1) % 12;
     }
     // dog gallop (3 frames at slightly higher speed)
     this.dogFrameTimer += dt * (cyclePerSec * 1.1);
     if (this.dogFrameTimer >= 1) {
       this.dogFrameTimer -= 1;
-      this.dogFrame = (this.dogFrame + 1) % 3;
+      this.dogFrame = (this.dogFrame + 1) % 6;
     }
 
     // dog gap recovers
@@ -694,12 +705,14 @@ export class GameEngine {
     const frame = this.imgs.dogFrames[this.dogFrame];
     if (!frame.complete) return;
     ctx.save();
+    // Source art faces left; flip horizontally so dog faces RIGHT (toward player).
+    // When distracted by cat, draw normally so dog faces left (away from player).
     if (distracted) {
+      ctx.drawImage(frame, dogX, this.groundY - h + bob, w, h);
+    } else {
       ctx.translate(dogX + w, this.groundY - h + bob);
       ctx.scale(-1, 1);
       ctx.drawImage(frame, 0, 0, w, h);
-    } else {
-      ctx.drawImage(frame, dogX, this.groundY - h + bob, w, h);
     }
     ctx.restore();
 
@@ -753,15 +766,17 @@ export class GameEngine {
     const filter = this.cb.getSkinFilter();
     if (filter) ctx.filter = filter;
 
-    // jump rotation
+    // Source art faces left; flip horizontally so Rjab faces RIGHT (direction of motion).
+    const cx = this.px + w / 2;
+    const cy = this.py + h / 2;
+    ctx.translate(cx, cy);
+    ctx.scale(-1, 1);
+    // jump rotation (mirrored sign because of horizontal flip)
     if (this.isJumping) {
-      const cx = this.px + w / 2;
-      const cy = this.py + h / 2;
       const rot = Math.max(-0.25, Math.min(0.25, this.vy / 4000));
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-      ctx.translate(-cx, -cy);
+      ctx.rotate(-rot);
     }
+    ctx.translate(-cx, -cy);
 
     ctx.drawImage(img, this.px, this.py + yOffset, w, h);
     ctx.restore();
