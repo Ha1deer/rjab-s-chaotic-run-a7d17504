@@ -78,7 +78,7 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
           <img
             src={FRAMES[frame]}
             alt="Rjab"
-            className="h-full w-full object-contain drop-shadow-[0_10px_0_rgba(0,0,0,0.4)]"
+            className="h-full w-full object-contain drop-shadow-[0_10px_0_rgba(0,0,0,0.4)] -scale-x-100"
             style={{ filter: skinFilter }}
           />
           {/* shadow under */}
