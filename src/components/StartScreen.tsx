@@ -4,12 +4,16 @@ import rjab1 from "@/assets/rjab-run-1.png";
 import rjab2 from "@/assets/rjab-run-2.png";
 import rjab3 from "@/assets/rjab-run-3.png";
 import rjab4 from "@/assets/rjab-run-4.png";
+import rjab5 from "@/assets/rjab-run-5.png";
+import rjab6 from "@/assets/rjab-run-6.png";
+import rjab7 from "@/assets/rjab-run-7.png";
+import rjab8 from "@/assets/rjab-run-8.png";
 import bgCity from "@/assets/bg-city.jpg";
 import { useGameStore, SKINS } from "@/game/store";
 import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
 
-const FRAMES = [rjab1, rjab2, rjab3, rjab4];
+const FRAMES = [rjab1, rjab2, rjab3, rjab4, rjab5, rjab6, rjab7, rjab8];
 
 interface Props {
   onPlay: () => void;
@@ -28,7 +32,7 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
   const skinFilter = SKINS.find((s) => s.id === equipped)?.tint || "";
 
   useEffect(() => {
-    const id = setInterval(() => setFrame((f) => (f + 1) % 4), 130);
+    const id = setInterval(() => setFrame((f) => (f + 1) % 8), 90);
     return () => clearInterval(id);
   }, []);
 
