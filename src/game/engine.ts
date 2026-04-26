@@ -4,8 +4,11 @@ import rjabRun1 from "@/assets/rjab-run-1.png";
 import rjabRun2 from "@/assets/rjab-run-2.png";
 import rjabRun3 from "@/assets/rjab-run-3.png";
 import rjabRun4 from "@/assets/rjab-run-4.png";
+import rjabRun5 from "@/assets/rjab-run-5.png";
+import rjabRun6 from "@/assets/rjab-run-6.png";
+import rjabRun7 from "@/assets/rjab-run-7.png";
+import rjabRun8 from "@/assets/rjab-run-8.png";
 import rjabJumpImg from "@/assets/rjab-jump.png";
-import rjabSlideImg from "@/assets/rjab-slide.png";
 
 import dog1 from "@/assets/dog-1.png";
 import dog2 from "@/assets/dog-2.png";
@@ -14,13 +17,16 @@ import dog3 from "@/assets/dog-3.png";
 import binImg from "@/assets/obstacle-bin.png";
 import scooterImg from "@/assets/obstacle-scooter.png";
 import barrierImg from "@/assets/obstacle-barrier.png";
-import laundryImg from "@/assets/obstacle-laundry.png";
+import watermelonImg from "@/assets/obstacle-watermelon.png";
+import sleepingCatImg from "@/assets/obstacle-sleeping-cat.png";
+import tagineImg from "@/assets/obstacle-tagine.png";
+import grandmaImg from "@/assets/obstacle-grandma.png";
+import breadImg from "@/assets/obstacle-bread.png";
 import coinImg from "@/assets/coin.png";
 import catImg from "@/assets/cat.png";
 import policeImg from "@/assets/police.png";
 import weddingImg from "@/assets/wedding.png";
 import bgImg from "@/assets/bg-city.jpg";
-import midImg from "@/assets/bg-midground.png";
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
