@@ -37,76 +37,39 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
 
     const el = wrapRef.current;
 
-    // ---- Pointer-based input with refined gestures ----
+    // ---- Pointer-based input: tap-to-jump only ----
     let pStartX = 0;
     let pStartY = 0;
     let pStartT = 0;
     let pActive = false;
-    let pHandled = false; // gesture already triggered (swipe)
-    let lastX = 0;
-    let lastY = 0;
-
-    const getSwipeThreshold = () => {
-      // sensitivity: lower value = smaller threshold = easier swipe
-      const sens = useGameStore.getState().sensitivity;
-      const base = 36; // px
-      return base / sens;
-    };
 
     const onPointerDown = (e: PointerEvent) => {
       pActive = true;
-      pHandled = false;
-      pStartX = lastX = e.clientX;
-      pStartY = lastY = e.clientY;
+      pStartX = e.clientX;
+      pStartY = e.clientY;
       pStartT = performance.now();
+      // immediate jump for snappy feel
+      engine.jump();
       try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch {}
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!pActive || pHandled) return;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      const dx = e.clientX - pStartX;
-      const dy = e.clientY - pStartY;
-      const th = getSwipeThreshold();
-      // swipe down → slide / slam
-      if (dy > th && Math.abs(dy) > Math.abs(dx)) {
-        engine.slide();
-        pHandled = true;
-      }
-      // swipe up → jump (alt control)
-      else if (dy < -th && Math.abs(dy) > Math.abs(dx)) {
-        engine.jump();
-        pHandled = true;
-      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
       if (!pActive) return;
-      const dx = (e.clientX || lastX) - pStartX;
-      const dy = (e.clientY || lastY) - pStartY;
       const dt = performance.now() - pStartT;
-      // tap = jump
-      if (!pHandled && dt < 280 && Math.abs(dx) < 18 && Math.abs(dy) < 18) {
-        engine.jump();
-      }
-      // release jump (variable height)
+      // very short press → already jumped, just release for variable height
+      // longer press → release jump (variable height)
+      void dt; void pStartX; void pStartY; void e;
       engine.jumpRelease();
       pActive = false;
-      pHandled = false;
     };
 
-    const onPointerCancel = () => { pActive = false; pHandled = false; };
+    const onPointerCancel = () => { pActive = false; };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
         e.preventDefault();
         engine.jump();
-      }
-      if (e.code === "ArrowDown" || e.code === "KeyS") {
-        e.preventDefault();
-        engine.slide();
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -116,7 +79,6 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
     };
 
     el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
     el.addEventListener("pointerup", onPointerUp);
     el.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("keydown", onKeyDown);
@@ -131,7 +93,6 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
       ro.disconnect();
       engine.stop();
       el.removeEventListener("pointerdown", onPointerDown);
-      el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", onPointerUp);
       el.removeEventListener("pointercancel", onPointerCancel);
       el.removeEventListener("contextmenu", prevent);
