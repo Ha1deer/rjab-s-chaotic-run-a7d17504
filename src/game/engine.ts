@@ -8,11 +8,18 @@ import rjabRun5 from "@/assets/rjab-run-5.png";
 import rjabRun6 from "@/assets/rjab-run-6.png";
 import rjabRun7 from "@/assets/rjab-run-7.png";
 import rjabRun8 from "@/assets/rjab-run-8.png";
+import rjabRun9 from "@/assets/rjab-run-9.png";
+import rjabRun10 from "@/assets/rjab-run-10.png";
+import rjabRun11 from "@/assets/rjab-run-11.png";
+import rjabRun12 from "@/assets/rjab-run-12.png";
 import rjabJumpImg from "@/assets/rjab-jump.png";
 
 import dog1 from "@/assets/dog-1.png";
 import dog2 from "@/assets/dog-2.png";
 import dog3 from "@/assets/dog-3.png";
+import dog4 from "@/assets/dog-4.png";
+import dog5 from "@/assets/dog-5.png";
+import dog6 from "@/assets/dog-6.png";
 
 import binImg from "@/assets/obstacle-bin.png";
 import scooterImg from "@/assets/obstacle-scooter.png";
