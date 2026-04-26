@@ -76,9 +76,6 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
           <div className="rounded-full border-2 border-foreground bg-card/95 px-4 py-2 text-sm font-bold shadow-soft">
             👆 {t.tapJump}
           </div>
-          <div className="rounded-full border-2 border-foreground bg-card/95 px-4 py-2 text-sm font-bold shadow-soft">
-            👇 {t.swipeSlide}
-          </div>
         </div>
       )}
 
