@@ -51,7 +51,6 @@ export interface GameCallbacks {
 interface Obstacle {
   x: number; y: number; w: number; h: number;
   img: HTMLImageElement;
-  type: "ground" | "overhead";
 }
 interface Coin { x: number; y: number; collected: boolean; pulse: number; }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; }
@@ -99,7 +98,6 @@ export class GameEngine {
   private speed = 540;
   private maxSpeed = 1100;
   private bgX = 0;
-  private midX = 0;
   private groundX = 0;
   private timeAlive = 0;
 
@@ -108,8 +106,6 @@ export class GameEngine {
   private py = 0;
   private vy = 0;
   private isJumping = false;
-  private isSliding = false;
-  private slideTimer = 0;
   private hurtTimer = 0;
   private coyoteTimer = 0;
   private jumpBuffer = 0;
@@ -157,20 +153,25 @@ export class GameEngine {
 
   // assets
   private imgs = {
-    runFrames: [loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4)],
+    runFrames: [
+      loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4),
+      loadImage(rjabRun5), loadImage(rjabRun6), loadImage(rjabRun7), loadImage(rjabRun8),
+    ],
     jump: loadImage(rjabJumpImg),
-    slide: loadImage(rjabSlideImg),
     dogFrames: [loadImage(dog1), loadImage(dog2), loadImage(dog3)],
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     barrier: loadImage(barrierImg),
-    laundry: loadImage(laundryImg),
+    watermelon: loadImage(watermelonImg),
+    sleepingCat: loadImage(sleepingCatImg),
+    tagine: loadImage(tagineImg),
+    grandma: loadImage(grandmaImg),
+    bread: loadImage(breadImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
     wedding: loadImage(weddingImg),
     bg: loadImage(bgImg),
-    mid: loadImage(midImg),
   };
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
