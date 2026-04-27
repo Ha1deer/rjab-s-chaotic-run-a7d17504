@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useGameStore, SKINS, type SkinId } from "@/game/store";
 import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
-import rjabRun from "@/assets/rjab-run.png";
+import rjabRun from "@/assets/rjab-run.webp";
 
 export function ShopScreen({ onBack }: { onBack: () => void }) {
   const { t } = useT();
