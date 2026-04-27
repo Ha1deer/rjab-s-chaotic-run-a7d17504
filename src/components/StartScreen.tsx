@@ -74,15 +74,15 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
           {t.tagline}
         </p>
 
-        <div className="relative mt-6 h-44 w-44 sm:h-56 sm:w-56">
+        <div className="relative mt-6 h-64 w-64 sm:h-80 sm:w-80">
           <img
             src={FRAMES[frame]}
             alt="Rjab"
-            className="h-full w-full object-contain drop-shadow-[0_10px_0_rgba(0,0,0,0.4)]"
-            style={{ filter: skinFilter }}
+            className="h-full w-full object-contain drop-shadow-[0_14px_8px_rgba(0,0,0,0.45)]"
+            style={{ filter: skinFilter, background: "transparent" }}
           />
-          {/* shadow under */}
-          <div className="absolute -bottom-2 left-1/2 h-4 w-2/3 -translate-x-1/2 rounded-full bg-black/40 blur-md" />
+          {/* ground shadow */}
+          <div className="absolute bottom-0 left-1/2 h-3 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
         </div>
 
         <button
