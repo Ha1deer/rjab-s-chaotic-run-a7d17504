@@ -36,6 +36,7 @@ const Index = () => {
   return (
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
+        {!assetsReady && <LoadingScreen onReady={() => setAssetsReady(true)} />}
         {(screen === "start" || screen === "gameover") && (
           <StartScreen
             onPlay={() => setScreen("play")}
