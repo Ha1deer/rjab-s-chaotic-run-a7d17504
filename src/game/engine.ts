@@ -64,7 +64,7 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 interface FloatText { x: number; y: number; vy: number; life: number; text: string; color: string; }
 
 // ---------- constants ----------
-const GROUND_RATIO = 0.82;
+const GROUND_RATIO = 0.70; // higher road = more sky/world visible
 const PLAYER_W = 96;
 const PLAYER_H = 116;
 const PLAYER_X = 130;
@@ -76,6 +76,14 @@ const JUMP_BUFFER = 0.16;
 const DOG_BASE_X = 16;
 const MAX_DOG_GAP = 260;
 const MIN_DOG_GAP = 26;
+// vertical foot inset: how many px of transparent pad at bottom of sprites.
+// Used to drop the character's feet down to the road surface.
+const PLAYER_FOOT_INSET = 14;
+const DOG_FOOT_INSET = 10;
+
+// dog "drift back" behaviour
+const DOG_DRIFT_PERIOD = 7.5; // seconds for one full breathe (back → forward)
+const DOG_FAR_OFFSET = -180;  // how far back (off-screen left) the dog drifts
 
 // difficulty tuning
 const DIFFICULTY_TUNING: Record<Difficulty, { startSpeed: number; maxSpeed: number; spawnMul: number; gapDecay: number }> = {
