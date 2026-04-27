@@ -707,25 +707,37 @@ export class GameEngine {
   private drawDog() {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
-    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6;
+    // baseX from gap pressure, plus slow "breathing" drift so dog vanishes back & returns
+    let driftX = 0;
+    if (this.dogGap > MIN_DOG_GAP + 30) {
+      // smooth sine that hides dog behind left edge for part of the cycle
+      const phase = (this.timeAlive % DOG_DRIFT_PERIOD) / DOG_DRIFT_PERIOD;
+      // 0 → close, 0.5 → far back (off-screen), 1 → close again
+      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2); // -1 .. 1
+      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET; // 0 .. DOG_FAR_OFFSET (negative)
+    }
+    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
     const bob = Math.sin(this.dogBob) * 5;
     const w = 100, h = 88;
     const frame = this.imgs.dogFrames[this.dogFrame];
     if (!frame.complete) return;
+    // Cull when fully off-screen
+    if (dogX + w < -20) return;
     ctx.save();
-    // Source art faces left; flip horizontally so dog faces RIGHT (toward player).
-    // When distracted by cat, draw normally so dog faces left (away from player).
+    // Sprites face RIGHT (toward player).
+    // When distracted by cat the dog turns away → flip horizontally.
+    const drawY = this.groundY - h + bob + DOG_FOOT_INSET;
     if (distracted) {
-      ctx.drawImage(frame, dogX, this.groundY - h + bob, w, h);
-    } else {
-      ctx.translate(dogX + w, this.groundY - h + bob);
+      ctx.translate(dogX + w, drawY);
       ctx.scale(-1, 1);
       ctx.drawImage(frame, 0, 0, w, h);
+    } else {
+      ctx.drawImage(frame, dogX, drawY, w, h);
     }
     ctx.restore();
 
     // bark bubble while showing
-    if (this.dogShowBark > 0) {
+    if (this.dogShowBark > 0 && dogX > -50) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.dogShowBark / 0.7);
       ctx.font = "bold 18px Bangers, Fredoka";
