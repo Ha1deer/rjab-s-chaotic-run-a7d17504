@@ -758,6 +758,9 @@ export class GameEngine {
     }
     if (!img.complete) return;
 
+    // Drop sprite so feet sit on road (compensate transparent pad at sprite bottom)
+    const drawY = this.py + yOffset + PLAYER_FOOT_INSET;
+
     // shadow
     if (!this.cb.getSettings().reducedFx) {
       const groundDist = Math.max(0, (this.groundY - PLAYER_H - this.py) / 200);
@@ -774,19 +777,17 @@ export class GameEngine {
     const filter = this.cb.getSkinFilter();
     if (filter) ctx.filter = filter;
 
-    // Source art faces left; flip horizontally so Rjab faces RIGHT (direction of motion).
-    const cx = this.px + w / 2;
-    const cy = this.py + h / 2;
-    ctx.translate(cx, cy);
-    ctx.scale(-1, 1);
-    // jump rotation (mirrored sign because of horizontal flip)
+    // Sprites are authored facing RIGHT — draw without horizontal flip.
     if (this.isJumping) {
+      const cx = this.px + w / 2;
+      const cy = drawY + h / 2;
       const rot = Math.max(-0.25, Math.min(0.25, this.vy / 4000));
-      ctx.rotate(-rot);
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.translate(-cx, -cy);
     }
-    ctx.translate(-cx, -cy);
 
-    ctx.drawImage(img, this.px, this.py + yOffset, w, h);
+    ctx.drawImage(img, this.px, drawY, w, h);
     ctx.restore();
   }
 }
