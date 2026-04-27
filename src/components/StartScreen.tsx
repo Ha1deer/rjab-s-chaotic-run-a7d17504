@@ -1,17 +1,17 @@
 import { Coins, Trophy, Volume2, VolumeX, Languages, Store, Play } from "lucide-react";
 import { useEffect, useState } from "react";
-import rjab1 from "@/assets/rjab-run-1.png";
-import rjab2 from "@/assets/rjab-run-2.png";
-import rjab3 from "@/assets/rjab-run-3.png";
-import rjab4 from "@/assets/rjab-run-4.png";
-import rjab5 from "@/assets/rjab-run-5.png";
-import rjab6 from "@/assets/rjab-run-6.png";
-import rjab7 from "@/assets/rjab-run-7.png";
-import rjab8 from "@/assets/rjab-run-8.png";
-import rjab9 from "@/assets/rjab-run-9.png";
-import rjab10 from "@/assets/rjab-run-10.png";
-import rjab11 from "@/assets/rjab-run-11.png";
-import rjab12 from "@/assets/rjab-run-12.png";
+import rjab1 from "@/assets/rjab-run-1.webp";
+import rjab2 from "@/assets/rjab-run-2.webp";
+import rjab3 from "@/assets/rjab-run-3.webp";
+import rjab4 from "@/assets/rjab-run-4.webp";
+import rjab5 from "@/assets/rjab-run-5.webp";
+import rjab6 from "@/assets/rjab-run-6.webp";
+import rjab7 from "@/assets/rjab-run-7.webp";
+import rjab8 from "@/assets/rjab-run-8.webp";
+import rjab9 from "@/assets/rjab-run-9.webp";
+import rjab10 from "@/assets/rjab-run-10.webp";
+import rjab11 from "@/assets/rjab-run-11.webp";
+import rjab12 from "@/assets/rjab-run-12.webp";
 import bgCity from "@/assets/bg-city.jpg";
 import { useGameStore, SKINS } from "@/game/store";
 import { useT } from "@/game/useT";
@@ -74,15 +74,15 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
           {t.tagline}
         </p>
 
-        <div className="relative mt-6 h-44 w-44 sm:h-56 sm:w-56">
+        <div className="relative mt-6 h-64 w-64 sm:h-80 sm:w-80">
           <img
             src={FRAMES[frame]}
             alt="Rjab"
-            className="h-full w-full object-contain drop-shadow-[0_10px_0_rgba(0,0,0,0.4)]"
-            style={{ filter: skinFilter }}
+            className="h-full w-full object-contain drop-shadow-[0_14px_8px_rgba(0,0,0,0.45)]"
+            style={{ filter: skinFilter, background: "transparent" }}
           />
-          {/* shadow under */}
-          <div className="absolute -bottom-2 left-1/2 h-4 w-2/3 -translate-x-1/2 rounded-full bg-black/40 blur-md" />
+          {/* ground shadow */}
+          <div className="absolute bottom-0 left-1/2 h-3 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
         </div>
 
         <button

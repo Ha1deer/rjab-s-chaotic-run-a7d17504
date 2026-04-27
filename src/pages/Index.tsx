@@ -37,19 +37,19 @@ const Index = () => {
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
         {!assetsReady && <LoadingScreen onReady={() => setAssetsReady(true)} />}
-        {(screen === "start" || screen === "gameover") && (
+        {assetsReady && (screen === "start" || screen === "gameover") && (
           <StartScreen
             onPlay={() => setScreen("play")}
             onShop={() => setScreen("shop")}
             onSettings={() => setScreen("settings")}
           />
         )}
-        {screen === "play" && (
+        {assetsReady && screen === "play" && (
           <PlayScreen onExit={() => setScreen("start")} onGameOver={handleGameOver} />
         )}
-        {screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
-        {screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
-        {screen === "gameover" && (
+        {assetsReady && screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
+        {assetsReady && screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
+        {assetsReady && screen === "gameover" && (
           <GameOverScreen
             score={result.score}
             coins={result.coins}
