@@ -4,6 +4,7 @@ import { PlayScreen } from "@/components/PlayScreen";
 import { SettingsScreen } from "@/components/SettingsScreen";
 import { ShopScreen } from "@/components/ShopScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { LANG_META } from "@/game/i18n";
@@ -12,6 +13,7 @@ type Screen = "start" | "play" | "settings" | "shop" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("start");
+  const [assetsReady, setAssetsReady] = useState(false);
   const [result, setResult] = useState<{ score: number; coins: number; isNew: boolean }>({ score: 0, coins: 0, isNew: false });
   const { lang } = useT();
   const addCoins = useGameStore((s) => s.addCoins);
@@ -34,6 +36,7 @@ const Index = () => {
   return (
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
+        {!assetsReady && <LoadingScreen onReady={() => setAssetsReady(true)} />}
         {(screen === "start" || screen === "gameover") && (
           <StartScreen
             onPlay={() => setScreen("play")}

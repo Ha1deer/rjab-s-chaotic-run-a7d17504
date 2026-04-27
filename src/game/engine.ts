@@ -64,7 +64,7 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 interface FloatText { x: number; y: number; vy: number; life: number; text: string; color: string; }
 
 // ---------- constants ----------
-const GROUND_RATIO = 0.82;
+const GROUND_RATIO = 0.70; // higher road = more sky/world visible
 const PLAYER_W = 96;
 const PLAYER_H = 116;
 const PLAYER_X = 130;
@@ -76,6 +76,14 @@ const JUMP_BUFFER = 0.16;
 const DOG_BASE_X = 16;
 const MAX_DOG_GAP = 260;
 const MIN_DOG_GAP = 26;
+// vertical foot inset: how many px of transparent pad at bottom of sprites.
+// Used to drop the character's feet down to the road surface.
+const PLAYER_FOOT_INSET = 14;
+const DOG_FOOT_INSET = 10;
+
+// dog "drift back" behaviour
+const DOG_DRIFT_PERIOD = 7.5; // seconds for one full breathe (back → forward)
+const DOG_FAR_OFFSET = -180;  // how far back (off-screen left) the dog drifts
 
 // difficulty tuning
 const DIFFICULTY_TUNING: Record<Difficulty, { startSpeed: number; maxSpeed: number; spawnMul: number; gapDecay: number }> = {
@@ -699,25 +707,37 @@ export class GameEngine {
   private drawDog() {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
-    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6;
+    // baseX from gap pressure, plus slow "breathing" drift so dog vanishes back & returns
+    let driftX = 0;
+    if (this.dogGap > MIN_DOG_GAP + 30) {
+      // smooth sine that hides dog behind left edge for part of the cycle
+      const phase = (this.timeAlive % DOG_DRIFT_PERIOD) / DOG_DRIFT_PERIOD;
+      // 0 → close, 0.5 → far back (off-screen), 1 → close again
+      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2); // -1 .. 1
+      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET; // 0 .. DOG_FAR_OFFSET (negative)
+    }
+    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
     const bob = Math.sin(this.dogBob) * 5;
     const w = 100, h = 88;
     const frame = this.imgs.dogFrames[this.dogFrame];
     if (!frame.complete) return;
+    // Cull when fully off-screen
+    if (dogX + w < -20) return;
     ctx.save();
-    // Source art faces left; flip horizontally so dog faces RIGHT (toward player).
-    // When distracted by cat, draw normally so dog faces left (away from player).
+    // Sprites face RIGHT (toward player).
+    // When distracted by cat the dog turns away → flip horizontally.
+    const drawY = this.groundY - h + bob + DOG_FOOT_INSET;
     if (distracted) {
-      ctx.drawImage(frame, dogX, this.groundY - h + bob, w, h);
-    } else {
-      ctx.translate(dogX + w, this.groundY - h + bob);
+      ctx.translate(dogX + w, drawY);
       ctx.scale(-1, 1);
       ctx.drawImage(frame, 0, 0, w, h);
+    } else {
+      ctx.drawImage(frame, dogX, drawY, w, h);
     }
     ctx.restore();
 
     // bark bubble while showing
-    if (this.dogShowBark > 0) {
+    if (this.dogShowBark > 0 && dogX > -50) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.dogShowBark / 0.7);
       ctx.font = "bold 18px Bangers, Fredoka";
@@ -750,6 +770,9 @@ export class GameEngine {
     }
     if (!img.complete) return;
 
+    // Drop sprite so feet sit on road (compensate transparent pad at sprite bottom)
+    const drawY = this.py + yOffset + PLAYER_FOOT_INSET;
+
     // shadow
     if (!this.cb.getSettings().reducedFx) {
       const groundDist = Math.max(0, (this.groundY - PLAYER_H - this.py) / 200);
@@ -766,19 +789,17 @@ export class GameEngine {
     const filter = this.cb.getSkinFilter();
     if (filter) ctx.filter = filter;
 
-    // Source art faces left; flip horizontally so Rjab faces RIGHT (direction of motion).
-    const cx = this.px + w / 2;
-    const cy = this.py + h / 2;
-    ctx.translate(cx, cy);
-    ctx.scale(-1, 1);
-    // jump rotation (mirrored sign because of horizontal flip)
+    // Sprites are authored facing RIGHT — draw without horizontal flip.
     if (this.isJumping) {
+      const cx = this.px + w / 2;
+      const cy = drawY + h / 2;
       const rot = Math.max(-0.25, Math.min(0.25, this.vy / 4000));
-      ctx.rotate(-rot);
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.translate(-cx, -cy);
     }
-    ctx.translate(-cx, -cy);
 
-    ctx.drawImage(img, this.px, this.py + yOffset, w, h);
+    ctx.drawImage(img, this.px, drawY, w, h);
     ctx.restore();
   }
 }

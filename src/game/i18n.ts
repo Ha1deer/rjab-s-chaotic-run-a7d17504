@@ -58,6 +58,8 @@ type Dict = {
   controls: string;
   on: string;
   off: string;
+  loading: string;
+  loadingHint: string;
 };
 
 export const T: Record<Lang, Dict> = {
@@ -114,6 +116,8 @@ export const T: Record<Lang, Dict> = {
     controls: "Controls",
     on: "Khdma",
     off: "Mafrouqa",
+    loading: "Yetla7a9...",
+    loadingHint: "El kleb ywallou...",
   },
   en: {
     title: "Run, Rjab!",
@@ -168,6 +172,8 @@ export const T: Record<Lang, Dict> = {
     controls: "Controls",
     on: "On",
     off: "Off",
+    loading: "Loading game",
+    loadingHint: "Warming up the dogs...",
   },
   fr: {
     title: "Cours, Rjab !",
@@ -222,6 +228,8 @@ export const T: Record<Lang, Dict> = {
     controls: "Contrôles",
     on: "Activé",
     off: "Désactivé",
+    loading: "Chargement",
+    loadingHint: "On réveille les chiens...",
   },
   ar: {
     title: "اجري يا رجب!",
@@ -276,5 +284,7 @@ export const T: Record<Lang, Dict> = {
     controls: "التحكم",
     on: "مفعل",
     off: "متوقف",
+    loading: "جاري التحميل",
+    loadingHint: "نوقظ الكلاب...",
   },
 };
