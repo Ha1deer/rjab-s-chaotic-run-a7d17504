@@ -29,11 +29,22 @@ import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
 import grandmaImg from "@/assets/obstacle-grandma.webp";
 import breadImg from "@/assets/obstacle-bread.webp";
+import potholeImg from "@/assets/obstacle-pothole.webp";
+import cartImg from "@/assets/obstacle-cart.webp";
+import chickenImg from "@/assets/obstacle-chicken.webp";
+import rugImg from "@/assets/obstacle-rug.webp";
+import policeBarImg from "@/assets/obstacle-policebar.webp";
+import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
+import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
+import pigeonsImg from "@/assets/obstacle-pigeons.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
 import weddingImg from "@/assets/wedding.webp";
-import bgImg from "@/assets/bg-city.jpg";
+import bgMedina from "@/assets/bg-medina.jpg";
+import bgBeach from "@/assets/bg-beach.jpg";
+import bgDesert from "@/assets/bg-desert.jpg";
+import bgNight from "@/assets/bg-night.jpg";
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
@@ -186,12 +197,28 @@ export class GameEngine {
     tagine: loadImage(tagineImg),
     grandma: loadImage(grandmaImg),
     bread: loadImage(breadImg),
+    pothole: loadImage(potholeImg),
+    cart: loadImage(cartImg),
+    chicken: loadImage(chickenImg),
+    rug: loadImage(rugImg),
+    policeBar: loadImage(policeBarImg),
+    fruitStand: loadImage(fruitStandImg),
+    scooterPile: loadImage(scooterPileImg),
+    pigeons: loadImage(pigeonsImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
     wedding: loadImage(weddingImg),
-    bg: loadImage(bgImg),
+    scenes: [loadImage(bgMedina), loadImage(bgBeach), loadImage(bgDesert), loadImage(bgNight)],
   };
+
+  // scene crossfade
+  private sceneIdx = 0;
+  private nextSceneIdx = 1;
+  private sceneFade = 0; // 0 = current scene fully shown, 1 = fully on next
+  private sceneTimer = 0;
+  private readonly SCENE_DURATION = 22; // seconds per scene
+  private readonly SCENE_FADE = 2.5; // seconds to crossfade
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
@@ -250,6 +277,11 @@ export class GameEngine {
     this.dogFrameTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
+    // randomize starting scene each run for variety
+    this.sceneIdx = Math.floor(Math.random() * this.imgs.scenes.length);
+    this.nextSceneIdx = (this.sceneIdx + 1) % this.imgs.scenes.length;
+    this.sceneFade = 0;
+    this.sceneTimer = 0;
     cancelAnimationFrame(this.raf);
     this.loop(this.last);
   }
@@ -325,6 +357,20 @@ export class GameEngine {
     // parallax
     this.bgX = (this.bgX - s * dt * 0.18) % this.width;
     this.groundX = (this.groundX - s * dt) % 80;
+
+    // scene crossfade timing
+    this.sceneTimer += dt;
+    const fadeStart = this.SCENE_DURATION - this.SCENE_FADE;
+    if (this.sceneTimer < fadeStart) {
+      this.sceneFade = 0;
+    } else if (this.sceneTimer < this.SCENE_DURATION) {
+      this.sceneFade = (this.sceneTimer - fadeStart) / this.SCENE_FADE;
+    } else {
+      this.sceneIdx = this.nextSceneIdx;
+      this.nextSceneIdx = (this.nextSceneIdx + 1) % this.imgs.scenes.length;
+      this.sceneFade = 0;
+      this.sceneTimer = 0;
+    }
 
     // jump buffer/coyote
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
@@ -464,6 +510,15 @@ export class GameEngine {
       { img: this.imgs.sleepingCat, w: 80, h: 55 },
       { img: this.imgs.tagine, w: 95, h: 100 },
       { img: this.imgs.bread, w: 80, h: 85 },
+      // new variety
+      { img: this.imgs.pothole, w: 110, h: 40 },
+      { img: this.imgs.cart, w: 130, h: 110 },
+      { img: this.imgs.chicken, w: 75, h: 70 },
+      { img: this.imgs.rug, w: 120, h: 50 },
+      { img: this.imgs.policeBar, w: 130, h: 80 },
+      { img: this.imgs.fruitStand, w: 140, h: 120 },
+      { img: this.imgs.scooterPile, w: 150, h: 100 },
+      { img: this.imgs.pigeons, w: 90, h: 55 },
     ];
     if (this.distance > 150) {
       types.push({ img: this.imgs.grandma, w: 90, h: 130 });
@@ -597,8 +652,19 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background medina (parallax slow) — seamless mirrored bg
-    this.drawTiled(this.imgs.bg, this.bgX, 0, this.height * 0.95);
+    // background scene — crossfade between two scenes for seamless transitions
+    const cur = this.imgs.scenes[this.sceneIdx];
+    const nxt = this.imgs.scenes[this.nextSceneIdx];
+    const bgH = this.height * 0.95;
+    if (this.sceneFade <= 0) {
+      this.drawTiled(cur, this.bgX, 0, bgH);
+    } else {
+      ctx.globalAlpha = 1 - this.sceneFade;
+      this.drawTiled(cur, this.bgX, 0, bgH);
+      ctx.globalAlpha = this.sceneFade;
+      this.drawTiled(nxt, this.bgX, 0, bgH);
+      ctx.globalAlpha = 1;
+    }
 
     // road
     ctx.fillStyle = "#3a2415"; // warm dark earth
