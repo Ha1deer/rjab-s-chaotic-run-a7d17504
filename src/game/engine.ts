@@ -29,11 +29,22 @@ import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
 import grandmaImg from "@/assets/obstacle-grandma.webp";
 import breadImg from "@/assets/obstacle-bread.webp";
+import potholeImg from "@/assets/obstacle-pothole.webp";
+import cartImg from "@/assets/obstacle-cart.webp";
+import chickenImg from "@/assets/obstacle-chicken.webp";
+import rugImg from "@/assets/obstacle-rug.webp";
+import policeBarImg from "@/assets/obstacle-policebar.webp";
+import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
+import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
+import pigeonsImg from "@/assets/obstacle-pigeons.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
 import weddingImg from "@/assets/wedding.webp";
-import bgImg from "@/assets/bg-city.jpg";
+import bgMedina from "@/assets/bg-medina.jpg";
+import bgBeach from "@/assets/bg-beach.jpg";
+import bgDesert from "@/assets/bg-desert.jpg";
+import bgNight from "@/assets/bg-night.jpg";
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
@@ -186,12 +197,28 @@ export class GameEngine {
     tagine: loadImage(tagineImg),
     grandma: loadImage(grandmaImg),
     bread: loadImage(breadImg),
+    pothole: loadImage(potholeImg),
+    cart: loadImage(cartImg),
+    chicken: loadImage(chickenImg),
+    rug: loadImage(rugImg),
+    policeBar: loadImage(policeBarImg),
+    fruitStand: loadImage(fruitStandImg),
+    scooterPile: loadImage(scooterPileImg),
+    pigeons: loadImage(pigeonsImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
     wedding: loadImage(weddingImg),
-    bg: loadImage(bgImg),
+    scenes: [loadImage(bgMedina), loadImage(bgBeach), loadImage(bgDesert), loadImage(bgNight)],
   };
+
+  // scene crossfade
+  private sceneIdx = 0;
+  private nextSceneIdx = 1;
+  private sceneFade = 0; // 0 = current scene fully shown, 1 = fully on next
+  private sceneTimer = 0;
+  private readonly SCENE_DURATION = 22; // seconds per scene
+  private readonly SCENE_FADE = 2.5; // seconds to crossfade
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
