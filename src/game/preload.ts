@@ -26,11 +26,23 @@ import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
 import grandmaImg from "@/assets/obstacle-grandma.webp";
 import breadImg from "@/assets/obstacle-bread.webp";
+import potholeImg from "@/assets/obstacle-pothole.webp";
+import cartImg from "@/assets/obstacle-cart.webp";
+import chickenImg from "@/assets/obstacle-chicken.webp";
+import rugImg from "@/assets/obstacle-rug.webp";
+import policeBarImg from "@/assets/obstacle-policebar.webp";
+import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
+import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
+import pigeonsImg from "@/assets/obstacle-pigeons.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
 import weddingImg from "@/assets/wedding.webp";
-import bgImg from "@/assets/bg-city.jpg";
+import bgMedina from "@/assets/bg-medina.jpg";
+import bgBeach from "@/assets/bg-beach.jpg";
+import bgDesert from "@/assets/bg-desert.jpg";
+import bgNight from "@/assets/bg-night.jpg";
+import menuSkyline from "@/assets/menu-skyline.jpg";
 
 export const ALL_ASSETS: string[] = [
   rjabRun1, rjabRun2, rjabRun3, rjabRun4, rjabRun5, rjabRun6,
@@ -39,7 +51,10 @@ export const ALL_ASSETS: string[] = [
   dog1, dog2, dog3, dog4, dog5, dog6,
   binImg, scooterImg, barrierImg, watermelonImg, sleepingCatImg,
   tagineImg, grandmaImg, breadImg,
-  coinImg, catImg, policeImg, weddingImg, bgImg,
+  potholeImg, cartImg, chickenImg, rugImg, policeBarImg,
+  fruitStandImg, scooterPileImg, pigeonsImg,
+  coinImg, catImg, policeImg, weddingImg,
+  bgMedina, bgBeach, bgDesert, bgNight, menuSkyline,
 ];
 
 let cached: Promise<void> | null = null;
@@ -56,14 +71,16 @@ export function preloadAssets(onProgress?: (loaded: number, total: number) => vo
           const done = () => {
             loaded++;
             onProgress?.(loaded, total);
-            // try decode for crisp first paint
             (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => resolve());
           };
           img.onload = done;
-          img.onerror = done; // never block on a single bad asset
+          img.onerror = done;
           img.src = src;
         }),
     ),
   ).then(() => undefined);
   return cached;
 }
+
+// Kick off preloading immediately on module import so it overlaps with React mount.
+preloadAssets();
