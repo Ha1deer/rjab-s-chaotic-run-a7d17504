@@ -1,23 +1,8 @@
 import { Coins, Trophy, Volume2, VolumeX, Languages, Store, Play } from "lucide-react";
-import { useEffect, useState } from "react";
-import rjab1 from "@/assets/rjab-run-1.webp";
-import rjab2 from "@/assets/rjab-run-2.webp";
-import rjab3 from "@/assets/rjab-run-3.webp";
-import rjab4 from "@/assets/rjab-run-4.webp";
-import rjab5 from "@/assets/rjab-run-5.webp";
-import rjab6 from "@/assets/rjab-run-6.webp";
-import rjab7 from "@/assets/rjab-run-7.webp";
-import rjab8 from "@/assets/rjab-run-8.webp";
-import rjab9 from "@/assets/rjab-run-9.webp";
-import rjab10 from "@/assets/rjab-run-10.webp";
-import rjab11 from "@/assets/rjab-run-11.webp";
-import rjab12 from "@/assets/rjab-run-12.webp";
-import bgCity from "@/assets/bg-city.jpg";
-import { useGameStore, SKINS } from "@/game/store";
+import skylineImg from "@/assets/menu-skyline.jpg";
+import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
-
-const FRAMES = [rjab1, rjab2, rjab3, rjab4, rjab5, rjab6, rjab7, rjab8, rjab9, rjab10, rjab11, rjab12];
 
 interface Props {
   onPlay: () => void;
@@ -30,25 +15,19 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
   const coins = useGameStore((s) => s.coins);
   const high = useGameStore((s) => s.highScore);
   const muted = useGameStore((s) => s.muted);
-  const equipped = useGameStore((s) => s.equippedSkin);
   const toggleMuted = useGameStore((s) => s.toggleMuted);
-  const [frame, setFrame] = useState(0);
-  const skinFilter = SKINS.find((s) => s.id === equipped)?.tint || "";
-
-  useEffect(() => {
-    const id = setInterval(() => setFrame((f) => (f + 1) % 12), 70);
-    return () => clearInterval(id);
-  }, []);
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden">
-      {/* sunset background image */}
+      {/* Tunis sunset skyline hero */}
       <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${bgCity})` }}
+        className="absolute inset-0 bg-cover bg-center animate-menu-pan"
+        style={{ backgroundImage: `url(${skylineImg})` }}
       />
-      {/* sunset overlay tint */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#2d1b4e]/70 via-[#7a1f5a]/30 to-[#ffd97a]/40" />
+      {/* warm sunset glow on top */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#2d1b4e]/55 via-transparent to-[#0a0512]/70" />
+      {/* subtle vignette */}
+      <div className="pointer-events-none absolute inset-0 [box-shadow:inset_0_0_140px_60px_rgba(10,5,20,0.55)]" />
 
       {/* top bar */}
       <header className="relative z-10 flex items-center justify-between px-5 pt-5">
@@ -67,29 +46,18 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
 
       {/* hero */}
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <h1 className="title-pop text-6xl sm:text-7xl md:text-8xl leading-none animate-pop-in">
+        <h1 className="title-pop text-7xl sm:text-8xl md:text-9xl leading-none animate-pop-in drop-shadow-[0_8px_0_rgba(0,0,0,0.55)]">
           {t.title}
         </h1>
-        <p className="mt-4 max-w-md text-lg font-bold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.6)]">
+        <p className="mt-5 max-w-md text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.7)]">
           {t.tagline}
         </p>
 
-        <div className="relative mt-6 h-64 w-64 sm:h-80 sm:w-80">
-          <img
-            src={FRAMES[frame]}
-            alt="Rjab"
-            className="h-full w-full object-contain drop-shadow-[0_14px_8px_rgba(0,0,0,0.45)]"
-            style={{ filter: skinFilter, background: "transparent" }}
-          />
-          {/* ground shadow */}
-          <div className="absolute bottom-0 left-1/2 h-3 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
-        </div>
-
         <button
           onClick={() => { sfx.click(); onPlay(); }}
-          className="btn-pop mt-6 bg-primary text-primary-foreground text-2xl"
+          className="btn-pop mt-10 bg-primary text-primary-foreground text-3xl !px-8 !py-4 shadow-[0_10px_0_rgba(0,0,0,0.35)] animate-pop-in"
         >
-          <Play className="h-7 w-7 fill-current" />
+          <Play className="h-8 w-8 fill-current" />
           {t.play}
         </button>
       </main>
