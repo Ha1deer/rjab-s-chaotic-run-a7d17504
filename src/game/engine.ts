@@ -652,8 +652,19 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background medina (parallax slow) — seamless mirrored bg
-    this.drawTiled(this.imgs.bg, this.bgX, 0, this.height * 0.95);
+    // background scene — crossfade between two scenes for seamless transitions
+    const cur = this.imgs.scenes[this.sceneIdx];
+    const nxt = this.imgs.scenes[this.nextSceneIdx];
+    const bgH = this.height * 0.95;
+    if (this.sceneFade <= 0) {
+      this.drawTiled(cur, this.bgX, 0, bgH);
+    } else {
+      ctx.globalAlpha = 1 - this.sceneFade;
+      this.drawTiled(cur, this.bgX, 0, bgH);
+      ctx.globalAlpha = this.sceneFade;
+      this.drawTiled(nxt, this.bgX, 0, bgH);
+      ctx.globalAlpha = 1;
+    }
 
     // road
     ctx.fillStyle = "#3a2415"; // warm dark earth
