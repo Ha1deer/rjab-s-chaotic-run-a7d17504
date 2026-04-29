@@ -277,6 +277,11 @@ export class GameEngine {
     this.dogFrameTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
+    // randomize starting scene each run for variety
+    this.sceneIdx = Math.floor(Math.random() * this.imgs.scenes.length);
+    this.nextSceneIdx = (this.sceneIdx + 1) % this.imgs.scenes.length;
+    this.sceneFade = 0;
+    this.sceneTimer = 0;
     cancelAnimationFrame(this.raf);
     this.loop(this.last);
   }
@@ -352,6 +357,20 @@ export class GameEngine {
     // parallax
     this.bgX = (this.bgX - s * dt * 0.18) % this.width;
     this.groundX = (this.groundX - s * dt) % 80;
+
+    // scene crossfade timing
+    this.sceneTimer += dt;
+    const fadeStart = this.SCENE_DURATION - this.SCENE_FADE;
+    if (this.sceneTimer < fadeStart) {
+      this.sceneFade = 0;
+    } else if (this.sceneTimer < this.SCENE_DURATION) {
+      this.sceneFade = (this.sceneTimer - fadeStart) / this.SCENE_FADE;
+    } else {
+      this.sceneIdx = this.nextSceneIdx;
+      this.nextSceneIdx = (this.nextSceneIdx + 1) % this.imgs.scenes.length;
+      this.sceneFade = 0;
+      this.sceneTimer = 0;
+    }
 
     // jump buffer/coyote
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
@@ -491,6 +510,15 @@ export class GameEngine {
       { img: this.imgs.sleepingCat, w: 80, h: 55 },
       { img: this.imgs.tagine, w: 95, h: 100 },
       { img: this.imgs.bread, w: 80, h: 85 },
+      // new variety
+      { img: this.imgs.pothole, w: 110, h: 40 },
+      { img: this.imgs.cart, w: 130, h: 110 },
+      { img: this.imgs.chicken, w: 75, h: 70 },
+      { img: this.imgs.rug, w: 120, h: 50 },
+      { img: this.imgs.policeBar, w: 130, h: 80 },
+      { img: this.imgs.fruitStand, w: 140, h: 120 },
+      { img: this.imgs.scooterPile, w: 150, h: 100 },
+      { img: this.imgs.pigeons, w: 90, h: 55 },
     ];
     if (this.distance > 150) {
       types.push({ img: this.imgs.grandma, w: 90, h: 130 });
