@@ -121,6 +121,7 @@ export class GameEngine {
   // world
   private width = 800;
   private height = 450;
+  private cameraZoom = 1;
   private speed = 540;
   private maxSpeed = 1100;
   private bgX = 0;
@@ -233,11 +234,12 @@ export class GameEngine {
     // Cap DPR at 1.5 for perf
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
-    this.width = rect.width;
-    this.height = rect.height;
+    this.cameraZoom = rect.width < 600 ? 1.16 : 1;
+    this.width = rect.width * this.cameraZoom;
+    this.height = rect.height * this.cameraZoom;
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.setTransform(dpr / this.cameraZoom, 0, 0, dpr / this.cameraZoom, 0, 0);
     this.skyGradient = null; // invalidate cached gradient
   }
 
