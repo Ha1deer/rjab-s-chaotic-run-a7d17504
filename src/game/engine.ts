@@ -176,11 +176,7 @@ export class GameEngine {
 
   // assets
   private imgs = {
-    runFrames: [
-      loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4),
-      loadImage(rjabRun5), loadImage(rjabRun6), loadImage(rjabRun7), loadImage(rjabRun8),
-      loadImage(rjabRun9), loadImage(rjabRun10), loadImage(rjabRun11), loadImage(rjabRun12),
-    ],
+    runFrames: RJAB_RUN_FRAMES.map((src) => loadImage(src)),
     jump: loadImage(rjabJumpImg),
     dogFrames: [
       loadImage(dog1), loadImage(dog2), loadImage(dog3),
@@ -188,20 +184,25 @@ export class GameEngine {
     ],
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
-    barrier: loadImage(barrierImg),
     watermelon: loadImage(watermelonImg),
     sleepingCat: loadImage(sleepingCatImg),
     tagine: loadImage(tagineImg),
-    grandma: loadImage(grandmaImg),
     bread: loadImage(breadImg),
     pothole: loadImage(potholeImg),
     cart: loadImage(cartImg),
     chicken: loadImage(chickenImg),
     rug: loadImage(rugImg),
-    policeBar: loadImage(policeBarImg),
     fruitStand: loadImage(fruitStandImg),
     scooterPile: loadImage(scooterPileImg),
     pigeons: loadImage(pigeonsImg),
+    mintea: loadImage(minteaImg),
+    shoeshine: loadImage(shoeshineImg),
+    catpile: loadImage(catpileImg),
+    laundry: loadImage(laundryImg),
+    olives: loadImage(olivesImg),
+    couscous: loadImage(couscousImg),
+    dates: loadImage(datesImg),
+    spices: loadImage(spicesImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
@@ -209,13 +210,8 @@ export class GameEngine {
     scenes: [loadImage(bgMedina), loadImage(bgBeach), loadImage(bgDesert), loadImage(bgNight)],
   };
 
-  // scene crossfade
+  // Per-run scene: a single random background is chosen at start() and held for the whole run.
   private sceneIdx = 0;
-  private nextSceneIdx = 1;
-  private sceneFade = 0; // 0 = current scene fully shown, 1 = fully on next
-  private sceneTimer = 0;
-  private readonly SCENE_DURATION = 58; // much longer scene hold so changes feel rare
-  private readonly SCENE_FADE = 7; // slow opacity crossfade, no instant cuts
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
