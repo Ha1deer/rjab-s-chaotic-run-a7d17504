@@ -1,17 +1,6 @@
 import { sfx } from "./audio";
 
-import rjabRun1 from "@/assets/rjab-run-1.webp";
-import rjabRun2 from "@/assets/rjab-run-2.webp";
-import rjabRun3 from "@/assets/rjab-run-3.webp";
-import rjabRun4 from "@/assets/rjab-run-4.webp";
-import rjabRun5 from "@/assets/rjab-run-5.webp";
-import rjabRun6 from "@/assets/rjab-run-6.webp";
-import rjabRun7 from "@/assets/rjab-run-7.webp";
-import rjabRun8 from "@/assets/rjab-run-8.webp";
-import rjabRun9 from "@/assets/rjab-run-9.webp";
-import rjabRun10 from "@/assets/rjab-run-10.webp";
-import rjabRun11 from "@/assets/rjab-run-11.webp";
-import rjabRun12 from "@/assets/rjab-run-12.webp";
+import { RJAB_RUN_FRAMES } from "./preload";
 import rjabJumpImg from "@/assets/rjab-jump.webp";
 
 import dog1 from "@/assets/dog-1.webp";
@@ -23,20 +12,25 @@ import dog6 from "@/assets/dog-6.webp";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
-import barrierImg from "@/assets/obstacle-barrier.webp";
 import watermelonImg from "@/assets/obstacle-watermelon.webp";
 import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
-import grandmaImg from "@/assets/obstacle-grandma.webp";
 import breadImg from "@/assets/obstacle-bread.webp";
 import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
 import chickenImg from "@/assets/obstacle-chicken.webp";
 import rugImg from "@/assets/obstacle-rug.webp";
-import policeBarImg from "@/assets/obstacle-policebar.webp";
 import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
 import pigeonsImg from "@/assets/obstacle-pigeons.webp";
+import minteaImg from "@/assets/obstacle-mintea.webp";
+import shoeshineImg from "@/assets/obstacle-shoeshine.webp";
+import catpileImg from "@/assets/obstacle-catpile.webp";
+import laundryImg from "@/assets/obstacle-laundry.webp";
+import olivesImg from "@/assets/obstacle-olives.webp";
+import couscousImg from "@/assets/obstacle-couscous.webp";
+import datesImg from "@/assets/obstacle-dates.webp";
+import spicesImg from "@/assets/obstacle-spices.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
@@ -45,6 +39,8 @@ import bgMedina from "@/assets/bg-medina.jpg";
 import bgBeach from "@/assets/bg-beach.jpg";
 import bgDesert from "@/assets/bg-desert.jpg";
 import bgNight from "@/assets/bg-night.jpg";
+
+const RJAB_FRAME_COUNT = RJAB_RUN_FRAMES.length;
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
@@ -180,11 +176,7 @@ export class GameEngine {
 
   // assets
   private imgs = {
-    runFrames: [
-      loadImage(rjabRun1), loadImage(rjabRun2), loadImage(rjabRun3), loadImage(rjabRun4),
-      loadImage(rjabRun5), loadImage(rjabRun6), loadImage(rjabRun7), loadImage(rjabRun8),
-      loadImage(rjabRun9), loadImage(rjabRun10), loadImage(rjabRun11), loadImage(rjabRun12),
-    ],
+    runFrames: RJAB_RUN_FRAMES.map((src) => loadImage(src)),
     jump: loadImage(rjabJumpImg),
     dogFrames: [
       loadImage(dog1), loadImage(dog2), loadImage(dog3),
@@ -192,20 +184,25 @@ export class GameEngine {
     ],
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
-    barrier: loadImage(barrierImg),
     watermelon: loadImage(watermelonImg),
     sleepingCat: loadImage(sleepingCatImg),
     tagine: loadImage(tagineImg),
-    grandma: loadImage(grandmaImg),
     bread: loadImage(breadImg),
     pothole: loadImage(potholeImg),
     cart: loadImage(cartImg),
     chicken: loadImage(chickenImg),
     rug: loadImage(rugImg),
-    policeBar: loadImage(policeBarImg),
     fruitStand: loadImage(fruitStandImg),
     scooterPile: loadImage(scooterPileImg),
     pigeons: loadImage(pigeonsImg),
+    mintea: loadImage(minteaImg),
+    shoeshine: loadImage(shoeshineImg),
+    catpile: loadImage(catpileImg),
+    laundry: loadImage(laundryImg),
+    olives: loadImage(olivesImg),
+    couscous: loadImage(couscousImg),
+    dates: loadImage(datesImg),
+    spices: loadImage(spicesImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
@@ -213,13 +210,8 @@ export class GameEngine {
     scenes: [loadImage(bgMedina), loadImage(bgBeach), loadImage(bgDesert), loadImage(bgNight)],
   };
 
-  // scene crossfade
+  // Per-run scene: a single random background is chosen at start() and held for the whole run.
   private sceneIdx = 0;
-  private nextSceneIdx = 1;
-  private sceneFade = 0; // 0 = current scene fully shown, 1 = fully on next
-  private sceneTimer = 0;
-  private readonly SCENE_DURATION = 58; // much longer scene hold so changes feel rare
-  private readonly SCENE_FADE = 7; // slow opacity crossfade, no instant cuts
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
@@ -279,11 +271,8 @@ export class GameEngine {
     this.dogFrameTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
-    // randomize starting scene each run for variety
+    // pick ONE random scene for the entire run (only that bg loads/shows)
     this.sceneIdx = Math.floor(Math.random() * this.imgs.scenes.length);
-    this.nextSceneIdx = (this.sceneIdx + 1) % this.imgs.scenes.length;
-    this.sceneFade = 0;
-    this.sceneTimer = 0;
     cancelAnimationFrame(this.raf);
     this.loop(this.last);
   }
@@ -360,20 +349,7 @@ export class GameEngine {
     this.bgX = 0;
     this.groundX = (this.groundX - s * dt) % 80;
 
-    // scene crossfade timing
-    this.sceneTimer += dt;
-    const fadeStart = this.SCENE_DURATION - this.SCENE_FADE;
-    if (this.sceneTimer < fadeStart) {
-      this.sceneFade = 0;
-    } else if (this.sceneTimer < this.SCENE_DURATION) {
-      const p = Math.min(1, Math.max(0, (this.sceneTimer - fadeStart) / this.SCENE_FADE));
-      this.sceneFade = p * p * (3 - 2 * p);
-    } else {
-      this.sceneIdx = this.nextSceneIdx;
-      this.nextSceneIdx = (this.nextSceneIdx + 1) % this.imgs.scenes.length;
-      this.sceneFade = 0;
-      this.sceneTimer = 0;
-    }
+    // single static scene per run — no transition logic needed
 
     // jump buffer/coyote
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
@@ -416,7 +392,7 @@ export class GameEngine {
     this.runFrameTimer += dt * cyclePerSec;
     if (this.runFrameTimer >= 1) {
       this.runFrameTimer -= 1;
-      this.runFrame = (this.runFrame + 1) % 12;
+      this.runFrame = (this.runFrame + 1) % RJAB_FRAME_COUNT;
     }
     // dog gallop (3 frames at slightly higher speed)
     this.dogFrameTimer += dt * (cyclePerSec * 1.1);
@@ -508,24 +484,28 @@ export class GameEngine {
     const types: { img: HTMLImageElement; w: number; h: number }[] = [
       { img: this.imgs.bin, w: 70, h: 80 },
       { img: this.imgs.scooter, w: 110, h: 75 },
-      { img: this.imgs.barrier, w: 130, h: 65 },
       { img: this.imgs.watermelon, w: 140, h: 95 },
       { img: this.imgs.sleepingCat, w: 80, h: 55 },
       { img: this.imgs.tagine, w: 95, h: 100 },
       { img: this.imgs.bread, w: 78, h: 78 },
-      // new variety
       { img: this.imgs.pothole, w: 110, h: 40 },
       { img: this.imgs.cart, w: 125, h: 100 },
       { img: this.imgs.chicken, w: 75, h: 70 },
       { img: this.imgs.rug, w: 120, h: 50 },
-      { img: this.imgs.policeBar, w: 130, h: 80 },
       { img: this.imgs.fruitStand, w: 132, h: 110 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
+      // street-life pack
+      { img: this.imgs.mintea, w: 75, h: 80 },
+      { img: this.imgs.shoeshine, w: 80, h: 70 },
+      { img: this.imgs.catpile, w: 100, h: 60 },
+      { img: this.imgs.laundry, w: 150, h: 80 },
+      // market-chaos pack
+      { img: this.imgs.olives, w: 110, h: 80 },
+      { img: this.imgs.couscous, w: 95, h: 70 },
+      { img: this.imgs.dates, w: 90, h: 80 },
+      { img: this.imgs.spices, w: 110, h: 90 },
     ];
-    if (this.distance > 150) {
-      types.push({ img: this.imgs.grandma, w: 90, h: 130 });
-    }
     const t = types[Math.floor(Math.random() * types.length)];
     this.obstacles.push({ x: this.width + 50, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
   }
@@ -553,9 +533,9 @@ export class GameEngine {
       this.eventTimer = 4;
       this.weddingX = this.width + 100;
       for (let i = 0; i < 3; i++) {
-        const t = i % 2 === 0 ? this.imgs.bin : this.imgs.barrier;
-        const w = i % 2 === 0 ? 70 : 130;
-        const h = i % 2 === 0 ? 80 : 65;
+        const t = i % 2 === 0 ? this.imgs.bin : this.imgs.cart;
+        const w = i % 2 === 0 ? 70 : 125;
+        const h = i % 2 === 0 ? 80 : 100;
         this.obstacles.push({ x: this.width + 200 + i * 200, y: this.groundY - h, w, h, img: t });
       }
     }
@@ -655,19 +635,10 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background scene — static cover image with slow opacity crossfade between scenes
+    // single chosen scene for the entire run
     const cur = this.imgs.scenes[this.sceneIdx];
-    const nxt = this.imgs.scenes[this.nextSceneIdx];
     const bgH = this.groundY + 18;
-    if (this.sceneFade <= 0) {
-      this.drawScene(cur, 0, bgH);
-    } else {
-      ctx.globalAlpha = 1 - this.sceneFade;
-      this.drawScene(cur, 0, bgH);
-      ctx.globalAlpha = this.sceneFade;
-      this.drawScene(nxt, 0, bgH);
-      ctx.globalAlpha = 1;
-    }
+    this.drawScene(cur, 0, bgH);
 
     // road
     ctx.fillStyle = "#3a2415"; // warm dark earth

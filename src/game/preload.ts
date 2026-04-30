@@ -11,6 +11,9 @@ import rjabRun9 from "@/assets/rjab-run-9.webp";
 import rjabRun10 from "@/assets/rjab-run-10.webp";
 import rjabRun11 from "@/assets/rjab-run-11.webp";
 import rjabRun12 from "@/assets/rjab-run-12.webp";
+import rjabRun13 from "@/assets/rjab-run-13.webp";
+import rjabRun14 from "@/assets/rjab-run-14.webp";
+import rjabRun15 from "@/assets/rjab-run-15.webp";
 import rjabJumpImg from "@/assets/rjab-jump.webp";
 import dog1 from "@/assets/dog-1.webp";
 import dog2 from "@/assets/dog-2.webp";
@@ -20,20 +23,27 @@ import dog5 from "@/assets/dog-5.webp";
 import dog6 from "@/assets/dog-6.webp";
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
-import barrierImg from "@/assets/obstacle-barrier.webp";
 import watermelonImg from "@/assets/obstacle-watermelon.webp";
 import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
-import grandmaImg from "@/assets/obstacle-grandma.webp";
 import breadImg from "@/assets/obstacle-bread.webp";
 import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
 import chickenImg from "@/assets/obstacle-chicken.webp";
 import rugImg from "@/assets/obstacle-rug.webp";
-import policeBarImg from "@/assets/obstacle-policebar.webp";
 import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
 import pigeonsImg from "@/assets/obstacle-pigeons.webp";
+// new obstacles (street life + market chaos)
+import minteaImg from "@/assets/obstacle-mintea.webp";
+import shoeshineImg from "@/assets/obstacle-shoeshine.webp";
+import catpileImg from "@/assets/obstacle-catpile.webp";
+import laundryImg from "@/assets/obstacle-laundry.webp";
+import olivesImg from "@/assets/obstacle-olives.webp";
+import couscousImg from "@/assets/obstacle-couscous.webp";
+import datesImg from "@/assets/obstacle-dates.webp";
+import spicesImg from "@/assets/obstacle-spices.webp";
+
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
@@ -45,15 +55,19 @@ import bgNight from "@/assets/bg-night.jpg";
 import menuSkyline from "@/assets/menu-skyline.jpg";
 import sunsetRabbitLogo from "@/assets/sunset-rabbit-logo.jpg";
 
+export const RJAB_RUN_FRAMES: string[] = [
+  rjabRun1, rjabRun2, rjabRun3, rjabRun4, rjabRun5,
+  rjabRun6, rjabRun7, rjabRun8, rjabRun9, rjabRun10,
+  rjabRun11, rjabRun12, rjabRun13, rjabRun14, rjabRun15,
+];
+
 export const ALL_ASSETS: string[] = [
-  rjabRun1, rjabRun2, rjabRun3, rjabRun4, rjabRun5, rjabRun6,
-  rjabRun7, rjabRun8, rjabRun9, rjabRun10, rjabRun11, rjabRun12,
+  ...RJAB_RUN_FRAMES,
   rjabJumpImg,
   dog1, dog2, dog3, dog4, dog5, dog6,
-  binImg, scooterImg, barrierImg, watermelonImg, sleepingCatImg,
-  tagineImg, grandmaImg, breadImg,
-  potholeImg, cartImg, chickenImg, rugImg, policeBarImg,
-  fruitStandImg, scooterPileImg, pigeonsImg,
+  binImg, scooterImg, watermelonImg, sleepingCatImg, tagineImg, breadImg,
+  potholeImg, cartImg, chickenImg, rugImg, fruitStandImg, scooterPileImg, pigeonsImg,
+  minteaImg, shoeshineImg, catpileImg, laundryImg, olivesImg, couscousImg, datesImg, spicesImg,
   coinImg, catImg, policeImg, weddingImg,
   bgMedina, bgBeach, bgDesert, bgNight, menuSkyline, sunsetRabbitLogo,
 ];
