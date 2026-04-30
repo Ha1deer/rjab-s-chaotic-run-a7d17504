@@ -15,7 +15,7 @@ export function CompanyIntro({ onDone }: Props) {
     <button
       type="button"
       onClick={onDone}
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black"
+      className="company-intro absolute inset-0 z-50 flex items-center justify-center"
       aria-label="Sunset Rabbit intro"
     >
       <img
