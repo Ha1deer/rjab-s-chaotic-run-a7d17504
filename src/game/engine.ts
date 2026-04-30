@@ -75,9 +75,9 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 interface FloatText { x: number; y: number; vy: number; life: number; text: string; color: string; }
 
 // ---------- constants ----------
-const GROUND_RATIO = 0.70; // higher road = more sky/world visible
-const PLAYER_W = 96;
-const PLAYER_H = 116;
+const GROUND_RATIO = 0.66; // road sits higher while keeping the mobile view zoomed out
+const PLAYER_W = 88;
+const PLAYER_H = 106;
 const PLAYER_X = 130;
 const GRAVITY = 2600;
 const JUMP_VEL = -1080;
@@ -217,8 +217,8 @@ export class GameEngine {
   private nextSceneIdx = 1;
   private sceneFade = 0; // 0 = current scene fully shown, 1 = fully on next
   private sceneTimer = 0;
-  private readonly SCENE_DURATION = 22; // seconds per scene
-  private readonly SCENE_FADE = 2.5; // seconds to crossfade
+  private readonly SCENE_DURATION = 58; // much longer scene hold so changes feel rare
+  private readonly SCENE_FADE = 7; // slow opacity crossfade, no instant cuts
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
@@ -354,8 +354,8 @@ export class GameEngine {
     // distance (~1m per 40px)
     this.distance += (s * dt) / 40;
 
-    // parallax
-    this.bgX = (this.bgX - s * dt * 0.18) % this.width;
+    // static painted scene; only the road/objects move
+    this.bgX = 0;
     this.groundX = (this.groundX - s * dt) % 80;
 
     // scene crossfade timing
