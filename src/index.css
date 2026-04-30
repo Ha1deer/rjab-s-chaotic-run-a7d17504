@@ -49,6 +49,7 @@
     --road: 25 30% 35%;
     --road-line: 45 95% 60%;
     --coin: 45 100% 55%;
+    --intro-background: 0 0% 0%;
 
     /* Gradients */
     --gradient-sky: linear-gradient(180deg, hsl(var(--sky-top)) 0%, hsl(var(--sky-bottom)) 100%);
@@ -130,6 +131,10 @@
 
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 py-1 text-sm font-bold;
+  }
+
+  .company-intro {
+    background: hsl(var(--intro-background));
   }
 }
 
