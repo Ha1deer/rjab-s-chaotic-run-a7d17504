@@ -43,6 +43,7 @@ import bgBeach from "@/assets/bg-beach.jpg";
 import bgDesert from "@/assets/bg-desert.jpg";
 import bgNight from "@/assets/bg-night.jpg";
 import menuSkyline from "@/assets/menu-skyline.jpg";
+import sunsetRabbitLogo from "@/assets/sunset-rabbit-logo.jpg";
 
 export const ALL_ASSETS: string[] = [
   rjabRun1, rjabRun2, rjabRun3, rjabRun4, rjabRun5, rjabRun6,
@@ -54,7 +55,7 @@ export const ALL_ASSETS: string[] = [
   potholeImg, cartImg, chickenImg, rugImg, policeBarImg,
   fruitStandImg, scooterPileImg, pigeonsImg,
   coinImg, catImg, policeImg, weddingImg,
-  bgMedina, bgBeach, bgDesert, bgNight, menuSkyline,
+  bgMedina, bgBeach, bgDesert, bgNight, menuSkyline, sunsetRabbitLogo,
 ];
 
 let cached: Promise<void> | null = null;
@@ -81,6 +82,3 @@ export function preloadAssets(onProgress?: (loaded: number, total: number) => vo
   ).then(() => undefined);
   return cached;
 }
-
-// Kick off preloading immediately on module import so it overlaps with React mount.
-preloadAssets();
