@@ -653,17 +653,17 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background scene — crossfade between two scenes for seamless transitions
+    // background scene — static cover image with slow opacity crossfade between scenes
     const cur = this.imgs.scenes[this.sceneIdx];
     const nxt = this.imgs.scenes[this.nextSceneIdx];
-    const bgH = this.height * 0.95;
+    const bgH = this.groundY + 18;
     if (this.sceneFade <= 0) {
-      this.drawTiled(cur, this.bgX, 0, bgH);
+      this.drawScene(cur, 0, bgH);
     } else {
       ctx.globalAlpha = 1 - this.sceneFade;
-      this.drawTiled(cur, this.bgX, 0, bgH);
+      this.drawScene(cur, 0, bgH);
       ctx.globalAlpha = this.sceneFade;
-      this.drawTiled(nxt, this.bgX, 0, bgH);
+      this.drawScene(nxt, 0, bgH);
       ctx.globalAlpha = 1;
     }
 
@@ -759,16 +759,14 @@ export class GameEngine {
     ctx.restore();
   }
 
-  private drawTiled(img: HTMLImageElement, offset: number, y: number, h: number) {
+  private drawScene(img: HTMLImageElement, y: number, h: number) {
     if (!img.complete || !img.naturalWidth) return;
-    const aspect = img.width / img.height;
-    const w = h * aspect;
-    // normalize offset to (-w, 0]
-    let startX = offset % w;
-    if (startX > 0) startX -= w;
-    for (let x = startX; x < this.width; x += w - 1) {
-      this.ctx.drawImage(img, x, y, w, h);
-    }
+    const scale = Math.max(this.width / img.naturalWidth, h / img.naturalHeight);
+    const sw = this.width / scale;
+    const sh = h / scale;
+    const sx = (img.naturalWidth - sw) / 2;
+    const sy = Math.max(0, img.naturalHeight - sh);
+    this.ctx.drawImage(img, sx, sy, sw, sh, 0, y, this.width, h);
   }
 
   private drawDog() {
@@ -785,7 +783,7 @@ export class GameEngine {
     }
     const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
     const bob = Math.sin(this.dogBob) * 5;
-    const w = 100, h = 88;
+    const w = 88, h = 78;
     const frame = this.imgs.dogFrames[this.dogFrame];
     if (!frame.complete) return;
     // Cull when fully off-screen
