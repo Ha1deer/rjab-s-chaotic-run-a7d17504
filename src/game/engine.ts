@@ -1,17 +1,6 @@
 import { sfx } from "./audio";
 
-import rjabRun1 from "@/assets/rjab-run-1.webp";
-import rjabRun2 from "@/assets/rjab-run-2.webp";
-import rjabRun3 from "@/assets/rjab-run-3.webp";
-import rjabRun4 from "@/assets/rjab-run-4.webp";
-import rjabRun5 from "@/assets/rjab-run-5.webp";
-import rjabRun6 from "@/assets/rjab-run-6.webp";
-import rjabRun7 from "@/assets/rjab-run-7.webp";
-import rjabRun8 from "@/assets/rjab-run-8.webp";
-import rjabRun9 from "@/assets/rjab-run-9.webp";
-import rjabRun10 from "@/assets/rjab-run-10.webp";
-import rjabRun11 from "@/assets/rjab-run-11.webp";
-import rjabRun12 from "@/assets/rjab-run-12.webp";
+import { RJAB_RUN_FRAMES } from "./preload";
 import rjabJumpImg from "@/assets/rjab-jump.webp";
 
 import dog1 from "@/assets/dog-1.webp";
@@ -23,20 +12,25 @@ import dog6 from "@/assets/dog-6.webp";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
-import barrierImg from "@/assets/obstacle-barrier.webp";
 import watermelonImg from "@/assets/obstacle-watermelon.webp";
 import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
-import grandmaImg from "@/assets/obstacle-grandma.webp";
 import breadImg from "@/assets/obstacle-bread.webp";
 import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
 import chickenImg from "@/assets/obstacle-chicken.webp";
 import rugImg from "@/assets/obstacle-rug.webp";
-import policeBarImg from "@/assets/obstacle-policebar.webp";
 import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
 import pigeonsImg from "@/assets/obstacle-pigeons.webp";
+import minteaImg from "@/assets/obstacle-mintea.webp";
+import shoeshineImg from "@/assets/obstacle-shoeshine.webp";
+import catpileImg from "@/assets/obstacle-catpile.webp";
+import laundryImg from "@/assets/obstacle-laundry.webp";
+import olivesImg from "@/assets/obstacle-olives.webp";
+import couscousImg from "@/assets/obstacle-couscous.webp";
+import datesImg from "@/assets/obstacle-dates.webp";
+import spicesImg from "@/assets/obstacle-spices.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
@@ -45,6 +39,8 @@ import bgMedina from "@/assets/bg-medina.jpg";
 import bgBeach from "@/assets/bg-beach.jpg";
 import bgDesert from "@/assets/bg-desert.jpg";
 import bgNight from "@/assets/bg-night.jpg";
+
+const RJAB_FRAME_COUNT = RJAB_RUN_FRAMES.length;
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
