@@ -5,6 +5,8 @@ interface Props {
 }
 
 export function CompanyIntro({ onDone }: Props) {
+  setTimeout(onDone, 1600);
+
   return (
     <button
       type="button"
