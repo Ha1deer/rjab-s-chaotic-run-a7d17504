@@ -5,15 +5,15 @@ import { SettingsScreen } from "@/components/SettingsScreen";
 import { ShopScreen } from "@/components/ShopScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { CompanyIntro } from "@/components/CompanyIntro";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { LANG_META } from "@/game/i18n";
 
-type Screen = "start" | "play" | "settings" | "shop" | "gameover";
+type Screen = "intro" | "start" | "loading" | "play" | "settings" | "shop" | "gameover";
 
 const Index = () => {
-  const [screen, setScreen] = useState<Screen>("start");
-  const [assetsReady, setAssetsReady] = useState(false);
+  const [screen, setScreen] = useState<Screen>("intro");
   const [result, setResult] = useState<{ score: number; coins: number; isNew: boolean }>({ score: 0, coins: 0, isNew: false });
   const { lang } = useT();
   const addCoins = useGameStore((s) => s.addCoins);
@@ -36,25 +36,26 @@ const Index = () => {
   return (
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
-        {!assetsReady && <LoadingScreen onReady={() => setAssetsReady(true)} />}
-        {assetsReady && (screen === "start" || screen === "gameover") && (
+        {screen === "intro" && <CompanyIntro onDone={() => setScreen("start")} />}
+        {screen === "loading" && <LoadingScreen onReady={() => setScreen("play")} />}
+        {screen === "start" && (
           <StartScreen
-            onPlay={() => setScreen("play")}
+            onPlay={() => setScreen("loading")}
             onShop={() => setScreen("shop")}
             onSettings={() => setScreen("settings")}
           />
         )}
-        {assetsReady && screen === "play" && (
+        {screen === "play" && (
           <PlayScreen onExit={() => setScreen("start")} onGameOver={handleGameOver} />
         )}
-        {assetsReady && screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
-        {assetsReady && screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
-        {assetsReady && screen === "gameover" && (
+        {screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
+        {screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
+        {screen === "gameover" && (
           <GameOverScreen
             score={result.score}
             coins={result.coins}
             isNewRecord={result.isNew}
-            onRetry={() => setScreen("play")}
+            onRetry={() => setScreen("loading")}
             onHome={() => setScreen("start")}
           />
         )}

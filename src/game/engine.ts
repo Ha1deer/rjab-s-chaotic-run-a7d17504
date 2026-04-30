@@ -75,9 +75,9 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 interface FloatText { x: number; y: number; vy: number; life: number; text: string; color: string; }
 
 // ---------- constants ----------
-const GROUND_RATIO = 0.70; // higher road = more sky/world visible
-const PLAYER_W = 96;
-const PLAYER_H = 116;
+const GROUND_RATIO = 0.66; // road sits higher while keeping the mobile view zoomed out
+const PLAYER_W = 88;
+const PLAYER_H = 106;
 const PLAYER_X = 130;
 const GRAVITY = 2600;
 const JUMP_VEL = -1080;
@@ -121,6 +121,7 @@ export class GameEngine {
   // world
   private width = 800;
   private height = 450;
+  private cameraZoom = 1;
   private speed = 540;
   private maxSpeed = 1100;
   private bgX = 0;
@@ -217,8 +218,8 @@ export class GameEngine {
   private nextSceneIdx = 1;
   private sceneFade = 0; // 0 = current scene fully shown, 1 = fully on next
   private sceneTimer = 0;
-  private readonly SCENE_DURATION = 22; // seconds per scene
-  private readonly SCENE_FADE = 2.5; // seconds to crossfade
+  private readonly SCENE_DURATION = 58; // much longer scene hold so changes feel rare
+  private readonly SCENE_FADE = 7; // slow opacity crossfade, no instant cuts
 
   constructor(canvas: HTMLCanvasElement, cb: GameCallbacks) {
     this.canvas = canvas;
@@ -233,11 +234,12 @@ export class GameEngine {
     // Cap DPR at 1.5 for perf
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
-    this.width = rect.width;
-    this.height = rect.height;
+    this.cameraZoom = rect.width < 600 ? 1.16 : 1;
+    this.width = rect.width * this.cameraZoom;
+    this.height = rect.height * this.cameraZoom;
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.setTransform(dpr / this.cameraZoom, 0, 0, dpr / this.cameraZoom, 0, 0);
     this.skyGradient = null; // invalidate cached gradient
   }
 
@@ -354,8 +356,8 @@ export class GameEngine {
     // distance (~1m per 40px)
     this.distance += (s * dt) / 40;
 
-    // parallax
-    this.bgX = (this.bgX - s * dt * 0.18) % this.width;
+    // static painted scene; only the road/objects move
+    this.bgX = 0;
     this.groundX = (this.groundX - s * dt) % 80;
 
     // scene crossfade timing
@@ -364,7 +366,8 @@ export class GameEngine {
     if (this.sceneTimer < fadeStart) {
       this.sceneFade = 0;
     } else if (this.sceneTimer < this.SCENE_DURATION) {
-      this.sceneFade = (this.sceneTimer - fadeStart) / this.SCENE_FADE;
+      const p = Math.min(1, Math.max(0, (this.sceneTimer - fadeStart) / this.SCENE_FADE));
+      this.sceneFade = p * p * (3 - 2 * p);
     } else {
       this.sceneIdx = this.nextSceneIdx;
       this.nextSceneIdx = (this.nextSceneIdx + 1) % this.imgs.scenes.length;
@@ -509,14 +512,14 @@ export class GameEngine {
       { img: this.imgs.watermelon, w: 140, h: 95 },
       { img: this.imgs.sleepingCat, w: 80, h: 55 },
       { img: this.imgs.tagine, w: 95, h: 100 },
-      { img: this.imgs.bread, w: 80, h: 85 },
+      { img: this.imgs.bread, w: 78, h: 78 },
       // new variety
       { img: this.imgs.pothole, w: 110, h: 40 },
-      { img: this.imgs.cart, w: 130, h: 110 },
+      { img: this.imgs.cart, w: 125, h: 100 },
       { img: this.imgs.chicken, w: 75, h: 70 },
       { img: this.imgs.rug, w: 120, h: 50 },
       { img: this.imgs.policeBar, w: 130, h: 80 },
-      { img: this.imgs.fruitStand, w: 140, h: 120 },
+      { img: this.imgs.fruitStand, w: 132, h: 110 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
     ];
@@ -652,17 +655,17 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // background scene — crossfade between two scenes for seamless transitions
+    // background scene — static cover image with slow opacity crossfade between scenes
     const cur = this.imgs.scenes[this.sceneIdx];
     const nxt = this.imgs.scenes[this.nextSceneIdx];
-    const bgH = this.height * 0.95;
+    const bgH = this.groundY + 18;
     if (this.sceneFade <= 0) {
-      this.drawTiled(cur, this.bgX, 0, bgH);
+      this.drawScene(cur, 0, bgH);
     } else {
       ctx.globalAlpha = 1 - this.sceneFade;
-      this.drawTiled(cur, this.bgX, 0, bgH);
+      this.drawScene(cur, 0, bgH);
       ctx.globalAlpha = this.sceneFade;
-      this.drawTiled(nxt, this.bgX, 0, bgH);
+      this.drawScene(nxt, 0, bgH);
       ctx.globalAlpha = 1;
     }
 
@@ -758,16 +761,14 @@ export class GameEngine {
     ctx.restore();
   }
 
-  private drawTiled(img: HTMLImageElement, offset: number, y: number, h: number) {
+  private drawScene(img: HTMLImageElement, y: number, h: number) {
     if (!img.complete || !img.naturalWidth) return;
-    const aspect = img.width / img.height;
-    const w = h * aspect;
-    // normalize offset to (-w, 0]
-    let startX = offset % w;
-    if (startX > 0) startX -= w;
-    for (let x = startX; x < this.width; x += w - 1) {
-      this.ctx.drawImage(img, x, y, w, h);
-    }
+    const scale = Math.max(this.width / img.naturalWidth, h / img.naturalHeight);
+    const sw = this.width / scale;
+    const sh = h / scale;
+    const sx = (img.naturalWidth - sw) / 2;
+    const sy = Math.max(0, img.naturalHeight - sh);
+    this.ctx.drawImage(img, sx, sy, sw, sh, 0, y, this.width, h);
   }
 
   private drawDog() {
@@ -784,7 +785,7 @@ export class GameEngine {
     }
     const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
     const bob = Math.sin(this.dogBob) * 5;
-    const w = 100, h = 88;
+    const w = 88, h = 78;
     const frame = this.imgs.dogFrames[this.dogFrame];
     if (!frame.complete) return;
     // Cull when fully off-screen
