@@ -364,7 +364,8 @@ export class GameEngine {
     if (this.sceneTimer < fadeStart) {
       this.sceneFade = 0;
     } else if (this.sceneTimer < this.SCENE_DURATION) {
-      this.sceneFade = (this.sceneTimer - fadeStart) / this.SCENE_FADE;
+      const p = Math.min(1, Math.max(0, (this.sceneTimer - fadeStart) / this.SCENE_FADE));
+      this.sceneFade = p * p * (3 - 2 * p);
     } else {
       this.sceneIdx = this.nextSceneIdx;
       this.nextSceneIdx = (this.nextSceneIdx + 1) % this.imgs.scenes.length;
@@ -509,14 +510,14 @@ export class GameEngine {
       { img: this.imgs.watermelon, w: 140, h: 95 },
       { img: this.imgs.sleepingCat, w: 80, h: 55 },
       { img: this.imgs.tagine, w: 95, h: 100 },
-      { img: this.imgs.bread, w: 80, h: 85 },
+      { img: this.imgs.bread, w: 78, h: 78 },
       // new variety
       { img: this.imgs.pothole, w: 110, h: 40 },
-      { img: this.imgs.cart, w: 130, h: 110 },
+      { img: this.imgs.cart, w: 125, h: 100 },
       { img: this.imgs.chicken, w: 75, h: 70 },
       { img: this.imgs.rug, w: 120, h: 50 },
       { img: this.imgs.policeBar, w: 130, h: 80 },
-      { img: this.imgs.fruitStand, w: 140, h: 120 },
+      { img: this.imgs.fruitStand, w: 132, h: 110 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
     ];
