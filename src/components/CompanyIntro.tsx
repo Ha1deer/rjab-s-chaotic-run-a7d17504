@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import sunsetRabbitLogo from "@/assets/sunset-rabbit-logo.jpg";
 
 interface Props {
@@ -5,7 +6,10 @@ interface Props {
 }
 
 export function CompanyIntro({ onDone }: Props) {
-  setTimeout(onDone, 1600);
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, 1600);
+    return () => window.clearTimeout(timer);
+  }, [onDone]);
 
   return (
     <button
