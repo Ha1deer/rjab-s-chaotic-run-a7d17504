@@ -392,7 +392,7 @@ export class GameEngine {
     this.runFrameTimer += dt * cyclePerSec;
     if (this.runFrameTimer >= 1) {
       this.runFrameTimer -= 1;
-      this.runFrame = (this.runFrame + 1) % 12;
+      this.runFrame = (this.runFrame + 1) % RJAB_FRAME_COUNT;
     }
     // dog gallop (3 frames at slightly higher speed)
     this.dogFrameTimer += dt * (cyclePerSec * 1.1);
