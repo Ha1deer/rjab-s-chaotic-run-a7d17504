@@ -1,0 +1,23 @@
+import sunsetRabbitLogo from "@/assets/sunset-rabbit-logo.jpg";
+
+interface Props {
+  onDone: () => void;
+}
+
+export function CompanyIntro({ onDone }: Props) {
+  return (
+    <button
+      type="button"
+      onClick={onDone}
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black"
+      aria-label="Sunset Rabbit intro"
+    >
+      <img
+        src={sunsetRabbitLogo}
+        alt="Developed by Sunset Rabbit"
+        className="h-full w-full object-contain animate-pop-in"
+        draggable={false}
+      />
+    </button>
+  );
+}
