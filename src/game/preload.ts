@@ -61,8 +61,11 @@ export const ALL_ASSETS: string[] = [
 let cached: Promise<void> | null = null;
 
 export function preloadAssets(onProgress?: (loaded: number, total: number) => void): Promise<void> {
-  if (cached) return cached;
   const total = ALL_ASSETS.length;
+  if (cached) {
+    onProgress?.(total, total);
+    return cached;
+  }
   let loaded = 0;
   cached = Promise.all(
     ALL_ASSETS.map(
