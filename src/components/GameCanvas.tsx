@@ -5,12 +5,13 @@ import { unlockAudio, setMuted } from "@/game/audio";
 
 interface Props {
   paused: boolean;
+  spawnEnabled?: boolean;
   onScore: (score: number, coins: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
 }
 
-export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
+export function GameCanvas({ paused, spawnEnabled = true, onScore, onEvent, onGameOver }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
