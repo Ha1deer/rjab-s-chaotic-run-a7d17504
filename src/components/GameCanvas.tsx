@@ -110,6 +110,10 @@ export function GameCanvas({ paused, spawnEnabled = true, onScore, onEvent, onGa
     else engineRef.current.resume();
   }, [paused]);
 
+  useEffect(() => {
+    engineRef.current?.setSpawnEnabled(spawnEnabled);
+  }, [spawnEnabled]);
+
   return (
     <div ref={wrapRef} className="absolute inset-0 touch-none select-none" style={{ touchAction: "none" }}>
       <canvas ref={canvasRef} className="h-full w-full block" />
