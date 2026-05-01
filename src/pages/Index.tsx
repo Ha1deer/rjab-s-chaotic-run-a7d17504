@@ -6,12 +6,11 @@ import { ShopScreen } from "@/components/ShopScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CompanyIntro } from "@/components/CompanyIntro";
-import { CountdownScreen } from "@/components/CountdownScreen";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { LANG_META } from "@/game/i18n";
 
-type Screen = "intro" | "start" | "loading" | "countdown" | "play" | "settings" | "shop" | "gameover";
+type Screen = "intro" | "start" | "loading" | "play" | "settings" | "shop" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("intro");
