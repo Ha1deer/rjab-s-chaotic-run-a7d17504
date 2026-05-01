@@ -37,8 +37,7 @@ const Index = () => {
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
         {screen === "intro" && <CompanyIntro onDone={() => setScreen("start")} />}
-        {screen === "loading" && <LoadingScreen onReady={() => setScreen("countdown")} />}
-        {screen === "countdown" && <CountdownScreen seconds={4} onDone={() => setScreen("play")} />}
+        {screen === "loading" && <LoadingScreen onReady={() => setScreen("play")} />}
         {screen === "start" && (
           <StartScreen
             onPlay={() => setScreen("loading")}
