@@ -157,6 +157,9 @@ export class GameEngine {
   private spawnTimer = 0;
   private nextSpawn = 1.2;
   private coinTimer = 0;
+  /** When false, world scrolls + Rjab runs but no obstacles/coins/events spawn.
+   *  Used during the in-game countdown overlay so players see the scene first. */
+  private spawnEnabled = true;
 
   // events
   private activeEvent: GameEventKey = null;
