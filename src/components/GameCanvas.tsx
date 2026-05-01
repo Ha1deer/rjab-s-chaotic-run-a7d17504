@@ -5,12 +5,13 @@ import { unlockAudio, setMuted } from "@/game/audio";
 
 interface Props {
   paused: boolean;
+  spawnEnabled?: boolean;
   onScore: (score: number, coins: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
 }
 
-export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
+export function GameCanvas({ paused, spawnEnabled = true, onScore, onEvent, onGameOver }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -108,6 +109,10 @@ export function GameCanvas({ paused, onScore, onEvent, onGameOver }: Props) {
     if (paused) engineRef.current.pause();
     else engineRef.current.resume();
   }, [paused]);
+
+  useEffect(() => {
+    engineRef.current?.setSpawnEnabled(spawnEnabled);
+  }, [spawnEnabled]);
 
   return (
     <div ref={wrapRef} className="absolute inset-0 touch-none select-none" style={{ touchAction: "none" }}>

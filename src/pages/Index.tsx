@@ -6,12 +6,11 @@ import { ShopScreen } from "@/components/ShopScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CompanyIntro } from "@/components/CompanyIntro";
-import { CountdownScreen } from "@/components/CountdownScreen";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { LANG_META } from "@/game/i18n";
 
-type Screen = "intro" | "start" | "loading" | "countdown" | "play" | "settings" | "shop" | "gameover";
+type Screen = "intro" | "start" | "loading" | "play" | "settings" | "shop" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("intro");
@@ -38,8 +37,7 @@ const Index = () => {
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
         {screen === "intro" && <CompanyIntro onDone={() => setScreen("start")} />}
-        {screen === "loading" && <LoadingScreen onReady={() => setScreen("countdown")} />}
-        {screen === "countdown" && <CountdownScreen seconds={4} onDone={() => setScreen("play")} />}
+        {screen === "loading" && <LoadingScreen onReady={() => setScreen("play")} />}
         {screen === "start" && (
           <StartScreen
             onPlay={() => setScreen("loading")}
@@ -57,7 +55,7 @@ const Index = () => {
             score={result.score}
             coins={result.coins}
             isNewRecord={result.isNew}
-            onRetry={() => setScreen("countdown")}
+            onRetry={() => setScreen("play")}
             onHome={() => setScreen("start")}
           />
         )}
