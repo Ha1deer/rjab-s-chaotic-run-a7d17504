@@ -261,6 +261,7 @@ export class GameEngine {
     this.spawnTimer = 0;
     this.nextSpawn = 1.2;
     this.coinTimer = 0;
+    this.spawnEnabled = false; // PlayScreen unlocks after the in-game countdown
     this.py = this.groundY - PLAYER_H;
     this.vy = 0;
     this.isJumping = false;
