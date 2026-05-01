@@ -55,7 +55,7 @@ const Index = () => {
             score={result.score}
             coins={result.coins}
             isNewRecord={result.isNew}
-            onRetry={() => setScreen("countdown")}
+            onRetry={() => setScreen("play")}
             onHome={() => setScreen("start")}
           />
         )}
