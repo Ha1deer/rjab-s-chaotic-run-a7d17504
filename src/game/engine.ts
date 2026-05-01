@@ -294,6 +294,17 @@ export class GameEngine {
     }
   }
 
+  /** Toggle obstacle/coin/event spawning. World keeps scrolling either way. */
+  setSpawnEnabled(v: boolean) {
+    this.spawnEnabled = v;
+    if (v) {
+      // start the next spawn shortly after release so it doesn't dump immediately
+      this.spawnTimer = 0;
+      this.nextSpawn = 0.9 + Math.random() * 0.4;
+      this.coinTimer = 0;
+    }
+  }
+
   jump() {
     if (!this.running || this.paused) return;
     // buffer the jump if airborne briefly
