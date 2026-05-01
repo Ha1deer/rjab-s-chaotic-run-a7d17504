@@ -46,6 +46,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
     <div className="absolute inset-0 overflow-hidden">
       <GameCanvas
         paused={paused}
+        spawnEnabled={spawnEnabled}
         onScore={(s, c) => { setScore(s); setCoins(c); }}
         onEvent={(e) => {
           eventIdRef.current += 1;
@@ -55,6 +56,18 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
         onGameOver={onGameOver}
       />
 
+      {/* In-game countdown overlay (over the live, scrolling world) */}
+      {countdownLabel && !paused && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <div
+            key={countdown}
+            className="title-pop text-[8rem] sm:text-[12rem] leading-none text-primary-foreground drop-shadow-[0_8px_0_rgba(0,0,0,0.55)] animate-pop-in"
+            style={{ WebkitTextStroke: "3px hsl(var(--foreground))" }}
+          >
+            {countdownLabel}
+          </div>
+        </div>
+      )}
       {/* HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-3">
         <div className="pointer-events-auto flex flex-col gap-2">
