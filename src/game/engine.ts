@@ -432,37 +432,39 @@ export class GameEngine {
       return;
     }
 
-    // spawn obstacles
-    this.spawnTimer += dt;
-    const spawnMul = DIFFICULTY_TUNING[this.cb.getSettings().difficulty].spawnMul;
-    if (this.spawnTimer >= this.nextSpawn && this.activeEvent !== "wedding") {
-      this.spawnTimer = 0;
-      const difficulty = Math.min(1, this.distance / 800);
-      this.nextSpawn = (1.4 - 0.7 * difficulty + Math.random() * 0.5) * spawnMul;
-      this.spawnObstacle();
-    }
-
-    // coins
-    this.coinTimer += dt;
-    if (this.coinTimer > 0.9 + Math.random() * 0.6) {
-      this.coinTimer = 0;
-      this.spawnCoinArc();
-    }
-
-    // events
-    this.eventCooldown -= dt;
-    if (this.activeEvent) {
-      this.eventTimer -= dt;
-      if (this.activeEvent === "water") this.waterAlpha = Math.max(0, this.eventTimer / 1.5);
-      if (this.activeEvent === "cat") this.catX -= s * 1.2 * dt;
-      if (this.activeEvent === "wedding") this.weddingX -= s * dt;
-      if (this.eventTimer <= 0) {
-        if (this.activeEvent === "cat") this.dogGap = Math.min(MAX_DOG_GAP, this.dogGap + 60);
-        this.activeEvent = null;
-        this.eventCooldown = 6 + Math.random() * 6;
+    if (this.spawnEnabled) {
+      // spawn obstacles
+      this.spawnTimer += dt;
+      const spawnMul = DIFFICULTY_TUNING[this.cb.getSettings().difficulty].spawnMul;
+      if (this.spawnTimer >= this.nextSpawn && this.activeEvent !== "wedding") {
+        this.spawnTimer = 0;
+        const difficulty = Math.min(1, this.distance / 800);
+        this.nextSpawn = (1.4 - 0.7 * difficulty + Math.random() * 0.5) * spawnMul;
+        this.spawnObstacle();
       }
-    } else if (this.eventCooldown <= 0 && this.distance > 80) {
-      this.triggerRandomEvent();
+
+      // coins
+      this.coinTimer += dt;
+      if (this.coinTimer > 0.9 + Math.random() * 0.6) {
+        this.coinTimer = 0;
+        this.spawnCoinArc();
+      }
+
+      // events
+      this.eventCooldown -= dt;
+      if (this.activeEvent) {
+        this.eventTimer -= dt;
+        if (this.activeEvent === "water") this.waterAlpha = Math.max(0, this.eventTimer / 1.5);
+        if (this.activeEvent === "cat") this.catX -= s * 1.2 * dt;
+        if (this.activeEvent === "wedding") this.weddingX -= s * dt;
+        if (this.eventTimer <= 0) {
+          if (this.activeEvent === "cat") this.dogGap = Math.min(MAX_DOG_GAP, this.dogGap + 60);
+          this.activeEvent = null;
+          this.eventCooldown = 6 + Math.random() * 6;
+        }
+      } else if (this.eventCooldown <= 0 && this.distance > 80) {
+        this.triggerRandomEvent();
+      }
     }
 
     for (const o of this.obstacles) o.x -= s * dt;
