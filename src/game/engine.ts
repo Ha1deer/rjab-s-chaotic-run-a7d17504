@@ -1,14 +1,7 @@
 import { sfx } from "./audio";
 
-import { RJAB_RUN_FRAMES } from "./preload";
+import { RJAB_RUN_FRAMES, DOG_FRAMES, BG_SCENES } from "./preload";
 import rjabJumpImg from "@/assets/rjab-jump.webp";
-
-import dog1 from "@/assets/dog-1.webp";
-import dog2 from "@/assets/dog-2.webp";
-import dog3 from "@/assets/dog-3.webp";
-import dog4 from "@/assets/dog-4.webp";
-import dog5 from "@/assets/dog-5.webp";
-import dog6 from "@/assets/dog-6.webp";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
@@ -20,7 +13,7 @@ import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
 import chickenImg from "@/assets/obstacle-chicken.webp";
 import rugImg from "@/assets/obstacle-rug.webp";
-import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
+// fruitstand removed — wooden frame looked like a door/window
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
 import pigeonsImg from "@/assets/obstacle-pigeons.webp";
 import minteaImg from "@/assets/obstacle-mintea.webp";
