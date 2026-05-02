@@ -488,6 +488,57 @@ export class GameEngine {
     this.cb.onScore(Math.floor(this.distance), this.collected);
   }
 
+  // Cache of canvas-drawn obstacle "images" (acts like HTMLImageElement at draw time)
+  private shapeCache: Record<string, HTMLImageElement> = {};
+  private makeShape(kind: string): HTMLImageElement {
+    if (this.shapeCache[kind]) return this.shapeCache[kind];
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    const x = c.getContext("2d")!;
+    const W = 256, H = 256;
+    if (kind === "cone") {
+      // orange traffic cone
+      x.fillStyle = "#1a1a1a";
+      x.fillRect(40, H - 30, W - 80, 22);
+      x.fillStyle = "#ff6a13";
+      x.beginPath(); x.moveTo(W/2, 30); x.lineTo(W - 50, H - 30); x.lineTo(50, H - 30); x.closePath(); x.fill();
+      x.fillStyle = "#fff"; x.fillRect(70, 110, W - 140, 22); x.fillRect(60, 170, W - 120, 22);
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.stroke();
+    } else if (kind === "banana") {
+      x.fillStyle = "#ffd83a";
+      x.beginPath(); x.ellipse(W/2, H/2, 110, 35, 0.2, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.stroke();
+      x.fillStyle = "#6b4423"; x.fillRect(40, H/2 - 20, 18, 12);
+    } else if (kind === "oil") {
+      x.fillStyle = "#1a1a1a";
+      x.beginPath(); x.ellipse(W/2, H/2 + 20, 120, 32, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "rgba(120,120,255,0.5)";
+      x.beginPath(); x.ellipse(W/2 - 30, H/2 + 10, 60, 14, 0, 0, Math.PI * 2); x.fill();
+    } else if (kind === "crate") {
+      x.fillStyle = "#a06b35"; x.fillRect(20, 30, W - 40, H - 60);
+      x.strokeStyle = "#3a2415"; x.lineWidth = 8;
+      x.strokeRect(20, 30, W - 40, H - 60);
+      x.beginPath(); x.moveTo(20, 30); x.lineTo(W - 20, H - 30); x.moveTo(W - 20, 30); x.lineTo(20, H - 30); x.stroke();
+    } else if (kind === "ball") {
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(W/2, H/2, 100, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.stroke();
+      x.fillStyle = "#000";
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5;
+        x.beginPath(); x.arc(W/2 + Math.cos(a) * 50, H/2 + Math.sin(a) * 50, 16, 0, Math.PI * 2); x.fill();
+      }
+    } else if (kind === "sandpile") {
+      x.fillStyle = "#e8c074";
+      x.beginPath(); x.moveTo(20, H - 20); x.quadraticCurveTo(W/2, 60, W - 20, H - 20); x.closePath(); x.fill();
+      x.strokeStyle = "#8a6630"; x.lineWidth = 6; x.stroke();
+      x.fillStyle = "#c89850"; x.beginPath(); x.arc(90, H - 60, 8, 0, Math.PI * 2); x.arc(160, H - 80, 6, 0, Math.PI * 2); x.fill();
+    }
+    const img = new Image();
+    img.src = c.toDataURL("image/png");
+    this.shapeCache[kind] = img;
+    return img;
+  }
+
   private spawnObstacle() {
     const types: { img: HTMLImageElement; w: number; h: number }[] = [
       { img: this.imgs.bin, w: 70, h: 80 },
