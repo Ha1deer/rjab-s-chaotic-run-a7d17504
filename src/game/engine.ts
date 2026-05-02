@@ -170,14 +170,11 @@ export class GameEngine {
   private skyGradient: CanvasGradient | null = null;
   private skyGradientH = 0;
 
-  // assets
+  // assets — only the chosen scene image actually loads at run start
   private imgs = {
     runFrames: RJAB_RUN_FRAMES.map((src) => loadImage(src)),
     jump: loadImage(rjabJumpImg),
-    dogFrames: [
-      loadImage(dog1), loadImage(dog2), loadImage(dog3),
-      loadImage(dog4), loadImage(dog5), loadImage(dog6),
-    ],
+    dogFrames: DOG_FRAMES.map((src) => loadImage(src)),
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     watermelon: loadImage(watermelonImg),
@@ -188,7 +185,6 @@ export class GameEngine {
     cart: loadImage(cartImg),
     chicken: loadImage(chickenImg),
     rug: loadImage(rugImg),
-    fruitStand: loadImage(fruitStandImg),
     scooterPile: loadImage(scooterPileImg),
     pigeons: loadImage(pigeonsImg),
     mintea: loadImage(minteaImg),
@@ -203,7 +199,8 @@ export class GameEngine {
     cat: loadImage(catImg),
     police: loadImage(policeImg),
     wedding: loadImage(weddingImg),
-    scenes: [loadImage(bgMedina), loadImage(bgBeach), loadImage(bgDesert), loadImage(bgNight)],
+    // Backgrounds are loaded LAZILY in start() — only the chosen scene
+    scene: null as HTMLImageElement | null,
   };
 
   // Per-run scene: a single random background is chosen at start() and held for the whole run.
