@@ -1,14 +1,7 @@
 import { sfx } from "./audio";
 
-import { RJAB_RUN_FRAMES } from "./preload";
+import { RJAB_RUN_FRAMES, DOG_FRAMES, BG_SCENES } from "./preload";
 import rjabJumpImg from "@/assets/rjab-jump.webp";
-
-import dog1 from "@/assets/dog-1.webp";
-import dog2 from "@/assets/dog-2.webp";
-import dog3 from "@/assets/dog-3.webp";
-import dog4 from "@/assets/dog-4.webp";
-import dog5 from "@/assets/dog-5.webp";
-import dog6 from "@/assets/dog-6.webp";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
@@ -20,7 +13,7 @@ import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
 import chickenImg from "@/assets/obstacle-chicken.webp";
 import rugImg from "@/assets/obstacle-rug.webp";
-import fruitStandImg from "@/assets/obstacle-fruitstand.webp";
+// fruitstand removed — wooden frame looked like a door/window
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
 import pigeonsImg from "@/assets/obstacle-pigeons.webp";
 import minteaImg from "@/assets/obstacle-mintea.webp";
@@ -177,14 +170,11 @@ export class GameEngine {
   private skyGradient: CanvasGradient | null = null;
   private skyGradientH = 0;
 
-  // assets
+  // assets — only the chosen scene image actually loads at run start
   private imgs = {
     runFrames: RJAB_RUN_FRAMES.map((src) => loadImage(src)),
     jump: loadImage(rjabJumpImg),
-    dogFrames: [
-      loadImage(dog1), loadImage(dog2), loadImage(dog3),
-      loadImage(dog4), loadImage(dog5), loadImage(dog6),
-    ],
+    dogFrames: DOG_FRAMES.map((src) => loadImage(src)),
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     watermelon: loadImage(watermelonImg),
@@ -195,7 +185,6 @@ export class GameEngine {
     cart: loadImage(cartImg),
     chicken: loadImage(chickenImg),
     rug: loadImage(rugImg),
-    fruitStand: loadImage(fruitStandImg),
     scooterPile: loadImage(scooterPileImg),
     pigeons: loadImage(pigeonsImg),
     mintea: loadImage(minteaImg),
@@ -210,7 +199,8 @@ export class GameEngine {
     cat: loadImage(catImg),
     police: loadImage(policeImg),
     wedding: loadImage(weddingImg),
-    scenes: [loadImage(bgMedina), loadImage(bgBeach), loadImage(bgDesert), loadImage(bgNight)],
+    // Backgrounds are loaded LAZILY in start() — only the chosen scene
+    scene: null as HTMLImageElement | null,
   };
 
   // Per-run scene: a single random background is chosen at start() and held for the whole run.
@@ -275,8 +265,9 @@ export class GameEngine {
     this.dogFrameTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
-    // pick ONE random scene for the entire run (only that bg loads/shows)
-    this.sceneIdx = Math.floor(Math.random() * this.imgs.scenes.length);
+    // pick ONE random scene for the entire run and lazy-load only that bg
+    this.sceneIdx = Math.floor(Math.random() * BG_SCENES.length);
+    this.imgs.scene = loadImage(BG_SCENES[this.sceneIdx]);
     cancelAnimationFrame(this.raf);
     this.loop(this.last);
   }
@@ -497,6 +488,57 @@ export class GameEngine {
     this.cb.onScore(Math.floor(this.distance), this.collected);
   }
 
+  // Cache of canvas-drawn obstacle "images" (acts like HTMLImageElement at draw time)
+  private shapeCache: Record<string, HTMLImageElement> = {};
+  private makeShape(kind: string): HTMLImageElement {
+    if (this.shapeCache[kind]) return this.shapeCache[kind];
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    const x = c.getContext("2d")!;
+    const W = 256, H = 256;
+    if (kind === "cone") {
+      // orange traffic cone
+      x.fillStyle = "#1a1a1a";
+      x.fillRect(40, H - 30, W - 80, 22);
+      x.fillStyle = "#ff6a13";
+      x.beginPath(); x.moveTo(W/2, 30); x.lineTo(W - 50, H - 30); x.lineTo(50, H - 30); x.closePath(); x.fill();
+      x.fillStyle = "#fff"; x.fillRect(70, 110, W - 140, 22); x.fillRect(60, 170, W - 120, 22);
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.stroke();
+    } else if (kind === "banana") {
+      x.fillStyle = "#ffd83a";
+      x.beginPath(); x.ellipse(W/2, H/2, 110, 35, 0.2, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.stroke();
+      x.fillStyle = "#6b4423"; x.fillRect(40, H/2 - 20, 18, 12);
+    } else if (kind === "oil") {
+      x.fillStyle = "#1a1a1a";
+      x.beginPath(); x.ellipse(W/2, H/2 + 20, 120, 32, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "rgba(120,120,255,0.5)";
+      x.beginPath(); x.ellipse(W/2 - 30, H/2 + 10, 60, 14, 0, 0, Math.PI * 2); x.fill();
+    } else if (kind === "crate") {
+      x.fillStyle = "#a06b35"; x.fillRect(20, 30, W - 40, H - 60);
+      x.strokeStyle = "#3a2415"; x.lineWidth = 8;
+      x.strokeRect(20, 30, W - 40, H - 60);
+      x.beginPath(); x.moveTo(20, 30); x.lineTo(W - 20, H - 30); x.moveTo(W - 20, 30); x.lineTo(20, H - 30); x.stroke();
+    } else if (kind === "ball") {
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(W/2, H/2, 100, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.stroke();
+      x.fillStyle = "#000";
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5;
+        x.beginPath(); x.arc(W/2 + Math.cos(a) * 50, H/2 + Math.sin(a) * 50, 16, 0, Math.PI * 2); x.fill();
+      }
+    } else if (kind === "sandpile") {
+      x.fillStyle = "#e8c074";
+      x.beginPath(); x.moveTo(20, H - 20); x.quadraticCurveTo(W/2, 60, W - 20, H - 20); x.closePath(); x.fill();
+      x.strokeStyle = "#8a6630"; x.lineWidth = 6; x.stroke();
+      x.fillStyle = "#c89850"; x.beginPath(); x.arc(90, H - 60, 8, 0, Math.PI * 2); x.arc(160, H - 80, 6, 0, Math.PI * 2); x.fill();
+    }
+    const img = new Image();
+    img.src = c.toDataURL("image/png");
+    this.shapeCache[kind] = img;
+    return img;
+  }
+
   private spawnObstacle() {
     const types: { img: HTMLImageElement; w: number; h: number }[] = [
       { img: this.imgs.bin, w: 70, h: 80 },
@@ -509,7 +551,14 @@ export class GameEngine {
       { img: this.imgs.cart, w: 125, h: 100 },
       { img: this.imgs.chicken, w: 75, h: 70 },
       { img: this.imgs.rug, w: 120, h: 50 },
-      { img: this.imgs.fruitStand, w: 132, h: 110 },
+      // fruitStand removed (looked like a door/window)
+      // ---- 6 NEW canvas-drawn obstacles (no AI assets, fast load) ----
+      { img: this.makeShape("cone"),     w: 50,  h: 65 },
+      { img: this.makeShape("banana"),   w: 70,  h: 28 },
+      { img: this.makeShape("oil"),      w: 110, h: 22 },
+      { img: this.makeShape("crate"),    w: 78,  h: 78 },
+      { img: this.makeShape("ball"),     w: 55,  h: 55 },
+      { img: this.makeShape("sandpile"), w: 110, h: 50 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
@@ -652,10 +701,11 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // single chosen scene for the entire run
-    const cur = this.imgs.scenes[this.sceneIdx];
-    const bgH = this.groundY + 18;
-    this.drawScene(cur, 0, bgH);
+    // single chosen scene for the entire run (lazy-loaded at start())
+    if (this.imgs.scene) {
+      const bgH = this.groundY + 18;
+      this.drawScene(this.imgs.scene, 0, bgH);
+    }
 
     // road
     ctx.fillStyle = "#3a2415"; // warm dark earth
