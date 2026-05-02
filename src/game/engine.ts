@@ -501,6 +501,13 @@ export class GameEngine {
       { img: this.imgs.chicken, w: 75, h: 70 },
       { img: this.imgs.rug, w: 120, h: 50 },
       // fruitStand removed (looked like a door/window)
+      // ---- 6 NEW canvas-drawn obstacles (no AI assets, fast load) ----
+      { img: this.makeShape("cone"),     w: 50,  h: 65 },
+      { img: this.makeShape("banana"),   w: 70,  h: 28 },
+      { img: this.makeShape("oil"),      w: 110, h: 22 },
+      { img: this.makeShape("crate"),    w: 78,  h: 78 },
+      { img: this.makeShape("ball"),     w: 55,  h: 55 },
+      { img: this.makeShape("sandpile"), w: 110, h: 50 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
