@@ -265,8 +265,9 @@ export class GameEngine {
     this.dogFrameTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
-    // pick ONE random scene for the entire run (only that bg loads/shows)
-    this.sceneIdx = Math.floor(Math.random() * this.imgs.scenes.length);
+    // pick ONE random scene for the entire run and lazy-load only that bg
+    this.sceneIdx = Math.floor(Math.random() * BG_SCENES.length);
+    this.imgs.scene = loadImage(BG_SCENES[this.sceneIdx]);
     cancelAnimationFrame(this.raf);
     this.loop(this.last);
   }
