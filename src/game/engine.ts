@@ -500,7 +500,7 @@ export class GameEngine {
       { img: this.imgs.cart, w: 125, h: 100 },
       { img: this.imgs.chicken, w: 75, h: 70 },
       { img: this.imgs.rug, w: 120, h: 50 },
-      { img: this.imgs.fruitStand, w: 132, h: 110 },
+      // fruitStand removed (looked like a door/window)
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
@@ -643,10 +643,11 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // single chosen scene for the entire run
-    const cur = this.imgs.scenes[this.sceneIdx];
-    const bgH = this.groundY + 18;
-    this.drawScene(cur, 0, bgH);
+    // single chosen scene for the entire run (lazy-loaded at start())
+    if (this.imgs.scene) {
+      const bgH = this.groundY + 18;
+      this.drawScene(this.imgs.scene, 0, bgH);
+    }
 
     // road
     ctx.fillStyle = "#3a2415"; // warm dark earth

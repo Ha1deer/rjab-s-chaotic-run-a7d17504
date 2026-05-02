@@ -11,7 +11,7 @@ interface Props {
   onGameOver: (score: number, coins: number) => void;
 }
 
-const COUNTDOWN_SECONDS = 4; // 3 - 2 - 1 - GO!
+const COUNTDOWN_SECONDS = 3; // 3 - 2 - 1 - GO! (1s each, then "GO!" briefly)
 
 export function PlayScreen({ onExit, onGameOver }: Props) {
   const { t } = useT();
