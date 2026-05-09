@@ -40,7 +40,7 @@ const Index = () => {
         {screen === "loading" && <LoadingScreen onReady={() => setScreen("play")} />}
         {screen === "start" && (
           <StartScreen
-            onPlay={() => setScreen("loading")}
+            onPlay={() => setScreen("play")}
             onShop={() => setScreen("shop")}
             onSettings={() => setScreen("settings")}
           />
