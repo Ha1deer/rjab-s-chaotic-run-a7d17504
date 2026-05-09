@@ -1,16 +1,14 @@
 // Preload + decode every game asset so the world renders fully on first frame.
-// 9 good Rjab frames (skipped 3, 6, 10 — generated with miscolored stripes;
-// dropped 13-15 entirely to shrink download). Cycle still looks smooth at 10fps.
-import rjabRun1 from "@/assets/rjab-run-1.webp";
-import rjabRun2 from "@/assets/rjab-run-2.webp";
-import rjabRun4 from "@/assets/rjab-run-4.webp";
-import rjabRun5 from "@/assets/rjab-run-5.webp";
-import rjabRun7 from "@/assets/rjab-run-7.webp";
-import rjabRun8 from "@/assets/rjab-run-8.webp";
-import rjabRun9 from "@/assets/rjab-run-9.webp";
-import rjabRun11 from "@/assets/rjab-run-11.webp";
-import rjabRun12 from "@/assets/rjab-run-12.webp";
-import rjabJumpImg from "@/assets/rjab-jump.webp";
+// New TOOHEMI character — 8 hand-edited frames + funny jump (face turned to camera).
+import toohemiRun1 from "@/assets/toohemi-run-1.png";
+import toohemiRun2 from "@/assets/toohemi-run-2.png";
+import toohemiRun3 from "@/assets/toohemi-run-3.png";
+import toohemiRun4 from "@/assets/toohemi-run-4.png";
+import toohemiRun5 from "@/assets/toohemi-run-5.png";
+import toohemiRun6 from "@/assets/toohemi-run-6.png";
+import toohemiRun7 from "@/assets/toohemi-run-7.png";
+import toohemiRun8 from "@/assets/toohemi-run-8.png";
+import toohemiJumpImg from "@/assets/toohemi-jump.png";
 import dog1 from "@/assets/dog-1.webp";
 import dog2 from "@/assets/dog-2.webp";
 import dog3 from "@/assets/dog-3.webp";
@@ -48,24 +46,27 @@ import bgMedina from "@/assets/bg-medina.jpg";
 import bgBeach from "@/assets/bg-beach.jpg";
 import bgDesert from "@/assets/bg-desert.jpg";
 import bgNight from "@/assets/bg-night.jpg";
+import bgSouk from "@/assets/bg-souk.jpg";
+import bgHarbor from "@/assets/bg-harbor.jpg";
 
 export const RJAB_RUN_FRAMES: string[] = [
-  rjabRun1, rjabRun2, rjabRun4, rjabRun5, rjabRun7,
-  rjabRun8, rjabRun9, rjabRun11, rjabRun12,
+  toohemiRun1, toohemiRun2, toohemiRun3, toohemiRun4,
+  toohemiRun5, toohemiRun6, toohemiRun7, toohemiRun8,
 ];
+
+export const TOOHEMI_JUMP_SRC = toohemiJumpImg;
 
 export const DOG_FRAMES: string[] = [
   dog1, dog2, dog3, dog4, dog5, dog6, dog7, dog8,
 ];
 
-export const BG_SCENES: string[] = [bgMedina, bgBeach, bgDesert, bgNight];
+export const BG_SCENES: string[] = [bgMedina, bgBeach, bgDesert, bgNight, bgSouk, bgHarbor];
 
 // Critical assets needed BEFORE the game can start.
-// Background images are NOT in this list — only the chosen one loads per run
-// (handled by the engine when the run starts), keeping initial load fast.
+// Background images are NOT in this list — only the chosen one loads per run.
 const CRITICAL_ASSETS: string[] = [
   ...RJAB_RUN_FRAMES,
-  rjabJumpImg,
+  toohemiJumpImg,
   ...DOG_FRAMES,
   binImg, scooterImg, watermelonImg, sleepingCatImg, tagineImg, breadImg,
   potholeImg, cartImg, chickenImg, rugImg, scooterPileImg, pigeonsImg,

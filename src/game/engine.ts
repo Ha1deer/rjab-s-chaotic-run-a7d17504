@@ -1,7 +1,6 @@
 import { sfx } from "./audio";
 
-import { RJAB_RUN_FRAMES, DOG_FRAMES, BG_SCENES } from "./preload";
-import rjabJumpImg from "@/assets/rjab-jump.webp";
+import { RJAB_RUN_FRAMES, DOG_FRAMES, BG_SCENES, TOOHEMI_JUMP_SRC } from "./preload";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
@@ -173,7 +172,7 @@ export class GameEngine {
   // assets — only the chosen scene image actually loads at run start
   private imgs = {
     runFrames: RJAB_RUN_FRAMES.map((src) => loadImage(src)),
-    jump: loadImage(rjabJumpImg),
+    jump: loadImage(TOOHEMI_JUMP_SRC),
     dogFrames: DOG_FRAMES.map((src) => loadImage(src)),
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
@@ -701,9 +700,16 @@ export class GameEngine {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // single chosen scene for the entire run (lazy-loaded at start())
-    if (this.imgs.scene) {
-      const bgH = this.groundY + 18;
+    // single chosen scene for the entire run (lazy-loaded at start()).
+    // Always paint a warm gradient fallback so the sky never appears empty
+    // while the chosen scene is still decoding.
+    const bgH = this.groundY + 18;
+    const skyFallback = ctx.createLinearGradient(0, 0, 0, bgH);
+    skyFallback.addColorStop(0, "#f3a85a");
+    skyFallback.addColorStop(1, "#e07a3a");
+    ctx.fillStyle = skyFallback;
+    ctx.fillRect(0, 0, this.width, bgH);
+    if (this.imgs.scene && this.imgs.scene.complete && this.imgs.scene.naturalWidth > 0) {
       this.drawScene(this.imgs.scene, 0, bgH);
     }
 

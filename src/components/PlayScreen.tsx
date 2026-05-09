@@ -11,42 +11,25 @@ interface Props {
   onGameOver: (score: number, coins: number) => void;
 }
 
-const COUNTDOWN_SECONDS = 3; // 3 - 2 - 1 - GO! (1s each, then "GO!" briefly)
-
 export function PlayScreen({ onExit, onGameOver }: Props) {
   const { t } = useT();
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
   const [event, setEvent] = useState<{ key: Exclude<GameEventKey, null>; id: number } | null>(null);
   const [showHint, setShowHint] = useState(true);
   const high = useGameStore((s) => s.highScore);
   const eventIdRef = useRef(0);
-
-  // Pre-game countdown overlaid on the LIVE world (Rjab runs, scenery scrolls,
-  // but no obstacles spawn until we hit 0). Pauses while the game is paused.
-  useEffect(() => {
-    if (paused) return;
-    if (countdown <= -1) return;
-    sfx.click();
-    const t = window.setTimeout(() => setCountdown((v) => v - 1), 1000);
-    return () => window.clearTimeout(t);
-  }, [countdown, paused]);
 
   useEffect(() => {
     const tm = setTimeout(() => setShowHint(false), 3000);
     return () => clearTimeout(tm);
   }, []);
 
-  const spawnEnabled = countdown <= -1;
-  const countdownLabel = countdown > 0 ? String(countdown) : countdown === 0 ? "GO!" : null;
-
   return (
     <div className="absolute inset-0 overflow-hidden">
       <GameCanvas
         paused={paused}
-        spawnEnabled={spawnEnabled}
         onScore={(s, c) => { setScore(s); setCoins(c); }}
         onEvent={(e) => {
           eventIdRef.current += 1;
@@ -56,18 +39,6 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
         onGameOver={onGameOver}
       />
 
-      {/* In-game countdown overlay (over the live, scrolling world) */}
-      {countdownLabel && !paused && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-          <div
-            key={countdown}
-            className="title-pop text-[8rem] sm:text-[12rem] leading-none text-primary-foreground drop-shadow-[0_8px_0_rgba(0,0,0,0.55)] animate-pop-in"
-            style={{ WebkitTextStroke: "3px hsl(var(--foreground))" }}
-          >
-            {countdownLabel}
-          </div>
-        </div>
-      )}
       {/* HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-3">
         <div className="pointer-events-auto flex flex-col gap-2">

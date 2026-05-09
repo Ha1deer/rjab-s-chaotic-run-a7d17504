@@ -64,8 +64,8 @@ type Dict = {
 
 export const T: Record<Lang, Dict> = {
   derja: {
-    title: "Ejrii YAA Rjab!",
-    tagline: "Ejri, Rjab, ejri! El kleb wraak!",
+    title: "Ejrii YAA TOOHEMI!",
+    tagline: "Ejri, TOOHEMI, ejri! El kleb wraak!",
     play: "Aaleb",
     shop: "Souk",
     settings: "Réglages",
@@ -97,7 +97,7 @@ export const T: Record<Lang, Dict> = {
       police: "Hakim! 9off chwaya",
     },
     skins: {
-      classic: { name: "Rjab Classic", desc: "El asli" },
+      classic: { name: "TOOHEMI Classic", desc: "El asli" },
       football: { name: "Najm el koura", desc: "Maillot t-tounsi" },
       groom: { name: "El aris", desc: "Lebss el aars" },
       tourist: { name: "Touriste", desc: "Chamsiyya w short" },
@@ -120,8 +120,8 @@ export const T: Record<Lang, Dict> = {
     loadingHint: "El kleb ywallou...",
   },
   en: {
-    title: "Run, Rjab!",
-    tagline: "Run Rjab, run! The dogs are coming!",
+    title: "Run, TOOHEMI!",
+    tagline: "Run TOOHEMI, run! The dogs are coming!",
     play: "Play",
     shop: "Shop",
     settings: "Settings",
@@ -153,7 +153,7 @@ export const T: Record<Lang, Dict> = {
       police: "Police! Slow down",
     },
     skins: {
-      classic: { name: "Classic Rjab", desc: "The original" },
+      classic: { name: "Classic TOOHEMI", desc: "The original" },
       football: { name: "Football Star", desc: "Tunisia jersey" },
       groom: { name: "The Groom", desc: "Wedding outfit" },
       tourist: { name: "Tourist", desc: "Hat and shorts" },
@@ -176,8 +176,8 @@ export const T: Record<Lang, Dict> = {
     loadingHint: "Warming up the dogs...",
   },
   fr: {
-    title: "Cours, Rjab !",
-    tagline: "Cours Rjab, cours ! Les chiens arrivent !",
+    title: "Cours, TOOHEMI !",
+    tagline: "Cours TOOHEMI, cours ! Les chiens arrivent !",
     play: "Jouer",
     shop: "Boutique",
     settings: "Paramètres",
@@ -209,7 +209,7 @@ export const T: Record<Lang, Dict> = {
       police: "Police ! Ralentis",
     },
     skins: {
-      classic: { name: "Rjab Classique", desc: "L'original" },
+      classic: { name: "TOOHEMI Classique", desc: "L'original" },
       football: { name: "Star du foot", desc: "Maillot Tunisie" },
       groom: { name: "Le marié", desc: "Tenue de mariage" },
       tourist: { name: "Touriste", desc: "Chapeau et short" },
