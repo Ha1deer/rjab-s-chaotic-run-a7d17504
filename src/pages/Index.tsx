@@ -9,6 +9,10 @@ import { CompanyIntro } from "@/components/CompanyIntro";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { LANG_META } from "@/game/i18n";
+import { preloadAssets } from "@/game/preload";
+
+// Warm asset cache the moment the app mounts so tapping Play is instant.
+preloadAssets();
 
 type Screen = "intro" | "start" | "loading" | "play" | "settings" | "shop" | "gameover";
 
@@ -40,7 +44,7 @@ const Index = () => {
         {screen === "loading" && <LoadingScreen onReady={() => setScreen("play")} />}
         {screen === "start" && (
           <StartScreen
-            onPlay={() => setScreen("loading")}
+            onPlay={() => setScreen("play")}
             onShop={() => setScreen("shop")}
             onSettings={() => setScreen("settings")}
           />
