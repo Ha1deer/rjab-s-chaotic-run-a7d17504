@@ -588,6 +588,11 @@ export class GameEngine {
       { img: this.makeShape("crate"),    w: 78,  h: 78 },
       { img: this.makeShape("ball"),     w: 55,  h: 55 },
       { img: this.makeShape("sandpile"), w: 110, h: 50 },
+      { img: this.makeShape("barrel"),   w: 70,  h: 85 },
+      { img: this.makeShape("tire"),     w: 70,  h: 70 },
+      { img: this.makeShape("puddle"),   w: 120, h: 24 },
+      { img: this.makeShape("boxstack"), w: 100, h: 100 },
+      { img: this.makeShape("hydrant"),  w: 55,  h: 80 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
