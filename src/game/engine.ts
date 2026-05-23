@@ -531,6 +531,36 @@ export class GameEngine {
       x.beginPath(); x.moveTo(20, H - 20); x.quadraticCurveTo(W/2, 60, W - 20, H - 20); x.closePath(); x.fill();
       x.strokeStyle = "#8a6630"; x.lineWidth = 6; x.stroke();
       x.fillStyle = "#c89850"; x.beginPath(); x.arc(90, H - 60, 8, 0, Math.PI * 2); x.arc(160, H - 80, 6, 0, Math.PI * 2); x.fill();
+    } else if (kind === "barrel") {
+      x.fillStyle = "#7a4a22";
+      x.fillRect(50, 40, W - 100, H - 70);
+      x.strokeStyle = "#2a1408"; x.lineWidth = 6; x.strokeRect(50, 40, W - 100, H - 70);
+      x.fillStyle = "#3a2415";
+      x.fillRect(50, 70, W - 100, 8);
+      x.fillRect(50, H - 100, W - 100, 8);
+    } else if (kind === "tire") {
+      x.fillStyle = "#1a1a1a"; x.beginPath(); x.arc(W/2, H/2 + 20, 70, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#3a3a3a"; x.beginPath(); x.arc(W/2, H/2 + 20, 38, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
+      x.fillStyle = "#888"; x.beginPath(); x.arc(W/2, H/2 + 20, 14, 0, Math.PI * 2); x.fill();
+    } else if (kind === "puddle") {
+      x.fillStyle = "rgba(80,140,200,0.85)";
+      x.beginPath(); x.ellipse(W/2, H/2 + 30, 110, 22, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "rgba(255,255,255,0.55)";
+      x.beginPath(); x.ellipse(W/2 - 30, H/2 + 24, 40, 6, 0, 0, Math.PI * 2); x.fill();
+    } else if (kind === "boxstack") {
+      x.fillStyle = "#c68a45"; x.fillRect(30, H/2 + 10, W - 60, 70);
+      x.fillStyle = "#a86a30"; x.fillRect(60, 50, W - 120, 70);
+      x.strokeStyle = "#2a1408"; x.lineWidth = 6;
+      x.strokeRect(30, H/2 + 10, W - 60, 70);
+      x.strokeRect(60, 50, W - 120, 70);
+    } else if (kind === "hydrant") {
+      x.fillStyle = "#c41a1a";
+      x.fillRect(W/2 - 30, 60, 60, H - 90);
+      x.beginPath(); x.arc(W/2, 60, 30, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
+      x.fillRect(W/2 - 50, 110, 100, 16);
+      x.fillStyle = "#ffd83a"; x.beginPath(); x.arc(W/2, 50, 8, 0, Math.PI * 2); x.fill();
     }
     const img = new Image();
     img.src = c.toDataURL("image/png");
