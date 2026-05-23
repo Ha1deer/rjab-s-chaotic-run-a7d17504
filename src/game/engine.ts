@@ -576,12 +576,20 @@ export class GameEngine {
   }
 
   private spawnCoinArc() {
+    // Ensure coins are placed where TOOHEMI can actually reach them.
+    // Max jump apex ≈ JUMP_VEL²/(2·GRAVITY) ≈ 224px above ground; player bbox extends
+    // ~88px above feet → safe collectable ceiling ≈ groundY - 200.
     const count = 4 + Math.floor(Math.random() * 4);
-    const baseY = this.groundY - 80 - Math.random() * 110;
-    const arc = Math.random() > 0.5;
+    const arc = Math.random() > 0.4;
+    // Base height: comfortable run-grab (low) or jump-grab (mid). Never out of reach.
+    const baseY = this.groundY - (arc ? 70 : 95) - Math.random() * 40;
+    const arcHeight = arc ? 75 : 0;
+    // Place ahead of any existing right-most obstacle so coins don't sit on a wall.
+    const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), this.width);
+    const startX = Math.max(this.width + 60, rightMost + 90);
     for (let i = 0; i < count; i++) {
-      const x = this.width + 40 + i * 50;
-      const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * 80 : baseY;
+      const x = startX + i * 48;
+      const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * arcHeight : baseY;
       this.coins.push({ x, y, collected: false, pulse: i * 0.3 });
     }
   }
