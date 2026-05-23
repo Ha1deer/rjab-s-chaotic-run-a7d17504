@@ -572,7 +572,12 @@ export class GameEngine {
       { img: this.imgs.spices, w: 110, h: 90 },
     ];
     const t = types[Math.floor(Math.random() * types.length)];
-    this.obstacles.push({ x: this.width + 50, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
+    // Enforce a minimum air-gap from the previous obstacle so the player can always
+    // land and re-jump. Gap scales with speed (faster → more room).
+    const minGap = 220 + (this.speed - 460) * 0.35;
+    const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), -Infinity);
+    const x = Math.max(this.width + 50, rightMost + minGap);
+    this.obstacles.push({ x, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
   }
 
   private spawnCoinArc() {
