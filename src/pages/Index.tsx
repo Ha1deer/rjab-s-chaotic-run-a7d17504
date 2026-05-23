@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { StartScreen } from "@/components/StartScreen";
 import { PlayScreen } from "@/components/PlayScreen";
 import { SettingsScreen } from "@/components/SettingsScreen";
-import { ShopScreen } from "@/components/ShopScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CompanyIntro } from "@/components/CompanyIntro";
@@ -14,7 +13,7 @@ import { preloadAssets } from "@/game/preload";
 // Warm asset cache the moment the app mounts so tapping Play is instant.
 preloadAssets();
 
-type Screen = "intro" | "start" | "loading" | "play" | "settings" | "shop" | "gameover";
+type Screen = "intro" | "start" | "loading" | "play" | "settings" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("intro");
@@ -45,7 +44,6 @@ const Index = () => {
         {screen === "start" && (
           <StartScreen
             onPlay={() => setScreen("play")}
-            onShop={() => setScreen("shop")}
             onSettings={() => setScreen("settings")}
           />
         )}
@@ -53,7 +51,6 @@ const Index = () => {
           <PlayScreen onExit={() => setScreen("start")} onGameOver={handleGameOver} />
         )}
         {screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
-        {screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
         {screen === "gameover" && (
           <GameOverScreen
             score={result.score}

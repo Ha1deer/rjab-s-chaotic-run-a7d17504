@@ -531,6 +531,36 @@ export class GameEngine {
       x.beginPath(); x.moveTo(20, H - 20); x.quadraticCurveTo(W/2, 60, W - 20, H - 20); x.closePath(); x.fill();
       x.strokeStyle = "#8a6630"; x.lineWidth = 6; x.stroke();
       x.fillStyle = "#c89850"; x.beginPath(); x.arc(90, H - 60, 8, 0, Math.PI * 2); x.arc(160, H - 80, 6, 0, Math.PI * 2); x.fill();
+    } else if (kind === "barrel") {
+      x.fillStyle = "#7a4a22";
+      x.fillRect(50, 40, W - 100, H - 70);
+      x.strokeStyle = "#2a1408"; x.lineWidth = 6; x.strokeRect(50, 40, W - 100, H - 70);
+      x.fillStyle = "#3a2415";
+      x.fillRect(50, 70, W - 100, 8);
+      x.fillRect(50, H - 100, W - 100, 8);
+    } else if (kind === "tire") {
+      x.fillStyle = "#1a1a1a"; x.beginPath(); x.arc(W/2, H/2 + 20, 70, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#3a3a3a"; x.beginPath(); x.arc(W/2, H/2 + 20, 38, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
+      x.fillStyle = "#888"; x.beginPath(); x.arc(W/2, H/2 + 20, 14, 0, Math.PI * 2); x.fill();
+    } else if (kind === "puddle") {
+      x.fillStyle = "rgba(80,140,200,0.85)";
+      x.beginPath(); x.ellipse(W/2, H/2 + 30, 110, 22, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "rgba(255,255,255,0.55)";
+      x.beginPath(); x.ellipse(W/2 - 30, H/2 + 24, 40, 6, 0, 0, Math.PI * 2); x.fill();
+    } else if (kind === "boxstack") {
+      x.fillStyle = "#c68a45"; x.fillRect(30, H/2 + 10, W - 60, 70);
+      x.fillStyle = "#a86a30"; x.fillRect(60, 50, W - 120, 70);
+      x.strokeStyle = "#2a1408"; x.lineWidth = 6;
+      x.strokeRect(30, H/2 + 10, W - 60, 70);
+      x.strokeRect(60, 50, W - 120, 70);
+    } else if (kind === "hydrant") {
+      x.fillStyle = "#c41a1a";
+      x.fillRect(W/2 - 30, 60, 60, H - 90);
+      x.beginPath(); x.arc(W/2, 60, 30, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
+      x.fillRect(W/2 - 50, 110, 100, 16);
+      x.fillStyle = "#ffd83a"; x.beginPath(); x.arc(W/2, 50, 8, 0, Math.PI * 2); x.fill();
     }
     const img = new Image();
     img.src = c.toDataURL("image/png");
@@ -558,6 +588,11 @@ export class GameEngine {
       { img: this.makeShape("crate"),    w: 78,  h: 78 },
       { img: this.makeShape("ball"),     w: 55,  h: 55 },
       { img: this.makeShape("sandpile"), w: 110, h: 50 },
+      { img: this.makeShape("barrel"),   w: 70,  h: 85 },
+      { img: this.makeShape("tire"),     w: 70,  h: 70 },
+      { img: this.makeShape("puddle"),   w: 120, h: 24 },
+      { img: this.makeShape("boxstack"), w: 100, h: 100 },
+      { img: this.makeShape("hydrant"),  w: 55,  h: 80 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
@@ -572,16 +607,29 @@ export class GameEngine {
       { img: this.imgs.spices, w: 110, h: 90 },
     ];
     const t = types[Math.floor(Math.random() * types.length)];
-    this.obstacles.push({ x: this.width + 50, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
+    // Enforce a minimum air-gap from the previous obstacle so the player can always
+    // land and re-jump. Gap scales with speed (faster → more room).
+    const minGap = 220 + (this.speed - 460) * 0.35;
+    const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), -Infinity);
+    const x = Math.max(this.width + 50, rightMost + minGap);
+    this.obstacles.push({ x, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
   }
 
   private spawnCoinArc() {
+    // Ensure coins are placed where TOOHEMI can actually reach them.
+    // Max jump apex ≈ JUMP_VEL²/(2·GRAVITY) ≈ 224px above ground; player bbox extends
+    // ~88px above feet → safe collectable ceiling ≈ groundY - 200.
     const count = 4 + Math.floor(Math.random() * 4);
-    const baseY = this.groundY - 80 - Math.random() * 110;
-    const arc = Math.random() > 0.5;
+    const arc = Math.random() > 0.4;
+    // Base height: comfortable run-grab (low) or jump-grab (mid). Never out of reach.
+    const baseY = this.groundY - (arc ? 70 : 95) - Math.random() * 40;
+    const arcHeight = arc ? 75 : 0;
+    // Place ahead of any existing right-most obstacle so coins don't sit on a wall.
+    const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), this.width);
+    const startX = Math.max(this.width + 60, rightMost + 90);
     for (let i = 0; i < count; i++) {
-      const x = this.width + 40 + i * 50;
-      const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * 80 : baseY;
+      const x = startX + i * 48;
+      const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * arcHeight : baseY;
       this.coins.push({ x, y, collected: false, pulse: i * 0.3 });
     }
   }
@@ -818,37 +866,25 @@ export class GameEngine {
   private drawDog() {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
-    // baseX from gap pressure, plus slow "breathing" drift so dog vanishes back & returns
     let driftX = 0;
     if (this.dogGap > MIN_DOG_GAP + 30) {
-      // smooth sine that hides dog behind left edge for part of the cycle
       const phase = (this.timeAlive % DOG_DRIFT_PERIOD) / DOG_DRIFT_PERIOD;
-      // 0 → close, 0.5 → far back (off-screen), 1 → close again
-      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2); // -1 .. 1
-      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET; // 0 .. DOG_FAR_OFFSET (negative)
+      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2);
+      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET;
     }
     const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
-    const bob = Math.sin(this.dogBob) * 5;
-    const w = 88, h = 78;
-    const frame = this.imgs.dogFrames[this.dogFrame];
-    if (!frame.complete) return;
-    // Cull when fully off-screen
+    const w = 96, h = 78;
     if (dogX + w < -20) return;
+    const bob = Math.sin(this.dogBob) * 4;
+    const cx = dogX + w / 2;
+    const feetY = this.groundY + 2;
     ctx.save();
-    // Sprites face RIGHT (toward player).
-    // When distracted by cat the dog turns away → flip horizontally.
-    const drawY = this.groundY - h + bob + DOG_FOOT_INSET;
-    if (distracted) {
-      ctx.translate(dogX + w, drawY);
-      ctx.scale(-1, 1);
-      ctx.drawImage(frame, 0, 0, w, h);
-    } else {
-      ctx.drawImage(frame, dogX, drawY, w, h);
-    }
+    if (distracted) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); }
+    this.drawProceduralDog(ctx, cx, feetY + bob);
     ctx.restore();
 
-    // bark bubble while showing
-    if (this.dogShowBark > 0 && dogX > -50) {
+    // bark bubble
+    if (this.dogShowBark > 0 && dogX > -50 && !distracted) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.dogShowBark / 0.7);
       ctx.font = "bold 18px Bangers, Fredoka";
@@ -856,15 +892,137 @@ export class GameEngine {
       ctx.strokeStyle = "black";
       ctx.lineWidth = 3;
       ctx.textAlign = "left";
-      const bx = dogX + 60, by = this.groundY - h - 12 + bob;
+      const bx = dogX + 60, by = this.groundY - h - 4 + bob;
       ctx.beginPath();
       ctx.ellipse(bx + 30, by - 8, 38, 18, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = "black";
       ctx.fillText("WOOF!", bx + 4, by - 2);
       ctx.restore();
     }
+  }
+
+  // Procedural cartoon dog, side profile facing RIGHT, drawn in TOOHEMI's bold-outline style.
+  private drawProceduralDog(ctx: CanvasRenderingContext2D, cx: number, feetY: number) {
+    const cyc = (this.timeAlive * (8 + (this.speed - 460) / 110)) * Math.PI * 2;
+    const swing = Math.sin(cyc);
+    const swing2 = Math.sin(cyc + Math.PI);
+    const bodyBob = Math.abs(Math.sin(cyc * 2)) * -2;
+
+    const FUR = "#c98a4b";
+    const FUR_SHADE = "#8a5a2a";
+    const BELLY = "#f0d3a6";
+    const NOSE = "#1a0f0a";
+    const OUTLINE = "#1a0f0a";
+
+    ctx.save();
+    ctx.translate(cx, feetY);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = OUTLINE;
+
+    // back legs (gallop)
+    const drawLeg = (phase: number, hipX: number, behind: boolean) => {
+      const hipY = -22 + bodyBob;
+      const fwd = phase * 12;
+      const lift = Math.max(0, phase) * 10;
+      const footX = hipX + fwd;
+      const footY = -2 - lift;
+      ctx.fillStyle = behind ? FUR_SHADE : FUR;
+      ctx.beginPath();
+      ctx.moveTo(hipX - 5, hipY);
+      ctx.quadraticCurveTo(hipX + fwd * 0.4, hipY + 10, footX - 4, footY);
+      ctx.lineTo(footX + 6, footY);
+      ctx.quadraticCurveTo(hipX + fwd * 0.4 + 6, hipY + 10, hipX + 5, hipY);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // paw
+      ctx.fillStyle = NOSE;
+      ctx.beginPath(); ctx.ellipse(footX + 2, footY, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    };
+    // back pair
+    drawLeg(swing2, -18, true);
+    drawLeg(swing, 16, true);
+
+    // body — chunky oval
+    const bodyY = -32 + bodyBob;
+    ctx.fillStyle = FUR;
+    ctx.beginPath();
+    ctx.ellipse(0, bodyY, 32, 18, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // belly underside
+    ctx.fillStyle = BELLY;
+    ctx.beginPath();
+    ctx.ellipse(2, bodyY + 8, 24, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // tail wagging
+    const wag = Math.sin(this.timeAlive * 14) * 8;
+    ctx.fillStyle = FUR;
+    ctx.beginPath();
+    ctx.moveTo(-30, bodyY - 4);
+    ctx.quadraticCurveTo(-46, bodyY - 16 + wag, -42, bodyY - 24 + wag);
+    ctx.quadraticCurveTo(-36, bodyY - 14 + wag * 0.5, -28, bodyY + 2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // front legs (over body)
+    drawLeg(swing, -8, false);
+    drawLeg(swing2, 20, false);
+
+    // head — pushed forward right, big snout
+    const hx = 28, hy = bodyY - 12;
+    ctx.fillStyle = FUR;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, 18, 16, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // snout
+    ctx.beginPath();
+    ctx.ellipse(hx + 14, hy + 6, 14, 9, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // floppy ear
+    ctx.fillStyle = FUR_SHADE;
+    ctx.beginPath();
+    ctx.moveTo(hx - 6, hy - 10);
+    ctx.quadraticCurveTo(hx - 22, hy + 4, hx - 14, hy + 14);
+    ctx.quadraticCurveTo(hx - 8, hy + 2, hx - 4, hy - 6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // nose
+    ctx.fillStyle = NOSE;
+    ctx.beginPath();
+    ctx.ellipse(hx + 26, hy + 2, 5, 4, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // eye (angry/intense)
+    ctx.fillStyle = "white";
+    ctx.beginPath(); ctx.arc(hx + 6, hy - 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#111";
+    ctx.beginPath(); ctx.arc(hx + 8, hy - 1, 2.4, 0, Math.PI * 2); ctx.fill();
+    // angry brow
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(hx, hy - 10); ctx.lineTo(hx + 12, hy - 6); ctx.stroke();
+    // open mouth with teeth
+    ctx.fillStyle = "#3a0a0a";
+    ctx.beginPath();
+    ctx.moveTo(hx + 10, hy + 10);
+    ctx.lineTo(hx + 26, hy + 8);
+    ctx.lineTo(hx + 24, hy + 14);
+    ctx.lineTo(hx + 12, hy + 14);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.moveTo(hx + 14, hy + 10); ctx.lineTo(hx + 16, hy + 14); ctx.lineTo(hx + 18, hy + 10);
+    ctx.moveTo(hx + 20, hy + 10); ctx.lineTo(hx + 22, hy + 14); ctx.lineTo(hx + 24, hy + 10);
+    ctx.fill();
+    // tongue lick
+    ctx.fillStyle = "#e85a8a";
+    ctx.beginPath();
+    ctx.ellipse(hx + 20, hy + 13, 4, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   private drawPlayer() {

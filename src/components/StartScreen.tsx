@@ -1,4 +1,4 @@
-import { Coins, Trophy, Volume2, VolumeX, Languages, Store, Play } from "lucide-react";
+import { Coins, Trophy, Volume2, VolumeX, Languages, Play } from "lucide-react";
 import skylineImg from "@/assets/menu-skyline.jpg";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
@@ -6,11 +6,10 @@ import { sfx } from "@/game/audio";
 
 interface Props {
   onPlay: () => void;
-  onShop: () => void;
   onSettings: () => void;
 }
 
-export function StartScreen({ onPlay, onShop, onSettings }: Props) {
+export function StartScreen({ onPlay, onSettings }: Props) {
   const { t } = useT();
   const coins = useGameStore((s) => s.coins);
   const high = useGameStore((s) => s.highScore);
@@ -64,9 +63,6 @@ export function StartScreen({ onPlay, onShop, onSettings }: Props) {
 
       {/* bottom actions */}
       <footer className="relative z-10 flex items-center justify-center gap-3 p-5">
-        <button onClick={() => { sfx.click(); onShop(); }} className="btn-pop bg-accent text-accent-foreground">
-          <Store className="h-5 w-5" /> {t.shop}
-        </button>
         <button onClick={() => { sfx.click(); onSettings(); }} className="btn-pop bg-secondary text-secondary-foreground">
           <Languages className="h-5 w-5" /> {t.settings}
         </button>
