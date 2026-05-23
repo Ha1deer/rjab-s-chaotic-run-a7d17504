@@ -866,37 +866,25 @@ export class GameEngine {
   private drawDog() {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
-    // baseX from gap pressure, plus slow "breathing" drift so dog vanishes back & returns
     let driftX = 0;
     if (this.dogGap > MIN_DOG_GAP + 30) {
-      // smooth sine that hides dog behind left edge for part of the cycle
       const phase = (this.timeAlive % DOG_DRIFT_PERIOD) / DOG_DRIFT_PERIOD;
-      // 0 → close, 0.5 → far back (off-screen), 1 → close again
-      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2); // -1 .. 1
-      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET; // 0 .. DOG_FAR_OFFSET (negative)
+      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2);
+      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET;
     }
     const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
-    const bob = Math.sin(this.dogBob) * 5;
-    const w = 88, h = 78;
-    const frame = this.imgs.dogFrames[this.dogFrame];
-    if (!frame.complete) return;
-    // Cull when fully off-screen
+    const w = 96, h = 78;
     if (dogX + w < -20) return;
+    const bob = Math.sin(this.dogBob) * 4;
+    const cx = dogX + w / 2;
+    const feetY = this.groundY + 2;
     ctx.save();
-    // Sprites face RIGHT (toward player).
-    // When distracted by cat the dog turns away → flip horizontally.
-    const drawY = this.groundY - h + bob + DOG_FOOT_INSET;
-    if (distracted) {
-      ctx.translate(dogX + w, drawY);
-      ctx.scale(-1, 1);
-      ctx.drawImage(frame, 0, 0, w, h);
-    } else {
-      ctx.drawImage(frame, dogX, drawY, w, h);
-    }
+    if (distracted) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); }
+    this.drawProceduralDog(ctx, cx, feetY + bob);
     ctx.restore();
 
-    // bark bubble while showing
-    if (this.dogShowBark > 0 && dogX > -50) {
+    // bark bubble
+    if (this.dogShowBark > 0 && dogX > -50 && !distracted) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.dogShowBark / 0.7);
       ctx.font = "bold 18px Bangers, Fredoka";
@@ -904,15 +892,137 @@ export class GameEngine {
       ctx.strokeStyle = "black";
       ctx.lineWidth = 3;
       ctx.textAlign = "left";
-      const bx = dogX + 60, by = this.groundY - h - 12 + bob;
+      const bx = dogX + 60, by = this.groundY - h - 4 + bob;
       ctx.beginPath();
       ctx.ellipse(bx + 30, by - 8, 38, 18, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = "black";
       ctx.fillText("WOOF!", bx + 4, by - 2);
       ctx.restore();
     }
+  }
+
+  // Procedural cartoon dog, side profile facing RIGHT, drawn in TOOHEMI's bold-outline style.
+  private drawProceduralDog(ctx: CanvasRenderingContext2D, cx: number, feetY: number) {
+    const cyc = (this.timeAlive * (8 + (this.speed - 460) / 110)) * Math.PI * 2;
+    const swing = Math.sin(cyc);
+    const swing2 = Math.sin(cyc + Math.PI);
+    const bodyBob = Math.abs(Math.sin(cyc * 2)) * -2;
+
+    const FUR = "#c98a4b";
+    const FUR_SHADE = "#8a5a2a";
+    const BELLY = "#f0d3a6";
+    const NOSE = "#1a0f0a";
+    const OUTLINE = "#1a0f0a";
+
+    ctx.save();
+    ctx.translate(cx, feetY);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = OUTLINE;
+
+    // back legs (gallop)
+    const drawLeg = (phase: number, hipX: number, behind: boolean) => {
+      const hipY = -22 + bodyBob;
+      const fwd = phase * 12;
+      const lift = Math.max(0, phase) * 10;
+      const footX = hipX + fwd;
+      const footY = -2 - lift;
+      ctx.fillStyle = behind ? FUR_SHADE : FUR;
+      ctx.beginPath();
+      ctx.moveTo(hipX - 5, hipY);
+      ctx.quadraticCurveTo(hipX + fwd * 0.4, hipY + 10, footX - 4, footY);
+      ctx.lineTo(footX + 6, footY);
+      ctx.quadraticCurveTo(hipX + fwd * 0.4 + 6, hipY + 10, hipX + 5, hipY);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // paw
+      ctx.fillStyle = NOSE;
+      ctx.beginPath(); ctx.ellipse(footX + 2, footY, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    };
+    // back pair
+    drawLeg(swing2, -18, true);
+    drawLeg(swing, 16, true);
+
+    // body — chunky oval
+    const bodyY = -32 + bodyBob;
+    ctx.fillStyle = FUR;
+    ctx.beginPath();
+    ctx.ellipse(0, bodyY, 32, 18, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // belly underside
+    ctx.fillStyle = BELLY;
+    ctx.beginPath();
+    ctx.ellipse(2, bodyY + 8, 24, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // tail wagging
+    const wag = Math.sin(this.timeAlive * 14) * 8;
+    ctx.fillStyle = FUR;
+    ctx.beginPath();
+    ctx.moveTo(-30, bodyY - 4);
+    ctx.quadraticCurveTo(-46, bodyY - 16 + wag, -42, bodyY - 24 + wag);
+    ctx.quadraticCurveTo(-36, bodyY - 14 + wag * 0.5, -28, bodyY + 2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // front legs (over body)
+    drawLeg(swing, -8, false);
+    drawLeg(swing2, 20, false);
+
+    // head — pushed forward right, big snout
+    const hx = 28, hy = bodyY - 12;
+    ctx.fillStyle = FUR;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, 18, 16, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // snout
+    ctx.beginPath();
+    ctx.ellipse(hx + 14, hy + 6, 14, 9, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // floppy ear
+    ctx.fillStyle = FUR_SHADE;
+    ctx.beginPath();
+    ctx.moveTo(hx - 6, hy - 10);
+    ctx.quadraticCurveTo(hx - 22, hy + 4, hx - 14, hy + 14);
+    ctx.quadraticCurveTo(hx - 8, hy + 2, hx - 4, hy - 6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // nose
+    ctx.fillStyle = NOSE;
+    ctx.beginPath();
+    ctx.ellipse(hx + 26, hy + 2, 5, 4, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // eye (angry/intense)
+    ctx.fillStyle = "white";
+    ctx.beginPath(); ctx.arc(hx + 6, hy - 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#111";
+    ctx.beginPath(); ctx.arc(hx + 8, hy - 1, 2.4, 0, Math.PI * 2); ctx.fill();
+    // angry brow
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(hx, hy - 10); ctx.lineTo(hx + 12, hy - 6); ctx.stroke();
+    // open mouth with teeth
+    ctx.fillStyle = "#3a0a0a";
+    ctx.beginPath();
+    ctx.moveTo(hx + 10, hy + 10);
+    ctx.lineTo(hx + 26, hy + 8);
+    ctx.lineTo(hx + 24, hy + 14);
+    ctx.lineTo(hx + 12, hy + 14);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.moveTo(hx + 14, hy + 10); ctx.lineTo(hx + 16, hy + 14); ctx.lineTo(hx + 18, hy + 10);
+    ctx.moveTo(hx + 20, hy + 10); ctx.lineTo(hx + 22, hy + 14); ctx.lineTo(hx + 24, hy + 10);
+    ctx.fill();
+    // tongue lick
+    ctx.fillStyle = "#e85a8a";
+    ctx.beginPath();
+    ctx.ellipse(hx + 20, hy + 13, 4, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   private drawPlayer() {
