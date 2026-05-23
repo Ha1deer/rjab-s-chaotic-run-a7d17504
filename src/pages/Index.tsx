@@ -44,7 +44,6 @@ const Index = () => {
         {screen === "start" && (
           <StartScreen
             onPlay={() => setScreen("play")}
-            onShop={() => setScreen("shop")}
             onSettings={() => setScreen("settings")}
           />
         )}
@@ -52,7 +51,6 @@ const Index = () => {
           <PlayScreen onExit={() => setScreen("start")} onGameOver={handleGameOver} />
         )}
         {screen === "settings" && <SettingsScreen onBack={() => setScreen("start")} />}
-        {screen === "shop" && <ShopScreen onBack={() => setScreen("start")} />}
         {screen === "gameover" && (
           <GameOverScreen
             score={result.score}
