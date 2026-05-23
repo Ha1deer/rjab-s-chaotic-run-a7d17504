@@ -63,9 +63,6 @@ export function StartScreen({ onPlay, onSettings }: Props) {
 
       {/* bottom actions */}
       <footer className="relative z-10 flex items-center justify-center gap-3 p-5">
-        <button onClick={() => { sfx.click(); onShop(); }} className="btn-pop bg-accent text-accent-foreground">
-          <Store className="h-5 w-5" /> {t.shop}
-        </button>
         <button onClick={() => { sfx.click(); onSettings(); }} className="btn-pop bg-secondary text-secondary-foreground">
           <Languages className="h-5 w-5" /> {t.settings}
         </button>
