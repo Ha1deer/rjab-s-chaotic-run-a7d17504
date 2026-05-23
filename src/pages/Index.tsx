@@ -13,7 +13,7 @@ import { preloadAssets } from "@/game/preload";
 // Warm asset cache the moment the app mounts so tapping Play is instant.
 preloadAssets();
 
-type Screen = "intro" | "start" | "loading" | "play" | "settings" | "shop" | "gameover";
+type Screen = "intro" | "start" | "loading" | "play" | "settings" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("intro");
