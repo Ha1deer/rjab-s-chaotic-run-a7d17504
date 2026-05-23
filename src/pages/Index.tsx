@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { StartScreen } from "@/components/StartScreen";
 import { PlayScreen } from "@/components/PlayScreen";
 import { SettingsScreen } from "@/components/SettingsScreen";
-import { ShopScreen } from "@/components/ShopScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CompanyIntro } from "@/components/CompanyIntro";
