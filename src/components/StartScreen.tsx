@@ -6,11 +6,10 @@ import { sfx } from "@/game/audio";
 
 interface Props {
   onPlay: () => void;
-  onShop: () => void;
   onSettings: () => void;
 }
 
-export function StartScreen({ onPlay, onShop, onSettings }: Props) {
+export function StartScreen({ onPlay, onSettings }: Props) {
   const { t } = useT();
   const coins = useGameStore((s) => s.coins);
   const high = useGameStore((s) => s.highScore);
