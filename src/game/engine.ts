@@ -697,14 +697,20 @@ export class GameEngine {
   }
 
   private hit() {
-    this.hurtTimer = 1;
-    this.dogGap = Math.max(MIN_DOG_GAP - 1, this.dogGap - DIFFICULTY_TUNING[this.cb.getSettings().difficulty].gapDecay);
-    this.speed = Math.max(380, this.speed * 0.75);
+    this.hurtTimer = 1.2;
+    // Each hit costs one heart and the dog steps closer.
+    this.hearts -= 1;
+    this.dogGap = Math.max(MIN_DOG_GAP, this.dogGap - DOG_HIT_STEP);
+    this.speed = Math.max(380, this.speed * 0.78);
     sfx.hit();
     this.shakeAmt = 14;
     this.shakeT = 0.35;
+    this.floats.push({ x: this.px + 40, y: this.py + 10, vy: -100, life: 0.9, text: "-1 ♥", color: "hsl(0 90% 60%)" });
     if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(80);
-    if (this.dogGap <= MIN_DOG_GAP) this.gameOver();
+    if (this.hearts < 0) {
+      this.dogGap = MIN_DOG_GAP;
+      this.gameOver();
+    }
   }
 
   private gameOver() {
