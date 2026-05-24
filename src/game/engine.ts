@@ -410,8 +410,7 @@ export class GameEngine {
       this.dogFrame = (this.dogFrame + 1) % 6;
     }
 
-    // dog gap recovers
-    this.dogGap = Math.min(MAX_DOG_GAP, this.dogGap + dt * 6);
+    // dog gap is now fixed (only changes on hit) — no passive drift
     this.dogBob += dt * 12;
     this.barkTimer -= dt;
     this.dogShowBark = Math.max(0, this.dogShowBark - dt);
