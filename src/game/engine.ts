@@ -1049,6 +1049,11 @@ export class GameEngine {
 
     const baseX = this.px + w / 2;
     const baseY = this.py + h; // feet line at bottom of bbox
+    this.drawToohemi(ctx, baseX, baseY, this.isJumping);
+
+    ctx.restore();
+  }
+
   // Procedural TOOHEMI v2 — chubby Tunisian uncle, bald with red chechia, bushy mustache.
   // Side-profile run facing RIGHT, jump pose faces the camera for comedy.
   private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
