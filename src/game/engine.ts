@@ -869,13 +869,8 @@ export class GameEngine {
   private drawDog() {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
-    let driftX = 0;
-    if (this.dogGap > MIN_DOG_GAP + 30) {
-      const phase = (this.timeAlive % DOG_DRIFT_PERIOD) / DOG_DRIFT_PERIOD;
-      const s = Math.sin(phase * Math.PI * 2 - Math.PI / 2);
-      driftX = ((s + 1) / 2) * DOG_FAR_OFFSET;
-    }
-    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6 + driftX;
+    // Dog sits at a steady chase distance; it only steps forward on a hit.
+    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6;
     const w = 96, h = 78;
     if (dogX + w < -20) return;
     const bob = Math.sin(this.dogBob) * 4;
