@@ -1,10 +1,11 @@
-import { Pause, Play, Home, Coins } from "lucide-react";
+import { Pause, Play, Home, Coins, Heart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GameCanvas } from "@/components/GameCanvas";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
 import type { GameEventKey } from "@/game/engine";
+import { MAX_HEARTS } from "@/game/engine";
 
 interface Props {
   onExit: () => void;
