@@ -6,7 +6,7 @@ import { unlockAudio, setMuted } from "@/game/audio";
 interface Props {
   paused: boolean;
   spawnEnabled?: boolean;
-  onScore: (score: number, coins: number) => void;
+  onScore: (score: number, coins: number, hearts: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
 }

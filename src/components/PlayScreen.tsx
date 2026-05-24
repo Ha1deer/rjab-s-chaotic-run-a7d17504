@@ -1,10 +1,11 @@
-import { Pause, Play, Home, Coins } from "lucide-react";
+import { Pause, Play, Home, Coins, Heart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GameCanvas } from "@/components/GameCanvas";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
 import type { GameEventKey } from "@/game/engine";
+import { MAX_HEARTS } from "@/game/engine";
 
 interface Props {
   onExit: () => void;
@@ -15,6 +16,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
   const { t } = useT();
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
+  const [hearts, setHearts] = useState(MAX_HEARTS);
   const [paused, setPaused] = useState(false);
   const [event, setEvent] = useState<{ key: Exclude<GameEventKey, null>; id: number } | null>(null);
   const [showHint, setShowHint] = useState(true);
@@ -30,7 +32,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
     <div className="absolute inset-0 overflow-hidden">
       <GameCanvas
         paused={paused}
-        onScore={(s, c) => { setScore(s); setCoins(c); }}
+        onScore={(s, c, h) => { setScore(s); setCoins(c); setHearts(h); }}
         onEvent={(e) => {
           eventIdRef.current += 1;
           setEvent({ key: e, id: eventIdRef.current });
@@ -54,7 +56,15 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
           <div className="rounded-2xl border-2 border-foreground bg-card/90 px-4 py-1.5 text-2xl font-black tabular-nums shadow-soft">
             {score}<span className="text-sm text-muted-foreground">{t.meters}</span>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="chip !py-0.5 text-xs gap-0.5">
+              {Array.from({ length: MAX_HEARTS }).map((_, i) => (
+                <Heart
+                  key={i}
+                  className={`h-3.5 w-3.5 ${i < hearts ? "fill-red-500 text-red-500" : "text-muted-foreground/40"}`}
+                />
+              ))}
+            </span>
             <span className="chip !py-0.5 text-xs"><Coins className="h-3 w-3 text-accent" /> {coins}</span>
             {high > 0 && <span className="chip !py-0.5 text-xs">🏆 {high}</span>}
           </div>
