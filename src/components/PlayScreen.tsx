@@ -32,7 +32,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
     <div className="absolute inset-0 overflow-hidden">
       <GameCanvas
         paused={paused}
-        onScore={(s, c) => { setScore(s); setCoins(c); }}
+        onScore={(s, c, h) => { setScore(s); setCoins(c); setHearts(h); }}
         onEvent={(e) => {
           eventIdRef.current += 1;
           setEvent({ key: e, id: eventIdRef.current });
