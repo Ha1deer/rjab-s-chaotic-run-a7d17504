@@ -16,6 +16,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
   const { t } = useT();
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
+  const [hearts, setHearts] = useState(MAX_HEARTS);
   const [paused, setPaused] = useState(false);
   const [event, setEvent] = useState<{ key: Exclude<GameEventKey, null>; id: number } | null>(null);
   const [showHint, setShowHint] = useState(true);
