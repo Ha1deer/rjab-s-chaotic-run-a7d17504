@@ -77,14 +77,12 @@ const JUMP_BUFFER = 0.16;
 const DOG_BASE_X = 16;
 const MAX_DOG_GAP = 260;
 const MIN_DOG_GAP = 26;
+// per-hit step the dog closes in (each obstacle hit = lose 1 heart + dog steps forward)
+const DOG_HIT_STEP = (MAX_DOG_GAP - MIN_DOG_GAP) / (MAX_HEARTS + 1);
 // vertical foot inset: how many px of transparent pad at bottom of sprites.
 // Used to drop the character's feet down to the road surface.
 const PLAYER_FOOT_INSET = 14;
 const DOG_FOOT_INSET = 10;
-
-// dog "drift back" behaviour
-const DOG_DRIFT_PERIOD = 7.5; // seconds for one full breathe (back → forward)
-const DOG_FAR_OFFSET = -180;  // how far back (off-screen left) the dog drifts
 
 // difficulty tuning
 const DIFFICULTY_TUNING: Record<Difficulty, { startSpeed: number; maxSpeed: number; spawnMul: number; gapDecay: number }> = {
