@@ -47,12 +47,14 @@ export interface GameSettings {
 }
 
 export interface GameCallbacks {
-  onScore: (score: number, coins: number) => void;
+  onScore: (score: number, coins: number, hearts: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
   getSkinFilter: () => string;
   getSettings: () => GameSettings;
 }
+
+export const MAX_HEARTS = 2;
 
 interface Obstacle {
   x: number; y: number; w: number; h: number;
