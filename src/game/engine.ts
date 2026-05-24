@@ -139,6 +139,9 @@ export class GameEngine {
   private barkTimer = 0;
   private dogShowBark = 0;
 
+  // lives
+  private hearts = MAX_HEARTS;
+
   // entities
   private obstacles: Obstacle[] = [];
   private coins: Coin[] = [];
