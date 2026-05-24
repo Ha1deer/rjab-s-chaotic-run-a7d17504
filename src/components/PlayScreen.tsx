@@ -56,7 +56,15 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
           <div className="rounded-2xl border-2 border-foreground bg-card/90 px-4 py-1.5 text-2xl font-black tabular-nums shadow-soft">
             {score}<span className="text-sm text-muted-foreground">{t.meters}</span>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="chip !py-0.5 text-xs gap-0.5">
+              {Array.from({ length: MAX_HEARTS }).map((_, i) => (
+                <Heart
+                  key={i}
+                  className={`h-3.5 w-3.5 ${i < hearts ? "fill-red-500 text-red-500" : "text-muted-foreground/40"}`}
+                />
+              ))}
+            </span>
             <span className="chip !py-0.5 text-xs"><Coins className="h-3 w-3 text-accent" /> {coins}</span>
             {high > 0 && <span className="chip !py-0.5 text-xs">🏆 {high}</span>}
           </div>
