@@ -487,7 +487,7 @@ export class GameEngine {
       });
     }
 
-    this.cb.onScore(Math.floor(this.distance), this.collected);
+    this.cb.onScore(Math.floor(this.distance), this.collected, this.hearts);
   }
 
   // Cache of canvas-drawn obstacle "images" (acts like HTMLImageElement at draw time)
