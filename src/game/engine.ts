@@ -1255,6 +1255,13 @@ export class GameEngine {
     ctx.beginPath();
     ctx.moveTo(-22, tY - 8); ctx.lineTo(-22, tY + 14); ctx.lineTo(-16, tY + 16); ctx.lineTo(-14, tY - 6);
     ctx.closePath(); ctx.fill();
+    // gold embroidery trim down vest edge
+    ctx.strokeStyle = TRIM; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-4, tY - 6);
+    ctx.lineTo(-6, tY + 24);
+    ctx.stroke();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
 
     // belt
     ctx.fillStyle = "#3a2a18";
