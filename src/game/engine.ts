@@ -632,8 +632,8 @@ export class GameEngine {
     const count = 4 + Math.floor(Math.random() * 4);
     const arc = Math.random() > 0.4;
     // Base height: comfortable run-grab (low) or jump-grab (mid). Never out of reach.
-    const baseY = this.groundY - (arc ? 70 : 95) - Math.random() * 40;
-    const arcHeight = arc ? 75 : 0;
+    const baseY = this.groundY - (arc ? 90 : 110) - Math.random() * 60;
+    const arcHeight = arc ? 110 : 0;
     // Place ahead of any existing right-most obstacle so coins don't sit on a wall.
     const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), this.width);
     const startX = Math.max(this.width + 60, rightMost + 90);
