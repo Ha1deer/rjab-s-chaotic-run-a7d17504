@@ -412,19 +412,24 @@ export class GameEngine {
       this.dogFrame = (this.dogFrame + 1) % 6;
     }
 
-    // dog gap is now fixed (only changes on hit) — no passive drift
+    // Dog cameo: visible briefly at start & after hits, then slides off-screen.
     this.dogBob += dt * 12;
+    if (this.dogVisibleTimer > 0) {
+      this.dogVisibleTimer -= dt;
+      // ease toward close-up X
+      this.dogX += (DOG_ENTER_X - this.dogX) * Math.min(1, dt * 6);
+    } else {
+      // drift back off the left side
+      this.dogX += (DOG_OFFSCREEN_X - this.dogX) * Math.min(1, dt * 2.2);
+    }
     this.barkTimer -= dt;
     this.dogShowBark = Math.max(0, this.dogShowBark - dt);
     if (this.barkTimer <= 0) {
       this.barkTimer = 3 + Math.random() * 3;
-      this.dogShowBark = 0.7;
-      sfx.bark();
-    }
-
-    if (this.dogGap <= MIN_DOG_GAP) {
-      this.gameOver();
-      return;
+      if (this.dogVisibleTimer > 0) {
+        this.dogShowBark = 0.7;
+        sfx.bark();
+      }
     }
 
     if (this.spawnEnabled) {
