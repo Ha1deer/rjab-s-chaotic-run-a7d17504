@@ -705,9 +705,10 @@ export class GameEngine {
 
   private hit() {
     this.hurtTimer = 1.2;
-    // Each hit costs one heart and the dog steps closer.
+    // Each hit costs one heart and the dog dashes back in for a cameo.
     this.hearts -= 1;
-    this.dogGap = Math.max(MIN_DOG_GAP, this.dogGap - DOG_HIT_STEP);
+    this.dogVisibleTimer = DOG_VISIBLE_TIME;
+    this.dogX = DOG_ENTER_X; // pop in immediately
     this.speed = Math.max(380, this.speed * 0.78);
     sfx.hit();
     this.shakeAmt = 14;
@@ -715,7 +716,6 @@ export class GameEngine {
     this.floats.push({ x: this.px + 40, y: this.py + 10, vy: -100, life: 0.9, text: "-1 ♥", color: "hsl(0 90% 60%)" });
     if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(80);
     if (this.hearts < 0) {
-      this.dogGap = MIN_DOG_GAP;
       this.gameOver();
     }
   }
