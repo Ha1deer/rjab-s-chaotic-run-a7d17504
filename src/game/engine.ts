@@ -70,17 +70,17 @@ const PLAYER_W = 88;
 const PLAYER_H = 106;
 const PLAYER_X = 130;
 const GRAVITY = 2600;
-const JUMP_VEL = -1080;
-const JUMP_CUT = -380; // variable jump cap when released
+const JUMP_VEL = -1320;        // taller jump
+const JUMP_CUT = -460;         // variable jump cap when released
 const COYOTE_TIME = 0.12;
 const JUMP_BUFFER = 0.16;
-const DOG_BASE_X = 16;
-const MAX_DOG_GAP = 260;
-const MIN_DOG_GAP = 26;
-// per-hit step the dog closes in (each obstacle hit = lose 1 heart + dog steps forward)
-const DOG_HIT_STEP = (MAX_DOG_GAP - MIN_DOG_GAP) / (MAX_HEARTS + 1);
-// vertical foot inset: how many px of transparent pad at bottom of sprites.
-// Used to drop the character's feet down to the road surface.
+// --- Dog (Subway-Surfers style cameo) ---
+// Dog is off-screen by default. It only enters at run start and after every hit,
+// dashes in for a short bark, then drifts back off the left edge.
+const DOG_ENTER_X    = 40;     // close-up X while visible
+const DOG_OFFSCREEN_X = -160;  // resting X (hidden)
+const DOG_VISIBLE_TIME = 2.2;  // seconds the dog stays close after appearing
+// foot inset legacy
 const PLAYER_FOOT_INSET = 14;
 const DOG_FOOT_INSET = 10;
 
