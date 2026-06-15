@@ -77,7 +77,7 @@ const JUMP_BUFFER = 0.16;
 // --- Dog (Subway-Surfers style cameo) ---
 // Dog is off-screen by default. It only enters at run start and after every hit,
 // dashes in for a short bark, then drifts back off the left edge.
-const DOG_ENTER_X    = 40;     // close-up X while visible
+const DOG_ENTER_X    = -20;    // peeks in from the left while visible
 const DOG_OFFSCREEN_X = -160;  // resting X (hidden)
 const DOG_VISIBLE_TIME = 2.2;  // seconds the dog stays close after appearing
 // foot inset legacy
