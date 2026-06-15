@@ -883,7 +883,7 @@ export class GameEngine {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
     // Dog sits at a steady chase distance; it only steps forward on a hit.
-    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6;
+    const dogX = this.dogX;
     const w = 96, h = 78;
     if (dogX + w < -20) return;
     const bob = Math.sin(this.dogBob) * 4;
