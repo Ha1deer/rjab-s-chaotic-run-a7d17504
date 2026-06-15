@@ -786,11 +786,8 @@ export class GameEngine {
     ctx.fillStyle = "#5a3520";
     ctx.fillRect(-20, this.groundY, this.width + 40, 5);
 
-    // wedding decoration in front of cluster
-    if (this.activeEvent === "wedding" && this.imgs.wedding.complete) {
-      const w = 220, h = 220;
-      ctx.drawImage(this.imgs.wedding, this.weddingX, this.groundY - h, w, h);
-    }
+    // (wedding arch removed)
+
 
     // coins
     for (const c of this.coins) {
