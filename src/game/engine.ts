@@ -70,17 +70,17 @@ const PLAYER_W = 88;
 const PLAYER_H = 106;
 const PLAYER_X = 130;
 const GRAVITY = 2600;
-const JUMP_VEL = -1080;
-const JUMP_CUT = -380; // variable jump cap when released
+const JUMP_VEL = -1320;        // taller jump
+const JUMP_CUT = -460;         // variable jump cap when released
 const COYOTE_TIME = 0.12;
 const JUMP_BUFFER = 0.16;
-const DOG_BASE_X = 16;
-const MAX_DOG_GAP = 260;
-const MIN_DOG_GAP = 26;
-// per-hit step the dog closes in (each obstacle hit = lose 1 heart + dog steps forward)
-const DOG_HIT_STEP = (MAX_DOG_GAP - MIN_DOG_GAP) / (MAX_HEARTS + 1);
-// vertical foot inset: how many px of transparent pad at bottom of sprites.
-// Used to drop the character's feet down to the road surface.
+// --- Dog (Subway-Surfers style cameo) ---
+// Dog is off-screen by default. It only enters at run start and after every hit,
+// dashes in for a short bark, then drifts back off the left edge.
+const DOG_ENTER_X    = 40;     // close-up X while visible
+const DOG_OFFSCREEN_X = -160;  // resting X (hidden)
+const DOG_VISIBLE_TIME = 2.2;  // seconds the dog stays close after appearing
+// foot inset legacy
 const PLAYER_FOOT_INSET = 14;
 const DOG_FOOT_INSET = 10;
 
@@ -133,8 +133,9 @@ export class GameEngine {
   private shakeAmt = 0;
   private shakeT = 0;
 
-  // dog
-  private dogGap = MAX_DOG_GAP;
+  // dog (subway-surfer cameo)
+  private dogX = DOG_OFFSCREEN_X;
+  private dogVisibleTimer = 0; // > 0 while close-up, then drifts back
   private dogBob = 0;
   private barkTimer = 0;
   private dogShowBark = 0;
@@ -242,7 +243,8 @@ export class GameEngine {
     this.distance = 0;
     this.timeAlive = 0;
     this.collected = 0;
-    this.dogGap = MAX_DOG_GAP;
+    this.dogX = DOG_ENTER_X;
+    this.dogVisibleTimer = DOG_VISIBLE_TIME; // brief intro cameo
     this.hearts = MAX_HEARTS;
     this.obstacles = [];
     this.coins = [];
@@ -410,19 +412,24 @@ export class GameEngine {
       this.dogFrame = (this.dogFrame + 1) % 6;
     }
 
-    // dog gap is now fixed (only changes on hit) — no passive drift
+    // Dog cameo: visible briefly at start & after hits, then slides off-screen.
     this.dogBob += dt * 12;
+    if (this.dogVisibleTimer > 0) {
+      this.dogVisibleTimer -= dt;
+      // ease toward close-up X
+      this.dogX += (DOG_ENTER_X - this.dogX) * Math.min(1, dt * 6);
+    } else {
+      // drift back off the left side
+      this.dogX += (DOG_OFFSCREEN_X - this.dogX) * Math.min(1, dt * 2.2);
+    }
     this.barkTimer -= dt;
     this.dogShowBark = Math.max(0, this.dogShowBark - dt);
     if (this.barkTimer <= 0) {
       this.barkTimer = 3 + Math.random() * 3;
-      this.dogShowBark = 0.7;
-      sfx.bark();
-    }
-
-    if (this.dogGap <= MIN_DOG_GAP) {
-      this.gameOver();
-      return;
+      if (this.dogVisibleTimer > 0) {
+        this.dogShowBark = 0.7;
+        sfx.bark();
+      }
     }
 
     if (this.spawnEnabled) {
@@ -451,7 +458,7 @@ export class GameEngine {
         if (this.activeEvent === "cat") this.catX -= s * 1.2 * dt;
         if (this.activeEvent === "wedding") this.weddingX -= s * dt;
         if (this.eventTimer <= 0) {
-          if (this.activeEvent === "cat") this.dogGap = Math.min(MAX_DOG_GAP, this.dogGap + 60);
+          // cat event no longer affects dog distance (dog is cameo-only now)
           this.activeEvent = null;
           this.eventCooldown = 6 + Math.random() * 6;
         }
@@ -625,8 +632,8 @@ export class GameEngine {
     const count = 4 + Math.floor(Math.random() * 4);
     const arc = Math.random() > 0.4;
     // Base height: comfortable run-grab (low) or jump-grab (mid). Never out of reach.
-    const baseY = this.groundY - (arc ? 70 : 95) - Math.random() * 40;
-    const arcHeight = arc ? 75 : 0;
+    const baseY = this.groundY - (arc ? 90 : 110) - Math.random() * 60;
+    const arcHeight = arc ? 110 : 0;
     // Place ahead of any existing right-most obstacle so coins don't sit on a wall.
     const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), this.width);
     const startX = Math.max(this.width + 60, rightMost + 90);
@@ -638,23 +645,14 @@ export class GameEngine {
   }
 
   private triggerRandomEvent() {
-    const events: Exclude<GameEventKey, null>[] = ["water", "cat", "police", "wedding"];
+    // 'wedding' removed — the big flowery archway prop didn't read as gameplay.
+    const events: Exclude<GameEventKey, null>[] = ["water", "cat", "police"];
     const e = events[Math.floor(Math.random() * events.length)];
     this.activeEvent = e;
     this.cb.onEvent(e);
     if (e === "water") { this.eventTimer = 1.5; this.waterAlpha = 1; sfx.splash(); }
     if (e === "cat") { this.eventTimer = 3; this.catX = this.width + 100; sfx.meow(); }
     if (e === "police") { this.eventTimer = 2.2; sfx.whistle(); }
-    if (e === "wedding") {
-      this.eventTimer = 4;
-      this.weddingX = this.width + 100;
-      for (let i = 0; i < 3; i++) {
-        const t = i % 2 === 0 ? this.imgs.bin : this.imgs.cart;
-        const w = i % 2 === 0 ? 70 : 125;
-        const h = i % 2 === 0 ? 80 : 100;
-        this.obstacles.push({ x: this.width + 200 + i * 200, y: this.groundY - h, w, h, img: t });
-      }
-    }
   }
 
   private playerBox() {
@@ -698,9 +696,10 @@ export class GameEngine {
 
   private hit() {
     this.hurtTimer = 1.2;
-    // Each hit costs one heart and the dog steps closer.
+    // Each hit costs one heart and the dog dashes back in for a cameo.
     this.hearts -= 1;
-    this.dogGap = Math.max(MIN_DOG_GAP, this.dogGap - DOG_HIT_STEP);
+    this.dogVisibleTimer = DOG_VISIBLE_TIME;
+    this.dogX = DOG_ENTER_X; // pop in immediately
     this.speed = Math.max(380, this.speed * 0.78);
     sfx.hit();
     this.shakeAmt = 14;
@@ -708,7 +707,6 @@ export class GameEngine {
     this.floats.push({ x: this.px + 40, y: this.py + 10, vy: -100, life: 0.9, text: "-1 ♥", color: "hsl(0 90% 60%)" });
     if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(80);
     if (this.hearts < 0) {
-      this.dogGap = MIN_DOG_GAP;
       this.gameOver();
     }
   }
@@ -788,11 +786,8 @@ export class GameEngine {
     ctx.fillStyle = "#5a3520";
     ctx.fillRect(-20, this.groundY, this.width + 40, 5);
 
-    // wedding decoration in front of cluster
-    if (this.activeEvent === "wedding" && this.imgs.wedding.complete) {
-      const w = 220, h = 220;
-      ctx.drawImage(this.imgs.wedding, this.weddingX, this.groundY - h, w, h);
-    }
+    // (wedding arch removed)
+
 
     // coins
     for (const c of this.coins) {
@@ -876,7 +871,7 @@ export class GameEngine {
     const ctx = this.ctx;
     const distracted = this.activeEvent === "cat";
     // Dog sits at a steady chase distance; it only steps forward on a hit.
-    const dogX = DOG_BASE_X + (MAX_DOG_GAP - this.dogGap) * 0.6;
+    const dogX = this.dogX;
     const w = 96, h = 78;
     if (dogX + w < -20) return;
     const bob = Math.sin(this.dogBob) * 4;
@@ -1060,23 +1055,24 @@ export class GameEngine {
     const cyc = (this.timeAlive * (6 + (this.speed - 460) / 110)) * Math.PI * 2;
     const breathe = Math.sin(this.timeAlive * 4) * 1.2;
 
-    // Refined palette — warmer, higher contrast, more "polished sticker" feel
-    const SKIN       = "#f0c8a0";
-    const SKIN_MID   = "#d9a075";
-    const SKIN_DARK  = "#a86a3e";
-    const SHIRT      = "#f2f2e8"; // cream qamis-style tunic
-    const SHIRT_SH   = "#c9c4ad";
-    const VEST       = "#1c4f3a"; // deep green vest accent
-    const VEST_SH    = "#0e2f22";
-    const PANTS      = "#3a2a18"; // brown sirwal
-    const PANTS_SH   = "#211509";
-    const SHOE       = "#1a0f0a";
+    // Refined palette — crisper Tunisian "jebba" look, higher contrast.
+    const SKIN       = "#f3caa0";
+    const SKIN_MID   = "#cf9560";
+    const SKIN_DARK  = "#8a4f24";
+    const SHIRT      = "#ffffff"; // bright white jebba tunic
+    const SHIRT_SH   = "#cfc9b4";
+    const VEST       = "#0e5a3a"; // richer Tunisian green
+    const VEST_SH    = "#063b24";
+    const TRIM       = "#e9c053"; // gold embroidery accent
+    const PANTS      = "#2b1a0c";
+    const PANTS_SH   = "#150a02";
+    const SHOE       = "#0d0604";
     const SHOE_SH    = "#ffffff";
-    const CHECHIA    = "#b8231b"; // deep red chechia
-    const CHECHIA_SH = "#7a0f0a";
-    const TASSEL     = "#1a0f0a";
-    const MUSTACHE   = "#1a0f0a";
-    const OUTLINE    = "#120904";
+    const CHECHIA    = "#c9201a"; // vivid red chechia
+    const CHECHIA_SH = "#7a0b08";
+    const TASSEL     = "#0d0604";
+    const MUSTACHE   = "#0d0604";
+    const OUTLINE    = "#0a0502";
 
     ctx.save();
     ctx.translate(cx, feetY);
@@ -1259,6 +1255,13 @@ export class GameEngine {
     ctx.beginPath();
     ctx.moveTo(-22, tY - 8); ctx.lineTo(-22, tY + 14); ctx.lineTo(-16, tY + 16); ctx.lineTo(-14, tY - 6);
     ctx.closePath(); ctx.fill();
+    // gold embroidery trim down vest edge
+    ctx.strokeStyle = TRIM; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-4, tY - 6);
+    ctx.lineTo(-6, tY + 24);
+    ctx.stroke();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
 
     // belt
     ctx.fillStyle = "#3a2a18";
