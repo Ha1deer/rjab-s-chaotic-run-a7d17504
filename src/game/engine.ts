@@ -243,8 +243,8 @@ export class GameEngine {
     this.distance = 0;
     this.timeAlive = 0;
     this.collected = 0;
-    this.dogX = DOG_ENTER_X;
-    this.dogVisibleTimer = DOG_VISIBLE_TIME; // brief intro cameo
+    this.dogX = DOG_OFFSCREEN_X;
+    this.dogVisibleTimer = 0; // no intro cameo — dog only appears on hit
     this.hearts = MAX_HEARTS;
     this.obstacles = [];
     this.coins = [];
