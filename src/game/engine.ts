@@ -1055,23 +1055,24 @@ export class GameEngine {
     const cyc = (this.timeAlive * (6 + (this.speed - 460) / 110)) * Math.PI * 2;
     const breathe = Math.sin(this.timeAlive * 4) * 1.2;
 
-    // Refined palette — warmer, higher contrast, more "polished sticker" feel
-    const SKIN       = "#f0c8a0";
-    const SKIN_MID   = "#d9a075";
-    const SKIN_DARK  = "#a86a3e";
-    const SHIRT      = "#f2f2e8"; // cream qamis-style tunic
-    const SHIRT_SH   = "#c9c4ad";
-    const VEST       = "#1c4f3a"; // deep green vest accent
-    const VEST_SH    = "#0e2f22";
-    const PANTS      = "#3a2a18"; // brown sirwal
-    const PANTS_SH   = "#211509";
-    const SHOE       = "#1a0f0a";
+    // Refined palette — crisper Tunisian "jebba" look, higher contrast.
+    const SKIN       = "#f3caa0";
+    const SKIN_MID   = "#cf9560";
+    const SKIN_DARK  = "#8a4f24";
+    const SHIRT      = "#ffffff"; // bright white jebba tunic
+    const SHIRT_SH   = "#cfc9b4";
+    const VEST       = "#0e5a3a"; // richer Tunisian green
+    const VEST_SH    = "#063b24";
+    const TRIM       = "#e9c053"; // gold embroidery accent
+    const PANTS      = "#2b1a0c";
+    const PANTS_SH   = "#150a02";
+    const SHOE       = "#0d0604";
     const SHOE_SH    = "#ffffff";
-    const CHECHIA    = "#b8231b"; // deep red chechia
-    const CHECHIA_SH = "#7a0f0a";
-    const TASSEL     = "#1a0f0a";
-    const MUSTACHE   = "#1a0f0a";
-    const OUTLINE    = "#120904";
+    const CHECHIA    = "#c9201a"; // vivid red chechia
+    const CHECHIA_SH = "#7a0b08";
+    const TASSEL     = "#0d0604";
+    const MUSTACHE   = "#0d0604";
+    const OUTLINE    = "#0a0502";
 
     ctx.save();
     ctx.translate(cx, feetY);
