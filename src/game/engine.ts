@@ -645,23 +645,14 @@ export class GameEngine {
   }
 
   private triggerRandomEvent() {
-    const events: Exclude<GameEventKey, null>[] = ["water", "cat", "police", "wedding"];
+    // 'wedding' removed — the big flowery archway prop didn't read as gameplay.
+    const events: Exclude<GameEventKey, null>[] = ["water", "cat", "police"];
     const e = events[Math.floor(Math.random() * events.length)];
     this.activeEvent = e;
     this.cb.onEvent(e);
     if (e === "water") { this.eventTimer = 1.5; this.waterAlpha = 1; sfx.splash(); }
     if (e === "cat") { this.eventTimer = 3; this.catX = this.width + 100; sfx.meow(); }
     if (e === "police") { this.eventTimer = 2.2; sfx.whistle(); }
-    if (e === "wedding") {
-      this.eventTimer = 4;
-      this.weddingX = this.width + 100;
-      for (let i = 0; i < 3; i++) {
-        const t = i % 2 === 0 ? this.imgs.bin : this.imgs.cart;
-        const w = i % 2 === 0 ? 70 : 125;
-        const h = i % 2 === 0 ? 80 : 100;
-        this.obstacles.push({ x: this.width + 200 + i * 200, y: this.groundY - h, w, h, img: t });
-      }
-    }
   }
 
   private playerBox() {
