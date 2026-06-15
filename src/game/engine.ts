@@ -458,7 +458,7 @@ export class GameEngine {
         if (this.activeEvent === "cat") this.catX -= s * 1.2 * dt;
         if (this.activeEvent === "wedding") this.weddingX -= s * dt;
         if (this.eventTimer <= 0) {
-          if (this.activeEvent === "cat") this.dogGap = Math.min(MAX_DOG_GAP, this.dogGap + 60);
+          // cat event no longer affects dog distance (dog is cameo-only now)
           this.activeEvent = null;
           this.eventCooldown = 6 + Math.random() * 6;
         }
