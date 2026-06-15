@@ -133,8 +133,9 @@ export class GameEngine {
   private shakeAmt = 0;
   private shakeT = 0;
 
-  // dog
-  private dogGap = MAX_DOG_GAP;
+  // dog (subway-surfer cameo)
+  private dogX = DOG_OFFSCREEN_X;
+  private dogVisibleTimer = 0; // > 0 while close-up, then drifts back
   private dogBob = 0;
   private barkTimer = 0;
   private dogShowBark = 0;
