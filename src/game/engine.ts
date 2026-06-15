@@ -243,7 +243,8 @@ export class GameEngine {
     this.distance = 0;
     this.timeAlive = 0;
     this.collected = 0;
-    this.dogGap = MAX_DOG_GAP;
+    this.dogX = DOG_ENTER_X;
+    this.dogVisibleTimer = DOG_VISIBLE_TIME; // brief intro cameo
     this.hearts = MAX_HEARTS;
     this.obstacles = [];
     this.coins = [];
