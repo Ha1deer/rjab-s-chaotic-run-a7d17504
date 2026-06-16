@@ -12,13 +12,11 @@ import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
 import chickenImg from "@/assets/obstacle-chicken.webp";
 import rugImg from "@/assets/obstacle-rug.webp";
-// fruitstand removed — wooden frame looked like a door/window
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
 import pigeonsImg from "@/assets/obstacle-pigeons.webp";
 import minteaImg from "@/assets/obstacle-mintea.webp";
 import shoeshineImg from "@/assets/obstacle-shoeshine.webp";
 import catpileImg from "@/assets/obstacle-catpile.webp";
-import laundryImg from "@/assets/obstacle-laundry.webp";
 import olivesImg from "@/assets/obstacle-olives.webp";
 import couscousImg from "@/assets/obstacle-couscous.webp";
 import datesImg from "@/assets/obstacle-dates.webp";
@@ -26,11 +24,6 @@ import spicesImg from "@/assets/obstacle-spices.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
-import weddingImg from "@/assets/wedding.webp";
-import bgMedina from "@/assets/bg-medina.jpg";
-import bgBeach from "@/assets/bg-beach.jpg";
-import bgDesert from "@/assets/bg-desert.jpg";
-import bgNight from "@/assets/bg-night.jpg";
 
 const RJAB_FRAME_COUNT = RJAB_RUN_FRAMES.length;
 
@@ -193,7 +186,6 @@ export class GameEngine {
     mintea: loadImage(minteaImg),
     shoeshine: loadImage(shoeshineImg),
     catpile: loadImage(catpileImg),
-    laundry: loadImage(laundryImg),
     olives: loadImage(olivesImg),
     couscous: loadImage(couscousImg),
     dates: loadImage(datesImg),
@@ -201,7 +193,6 @@ export class GameEngine {
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
-    wedding: loadImage(weddingImg),
     // Backgrounds are loaded LAZILY in start() — only the chosen scene
     scene: null as HTMLImageElement | null,
   };
@@ -222,7 +213,8 @@ export class GameEngine {
     // Cap DPR at 1.5 for perf
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
-    this.cameraZoom = rect.width < 600 ? 1.16 : 1;
+    // Wider zoom-out so TOOHEMI looks smaller and more obstacles are visible.
+    this.cameraZoom = rect.width < 600 ? 1.42 : 1.15;
     this.width = rect.width * this.cameraZoom;
     this.height = rect.height * this.cameraZoom;
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -609,7 +601,6 @@ export class GameEngine {
       { img: this.imgs.mintea, w: 75, h: 80 },
       { img: this.imgs.shoeshine, w: 80, h: 70 },
       { img: this.imgs.catpile, w: 100, h: 60 },
-      { img: this.imgs.laundry, w: 150, h: 80 },
       // market-chaos pack
       { img: this.imgs.olives, w: 110, h: 80 },
       { img: this.imgs.couscous, w: 95, h: 70 },
@@ -619,26 +610,28 @@ export class GameEngine {
     const t = types[Math.floor(Math.random() * types.length)];
     // Enforce a minimum air-gap from the previous obstacle so the player can always
     // land and re-jump. Gap scales with speed (faster → more room).
-    const minGap = 280 + (this.speed - 460) * 0.5 + Math.random() * 80;
-    const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), -Infinity);
+    const minGap = 320 + (this.speed - 460) * 0.55 + Math.random() * 90;
+    const rightMostObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), -Infinity);
+    // Also keep clear of any pending coin arc so coins don't sit inside an obstacle.
+    const rightMostCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 24), -Infinity);
+    const rightMost = Math.max(rightMostObs, rightMostCoin);
     const x = Math.max(this.width + 60, rightMost + minGap);
     this.obstacles.push({ x, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
   }
 
   private spawnCoinArc() {
-    // Ensure coins are placed where TOOHEMI can actually reach them.
-    // Max jump apex ≈ JUMP_VEL²/(2·GRAVITY) ≈ 224px above ground; player bbox extends
-    // ~88px above feet → safe collectable ceiling ≈ groundY - 200.
+    // Coins must always be reachable and never overlap an obstacle.
     const count = 4 + Math.floor(Math.random() * 4);
     const arc = Math.random() > 0.4;
-    // Base height: comfortable run-grab (low) or jump-grab (mid). Never out of reach.
-    const baseY = this.groundY - (arc ? 90 : 110) - Math.random() * 60;
-    const arcHeight = arc ? 110 : 0;
-    // Place ahead of any existing right-most obstacle so coins don't sit on a wall.
-    const rightMost = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), this.width);
-    const startX = Math.max(this.width + 60, rightMost + 90);
+    const baseY = this.groundY - (arc ? 80 : 60) - Math.random() * 40;
+    const arcHeight = arc ? 130 : 0;
+    // Place comfortably ahead of every existing obstacle AND existing coin so
+    // nothing overlaps. Leave a 140px buffer past the last obstacle's right edge.
+    const rightObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w + 140), this.width);
+    const rightCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 56), -Infinity);
+    const startX = Math.max(this.width + 80, rightObs, rightCoin);
     for (let i = 0; i < count; i++) {
-      const x = startX + i * 48;
+      const x = startX + i * 52;
       const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * arcHeight : baseY;
       this.coins.push({ x, y, collected: false, pulse: i * 0.3 });
     }
@@ -1056,9 +1049,10 @@ export class GameEngine {
     const breathe = Math.sin(this.timeAlive * 4) * 1.2;
 
     // Refined palette — crisper Tunisian "jebba" look, higher contrast.
-    const SKIN       = "#f3caa0";
-    const SKIN_MID   = "#cf9560";
-    const SKIN_DARK  = "#8a4f24";
+    // Fresh skin tone — warmer terracotta/olive (kept hat + accessories untouched).
+    const SKIN       = "#b8794a";
+    const SKIN_MID   = "#7a4a25";
+    const SKIN_DARK  = "#3d2310";
     const SHIRT      = "#ffffff"; // bright white jebba tunic
     const SHIRT_SH   = "#cfc9b4";
     const VEST       = "#0e5a3a"; // richer Tunisian green
