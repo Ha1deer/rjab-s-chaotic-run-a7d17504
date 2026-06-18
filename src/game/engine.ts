@@ -214,7 +214,7 @@ export class GameEngine {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
     // Wider zoom-out so TOOHEMI looks smaller and more obstacles are visible.
-    this.cameraZoom = rect.width < 600 ? 1.42 : 1.15;
+    this.cameraZoom = rect.width < 600 ? 1.78 : 1.28;
     this.width = rect.width * this.cameraZoom;
     this.height = rect.height * this.cameraZoom;
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -563,6 +563,36 @@ export class GameEngine {
       x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
       x.fillRect(W/2 - 50, 110, 100, 16);
       x.fillStyle = "#ffd83a"; x.beginPath(); x.arc(W/2, 50, 8, 0, Math.PI * 2); x.fill();
+    } else if (kind === "palm") {
+      // short palm trunk with fronds
+      x.fillStyle = "#6b4423"; x.fillRect(W/2 - 14, 90, 28, H - 110);
+      x.strokeStyle = "#2a1408"; x.lineWidth = 5; x.strokeRect(W/2 - 14, 90, 28, H - 110);
+      x.fillStyle = "#2f7a2f";
+      for (let i = -2; i <= 2; i++) {
+        x.beginPath();
+        x.ellipse(W/2 + i * 18, 70, 40, 14, i * 0.4, 0, Math.PI * 2); x.fill();
+      }
+      x.fillStyle = "#c47a1a";
+      x.beginPath(); x.arc(W/2 - 6, 92, 6, 0, Math.PI * 2); x.arc(W/2 + 8, 92, 6, 0, Math.PI * 2); x.fill();
+    } else if (kind === "melonstack") {
+      // stacked watermelons
+      x.fillStyle = "#1f6a1f";
+      x.beginPath(); x.ellipse(W/2 - 30, H - 50, 42, 36, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(W/2 + 30, H - 50, 42, 36, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(W/2, H - 100, 42, 36, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#0d3a0d"; x.lineWidth = 5; x.stroke();
+      x.strokeStyle = "#9be59b"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(W/2 - 60, H - 50); x.lineTo(W/2, H - 50); x.stroke();
+    } else if (kind === "hookah") {
+      // shisha base + stem
+      x.fillStyle = "#caa040";
+      x.beginPath(); x.ellipse(W/2, H - 40, 38, 22, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#3a2410"; x.lineWidth = 5; x.stroke();
+      x.fillStyle = "#8a5a18"; x.fillRect(W/2 - 6, 50, 12, H - 80); x.strokeRect(W/2 - 6, 50, 12, H - 80);
+      x.fillStyle = "#c41a1a"; x.beginPath(); x.arc(W/2, 50, 16, 0, Math.PI * 2); x.fill(); x.stroke();
+      // smoke wisp
+      x.fillStyle = "rgba(220,220,220,0.6)";
+      x.beginPath(); x.arc(W/2 - 8, 30, 8, 0, Math.PI * 2); x.arc(W/2 + 6, 18, 6, 0, Math.PI * 2); x.fill();
     }
     const img = new Image();
     img.src = c.toDataURL("image/png");
@@ -595,6 +625,9 @@ export class GameEngine {
       { img: this.makeShape("puddle"),   w: 120, h: 24 },
       { img: this.makeShape("boxstack"), w: 100, h: 100 },
       { img: this.makeShape("hydrant"),  w: 55,  h: 80 },
+      { img: this.makeShape("palm"),     w: 95,  h: 130 },
+      { img: this.makeShape("melonstack"),w: 110, h: 95 },
+      { img: this.makeShape("hookah"),   w: 70,  h: 110 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
@@ -1042,351 +1075,370 @@ export class GameEngine {
     ctx.restore();
   }
 
-  // Procedural TOOHEMI v2 — chubby Tunisian uncle, bald with red chechia, bushy mustache.
-  // Side-profile run facing RIGHT, jump pose faces the camera for comedy.
+  // ============================================================
+  //  TOOHEMI v3 — "Street-Runner"
+  //  Tall, athletic, modern Tunisian hero. Tracksuit in flag-red
+  //  with white side stripe + crescent-star chest emblem. Slick
+  //  shades, chechia, trimmed beard. Hard-line cel-shaded look
+  //  with a dynamic running/jumping silhouette.
+  // ============================================================
   private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
-    const cyc = (this.timeAlive * (6 + (this.speed - 460) / 110)) * Math.PI * 2;
-    const breathe = Math.sin(this.timeAlive * 4) * 1.2;
+    const cyc = (this.timeAlive * (7 + (this.speed - 460) / 90)) * Math.PI * 2;
+    const breathe = Math.sin(this.timeAlive * 4) * 1.4;
 
-    // Refined palette — crisper Tunisian "jebba" look, higher contrast.
-    // Fresh skin tone — warmer terracotta/olive (kept hat + accessories untouched).
-    const SKIN       = "#b8794a";
-    const SKIN_MID   = "#7a4a25";
-    const SKIN_DARK  = "#3d2310";
-    const SHIRT      = "#ffffff"; // bright white jebba tunic
-    const SHIRT_SH   = "#cfc9b4";
-    const VEST       = "#0e5a3a"; // richer Tunisian green
-    const VEST_SH    = "#063b24";
-    const TRIM       = "#e9c053"; // gold embroidery accent
-    const PANTS      = "#2b1a0c";
-    const PANTS_SH   = "#150a02";
-    const SHOE       = "#0d0604";
-    const SHOE_SH    = "#ffffff";
-    const CHECHIA    = "#c9201a"; // vivid red chechia
-    const CHECHIA_SH = "#7a0b08";
-    const TASSEL     = "#0d0604";
-    const MUSTACHE   = "#0d0604";
-    const OUTLINE    = "#0a0502";
+    // ---------- palette ----------
+    const SKIN      = "#c98a55";
+    const SKIN_SH   = "#7a4a25";
+    const BEARD     = "#1a1108";
+    const JKT       = "#e23227";          // Tunisian red
+    const JKT_SH    = "#8a120e";
+    const STRIPE    = "#f5f1e6";          // off-white side stripe
+    const PANTS     = "#f5f1e6";
+    const PANTS_SH  = "#bdb7a3";
+    const SHOE      = "#1a1108";
+    const SHOE_SOLE = "#e23227";
+    const CHECHIA   = "#c41a1a";
+    const CHECHIA_SH= "#7a0b08";
+    const TASSEL    = "#1a1108";
+    const SHADES    = "#0a0a0a";
+    const SHADES_HL = "rgba(255,255,255,0.55)";
+    const GOLD      = "#e9c053";
+    const OUTLINE   = "#0a0502";
 
     ctx.save();
     ctx.translate(cx, feetY);
-    ctx.lineJoin = "round";
-    ctx.lineCap  = "round";
-    ctx.lineWidth = 3;
+    ctx.lineJoin   = "round";
+    ctx.lineCap    = "round";
+    ctx.lineWidth  = 3;
     ctx.strokeStyle = OUTLINE;
 
-    // ===================== JUMP / AIR POSE =====================
-    if (jumping) {
-      const t = Math.sin(this.timeAlive * 14) * 2.5;
-
-      // shadow already drawn outside
-
-      // legs (front view, kicked apart)
-      ctx.fillStyle = PANTS;
-      ctx.beginPath();
-      ctx.moveTo(-18, -10);
-      ctx.quadraticCurveTo(-30, 8, -24, 24);
-      ctx.lineTo(-10, 22);
-      ctx.quadraticCurveTo(-8, 8, -4, -10);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(18, -10);
-      ctx.quadraticCurveTo(30, 8, 24, 24);
-      ctx.lineTo(10, 22);
-      ctx.quadraticCurveTo(8, 8, 4, -10);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // shoes
-      ctx.fillStyle = SHOE;
-      ctx.beginPath(); ctx.ellipse(-18, 26, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(18, 26, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // body — round tunic
-      ctx.fillStyle = SHIRT;
-      ctx.beginPath();
-      ctx.ellipse(0, -40, 34, 36, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // vest panels
-      ctx.fillStyle = VEST;
-      ctx.beginPath();
-      ctx.moveTo(-22, -58);
-      ctx.quadraticCurveTo(-32, -34, -24, -10);
-      ctx.lineTo(-10, -10);
-      ctx.lineTo(-6, -56);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(22, -58);
-      ctx.quadraticCurveTo(32, -34, 24, -10);
-      ctx.lineTo(10, -10);
-      ctx.lineTo(6, -56);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // belly button hint on cream center
-      ctx.fillStyle = SHIRT_SH;
-      ctx.beginPath(); ctx.arc(0, -28, 2, 0, Math.PI * 2); ctx.fill();
-
-      // arms UP, panicked wave
-      ctx.fillStyle = SHIRT;
-      ctx.beginPath();
-      ctx.moveTo(-28, -56); ctx.quadraticCurveTo(-50, -84 + t, -40, -100 + t);
-      ctx.lineTo(-26, -94 + t); ctx.quadraticCurveTo(-22, -68, -18, -54);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(28, -56); ctx.quadraticCurveTo(50, -84 - t, 40, -100 - t);
-      ctx.lineTo(26, -94 - t); ctx.quadraticCurveTo(22, -68, 18, -54);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = SKIN;
-      ctx.beginPath(); ctx.arc(-40, -100 + t, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(40, -100 - t, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // head (front)
-      ctx.fillStyle = SKIN;
-      ctx.beginPath(); ctx.ellipse(0, -84, 22, 24, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // double-chin
-      ctx.beginPath(); ctx.ellipse(0, -64, 16, 7, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // cheek blush
-      ctx.fillStyle = "rgba(220,90,80,0.35)";
-      ctx.beginPath(); ctx.ellipse(-12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-
-      // CHECHIA (front view: cylinder + dome)
+    // small helper for the chechia + tassel (used by both poses)
+    const drawChechiaSide = (hx: number, hy: number) => {
       ctx.fillStyle = CHECHIA;
       ctx.beginPath();
-      ctx.moveTo(-20, -100);
-      ctx.quadraticCurveTo(-22, -118, 0, -120);
-      ctx.quadraticCurveTo(22, -118, 20, -100);
+      ctx.moveTo(hx - 16, hy - 16);
+      ctx.lineTo(hx + 18, hy - 18);
+      ctx.quadraticCurveTo(hx + 24, hy - 34, hx + 6, hy - 40);
+      ctx.quadraticCurveTo(hx - 14, hy - 38, hx - 16, hy - 16);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      // brim shadow
       ctx.fillStyle = CHECHIA_SH;
-      ctx.fillRect(-20, -102, 40, 4);
-      ctx.strokeRect(-20, -102, 40, 4);
-      // chechia highlight
-      ctx.fillStyle = "rgba(255,200,180,0.35)";
-      ctx.beginPath(); ctx.ellipse(-8, -114, 6, 3, -0.3, 0, Math.PI * 2); ctx.fill();
-
-      // eyes (wide, looking at camera)
-      ctx.fillStyle = "white";
-      ctx.beginPath(); ctx.arc(-8, -86, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(8, -86, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#111";
-      ctx.beginPath(); ctx.arc(-7, -85, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(9, -85, 2.5, 0, Math.PI * 2); ctx.fill();
-      // eyebrows raised
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-14, -95); ctx.lineTo(-3, -97); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(3, -97); ctx.lineTo(14, -95); ctx.stroke();
-      // big O mouth
-      ctx.fillStyle = "#3a0a0a";
-      ctx.beginPath(); ctx.ellipse(0, -70, 5, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // huge bushy mustache (front)
-      ctx.fillStyle = MUSTACHE;
       ctx.beginPath();
-      ctx.moveTo(-18, -76);
-      ctx.quadraticCurveTo(-12, -68, 0, -74);
-      ctx.quadraticCurveTo(12, -68, 18, -76);
-      ctx.quadraticCurveTo(12, -80, 0, -78);
-      ctx.quadraticCurveTo(-12, -80, -18, -76);
+      ctx.moveTo(hx - 16, hy - 16); ctx.lineTo(hx + 18, hy - 18);
+      ctx.lineTo(hx + 18, hy - 13); ctx.lineTo(hx - 16, hy - 11);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,180,160,0.35)";
+      ctx.beginPath(); ctx.ellipse(hx - 2, hy - 34, 7, 3, -0.4, 0, Math.PI * 2); ctx.fill();
+      // tassel
+      ctx.strokeStyle = TASSEL; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, hy - 38);
+      ctx.quadraticCurveTo(hx - 18, hy - 44, hx - 16, hy - 50);
+      ctx.stroke();
+      ctx.fillStyle = TASSEL;
+      ctx.beginPath(); ctx.arc(hx - 16, hy - 50, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+    };
+
+    // ============================================================
+    //  JUMP POSE — three-quarter, tucked knees, arms thrown back
+    // ============================================================
+    if (jumping) {
+      const t = Math.sin(this.timeAlive * 14) * 2.2;
+
+      // back leg (tucked)
+      ctx.fillStyle = PANTS_SH;
+      ctx.beginPath();
+      ctx.moveTo(-14, -8);
+      ctx.quadraticCurveTo(-26, 4, -22, 18);
+      ctx.lineTo(-6, 16);
+      ctx.quadraticCurveTo(-4, 4, -2, -8);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+      // stripe
+      ctx.strokeStyle = SHOE_SOLE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(-24, 14); ctx.stroke();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      // back shoe
+      ctx.fillStyle = SHOE;
+      ctx.beginPath(); ctx.ellipse(-14, 20, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = SHOE_SOLE; ctx.fillRect(-24, 22, 22, 2.5);
+
+      // front leg (kicked forward)
+      ctx.fillStyle = PANTS;
+      ctx.beginPath();
+      ctx.moveTo(8, -8);
+      ctx.quadraticCurveTo(22, 6, 24, 22);
+      ctx.lineTo(38, 20);
+      ctx.quadraticCurveTo(34, 4, 22, -8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = SHOE_SOLE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(28, 18); ctx.stroke();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      ctx.fillStyle = SHOE;
+      ctx.beginPath(); ctx.ellipse(32, 24, 13, 5, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = SHOE_SOLE; ctx.fillRect(20, 26, 24, 2.5);
+
+      // torso (red track jacket)
+      ctx.fillStyle = JKT;
+      ctx.beginPath();
+      ctx.moveTo(-22, -56);
+      ctx.quadraticCurveTo(-30, -30, -22, -8);
+      ctx.lineTo(22, -8);
+      ctx.quadraticCurveTo(30, -30, 22, -56);
+      ctx.quadraticCurveTo(0, -64, -22, -56);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // side stripe
+      ctx.fillStyle = STRIPE;
+      ctx.beginPath();
+      ctx.moveTo(-26, -52); ctx.lineTo(-22, -52);
+      ctx.lineTo(-18, -10); ctx.lineTo(-24, -10);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(22, -52); ctx.lineTo(26, -52);
+      ctx.lineTo(24, -10); ctx.lineTo(18, -10);
+      ctx.closePath(); ctx.fill();
+      // crescent + star emblem
+      ctx.fillStyle = STRIPE;
+      ctx.beginPath(); ctx.arc(0, -34, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = JKT;
+      ctx.beginPath(); ctx.arc(3, -34, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = STRIPE;
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+        const r = i % 2 ? 1.6 : 3.6;
+        const px = 9 + Math.cos(a) * r;
+        const py = -34 + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      // zipper
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, -54); ctx.lineTo(-3, -10); ctx.stroke();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+
+      // arms thrown back
+      ctx.fillStyle = JKT;
+      ctx.beginPath();
+      ctx.moveTo(-22, -52); ctx.quadraticCurveTo(-44, -36 + t, -50, -18 + t);
+      ctx.lineTo(-38, -10 + t); ctx.quadraticCurveTo(-30, -34, -18, -50);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(22, -52); ctx.quadraticCurveTo(44, -36 - t, 50, -18 - t);
+      ctx.lineTo(38, -10 - t); ctx.quadraticCurveTo(30, -34, 18, -50);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // gloves/hands
+      ctx.fillStyle = SKIN;
+      ctx.beginPath(); ctx.arc(-44, -14 + t, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(44, -14 - t, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // head
+      const hx = 2, hy = -76;
+      // neck
+      ctx.fillStyle = SKIN_SH;
+      ctx.fillRect(hx - 7, hy + 16, 14, 8);
+      // face
+      ctx.fillStyle = SKIN;
+      ctx.beginPath(); ctx.ellipse(hx, hy, 20, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // jaw beard
+      ctx.fillStyle = BEARD;
+      ctx.beginPath();
+      ctx.moveTo(hx - 16, hy + 4);
+      ctx.quadraticCurveTo(hx, hy + 22, hx + 16, hy + 4);
+      ctx.quadraticCurveTo(hx + 14, hy + 16, hx, hy + 18);
+      ctx.quadraticCurveTo(hx - 14, hy + 16, hx - 16, hy + 4);
+      ctx.closePath(); ctx.fill();
+      // shades
+      ctx.fillStyle = SHADES;
+      ctx.fillRect(hx - 17, hy - 6, 14, 8);
+      ctx.fillRect(hx + 3, hy - 6, 14, 8);
+      ctx.fillRect(hx - 4, hy - 4, 7, 2);
+      ctx.strokeRect(hx - 17, hy - 6, 14, 8);
+      ctx.strokeRect(hx + 3, hy - 6, 14, 8);
+      ctx.fillStyle = SHADES_HL;
+      ctx.fillRect(hx - 15, hy - 5, 4, 2);
+      ctx.fillRect(hx + 5, hy - 5, 4, 2);
+      // open mouth (focused yell)
+      ctx.fillStyle = "#3a0a0a";
+      ctx.beginPath(); ctx.ellipse(hx, hy + 10, 4, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // chechia (front view)
+      ctx.fillStyle = CHECHIA;
+      ctx.beginPath();
+      ctx.moveTo(hx - 20, hy - 16);
+      ctx.quadraticCurveTo(hx - 22, hy - 36, hx, hy - 40);
+      ctx.quadraticCurveTo(hx + 22, hy - 36, hx + 20, hy - 16);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = CHECHIA_SH;
+      ctx.fillRect(hx - 20, hy - 18, 40, 4);
+      ctx.fillStyle = TASSEL;
+      ctx.beginPath(); ctx.arc(hx + 12, hy - 36, 2.4, 0, Math.PI * 2); ctx.fill();
+
+      // speed lines under feet
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-44 - i * 8, 30 + i * 3);
+        ctx.lineTo(-20 - i * 6, 30 + i * 3);
+        ctx.stroke();
+      }
 
       ctx.restore();
       return;
     }
 
-    // ===================== RUN POSE (right-facing side view) =====================
+    // ============================================================
+    //  RUN POSE — right-facing side view, athletic stride
+    // ============================================================
     const swing  = Math.sin(cyc);
     const swing2 = Math.sin(cyc + Math.PI);
-    const armSw  = Math.sin(cyc + Math.PI) * 0.9;
-    const armSw2 = Math.sin(cyc) * 0.9;
+    const armSw  = Math.sin(cyc + Math.PI) * 1.0;
+    const armSw2 = Math.sin(cyc) * 1.0;
     const bob    = Math.abs(Math.sin(cyc)) * -3 + breathe;
-    const jiggle = Math.sin(cyc * 2) * 1.6;
 
-    // ----- leg helper -----
+    // ---- leg helper ----
     const drawLeg = (phase: number, behind: boolean) => {
       const hipX = behind ? -4 : 6;
-      const hipY = -6 + bob;
-      const lift = Math.max(0, phase) * 16;
-      const fwd  = phase * 16;
-      const kneeX = hipX + fwd * 0.5;
-      const kneeY = hipY + 14 - lift * 0.5;
+      const hipY = -4 + bob;
+      const lift = Math.max(0, phase) * 18;
+      const fwd  = phase * 18;
+      const kneeX = hipX + fwd * 0.55;
+      const kneeY = hipY + 16 - lift * 0.5;
       const footX = hipX + fwd;
-      const footY = hipY + 28 - lift;
+      const footY = hipY + 30 - lift;
       ctx.fillStyle = behind ? PANTS_SH : PANTS;
       ctx.beginPath();
-      ctx.moveTo(hipX - 7, hipY);
+      ctx.moveTo(hipX - 6, hipY);
       ctx.quadraticCurveTo(kneeX - 5, kneeY, footX - 4, footY);
       ctx.lineTo(footX + 7, footY);
-      ctx.quadraticCurveTo(kneeX + 7, kneeY, hipX + 7, hipY);
+      ctx.quadraticCurveTo(kneeX + 6, kneeY, hipX + 7, hipY);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+      // red side stripe down leg
+      ctx.strokeStyle = SHOE_SOLE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(hipX - 5, hipY + 4); ctx.lineTo(footX - 3, footY - 2); ctx.stroke();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
       // shoe
       ctx.fillStyle = SHOE;
       ctx.beginPath(); ctx.ellipse(footX + 4, footY + 2, 12, 5, 0.1, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = SHOE_SH;
-      ctx.fillRect(footX - 6, footY + 5, 20, 1.5);
+      ctx.fillStyle = SHOE_SOLE; ctx.fillRect(footX - 6, footY + 5, 20, 2);
     };
     drawLeg(swing2, true);
 
-    // ----- torso: cream tunic + green vest -----
-    const tY = -40 + bob;
-    // tunic body (big belly)
-    ctx.fillStyle = SHIRT;
-    ctx.beginPath();
-    ctx.ellipse(2 + jiggle * 0.4, tY + 6, 28, 28, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // tunic shading
-    ctx.fillStyle = SHIRT_SH;
-    ctx.beginPath();
-    ctx.ellipse(-10, tY + 12, 12, 20, 0.2, 0, Math.PI * 2); ctx.fill();
-    // green vest on back/side
-    ctx.fillStyle = VEST;
-    ctx.beginPath();
-    ctx.moveTo(-22, tY - 8);
-    ctx.quadraticCurveTo(-28, tY + 16, -14, tY + 26);
-    ctx.lineTo(-6, tY + 24);
-    ctx.lineTo(-4, tY - 8);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = VEST_SH;
-    ctx.beginPath();
-    ctx.moveTo(-22, tY - 8); ctx.lineTo(-22, tY + 14); ctx.lineTo(-16, tY + 16); ctx.lineTo(-14, tY - 6);
-    ctx.closePath(); ctx.fill();
-    // gold embroidery trim down vest edge
-    ctx.strokeStyle = TRIM; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-4, tY - 6);
-    ctx.lineTo(-6, tY + 24);
-    ctx.stroke();
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-
-    // belt
-    ctx.fillStyle = "#3a2a18";
-    ctx.fillRect(-22, tY + 22, 50, 5);
-    ctx.strokeRect(-22, tY + 22, 50, 5);
-    ctx.fillStyle = "#d4a04a";
-    ctx.fillRect(-2, tY + 22, 6, 5);
-    ctx.strokeRect(-2, tY + 22, 6, 5);
-
-    // ----- back arm -----
+    // ---- back arm first (behind body) ----
     const drawArm = (phase: number, behind: boolean) => {
-      const shX = behind ? -8 : 10;
-      const shY = tY - 8;
-      const eX = shX + Math.sin(phase) * 14;
+      const shX = behind ? -6 : 8;
+      const shY = -36 + bob;
+      const eX = shX + Math.sin(phase) * 16;
       const eY = shY + 14;
-      const hX = shX + Math.sin(phase) * 24;
+      const hX = shX + Math.sin(phase) * 26;
       const hY = shY + 28 + Math.cos(phase) * 4;
-      ctx.fillStyle = behind ? SHIRT_SH : SHIRT;
+      ctx.fillStyle = behind ? JKT_SH : JKT;
       ctx.beginPath();
-      ctx.moveTo(shX - 6, shY);
+      ctx.moveTo(shX - 7, shY);
       ctx.quadraticCurveTo(eX - 5, eY, hX - 4, hY);
       ctx.lineTo(hX + 6, hY);
-      ctx.quadraticCurveTo(eX + 6, eY, shX + 6, shY);
+      ctx.quadraticCurveTo(eX + 6, eY, shX + 7, shY);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      // hand
+      // white sleeve cuff
+      ctx.fillStyle = STRIPE;
+      ctx.beginPath();
+      ctx.ellipse(hX + 1, hY - 1, 7, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = SKIN;
-      ctx.beginPath(); ctx.arc(hX + 1, hY + 4, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hX + 1, hY + 5, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     };
     drawArm(armSw2, true);
 
-    // ----- front leg overlaps body -----
+    // ---- torso: red jacket with white side stripe ----
+    const tY = -36 + bob;
+    ctx.fillStyle = JKT;
+    ctx.beginPath();
+    ctx.moveTo(-18, tY - 12);
+    ctx.quadraticCurveTo(-26, tY + 10, -18, tY + 26);
+    ctx.lineTo(20, tY + 26);
+    ctx.quadraticCurveTo(28, tY + 10, 20, tY - 12);
+    ctx.quadraticCurveTo(0, tY - 18, -18, tY - 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // side stripe
+    ctx.fillStyle = STRIPE;
+    ctx.beginPath();
+    ctx.moveTo(-22, tY - 8); ctx.lineTo(-18, tY - 8);
+    ctx.lineTo(-14, tY + 24); ctx.lineTo(-20, tY + 24);
+    ctx.closePath(); ctx.fill();
+    // emblem
+    ctx.fillStyle = STRIPE;
+    ctx.beginPath(); ctx.arc(4, tY + 4, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = JKT;
+    ctx.beginPath(); ctx.arc(6, tY + 4, 5.5, 0, Math.PI * 2); ctx.fill();
+    // zipper
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, tY - 14); ctx.lineTo(-2, tY + 24); ctx.stroke();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+
+    // ---- front leg over body ----
     drawLeg(swing, false);
 
-    // ----- head (right-facing side profile) -----
+    // ---- head (right-facing) ----
     const hx = 8;
     const hy = tY - 28;
     // neck
-    ctx.fillStyle = SKIN_MID;
+    ctx.fillStyle = SKIN_SH;
     ctx.fillRect(hx - 6, hy + 14, 14, 8);
-    // head ball
+    // face
     ctx.fillStyle = SKIN;
     ctx.beginPath();
-    ctx.ellipse(hx, hy, 19, 21, 0, 0, Math.PI * 2);
+    ctx.ellipse(hx, hy, 18, 21, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
-    // double chin
+    // beard (sharp trim)
+    ctx.fillStyle = BEARD;
     ctx.beginPath();
-    ctx.ellipse(hx + 3, hy + 16, 13, 7, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    ctx.moveTo(hx - 14, hy + 2);
+    ctx.quadraticCurveTo(hx + 4, hy + 22, hx + 18, hy + 6);
+    ctx.quadraticCurveTo(hx + 14, hy + 16, hx + 4, hy + 18);
+    ctx.quadraticCurveTo(hx - 12, hy + 14, hx - 14, hy + 2);
+    ctx.closePath(); ctx.fill();
     // ear
-    ctx.fillStyle = SKIN_MID;
+    ctx.fillStyle = SKIN_SH;
     ctx.beginPath(); ctx.ellipse(hx - 12, hy + 2, 4, 7, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = SKIN_DARK;
-    ctx.beginPath(); ctx.arc(hx - 12, hy + 2, 1.6, 0, Math.PI * 2); ctx.fill();
-    // nose (big profile)
+    // nose
     ctx.fillStyle = SKIN;
     ctx.beginPath();
-    ctx.moveTo(hx + 17, hy - 2);
-    ctx.quadraticCurveTo(hx + 28, hy + 4, hx + 17, hy + 8);
+    ctx.moveTo(hx + 16, hy - 2);
+    ctx.quadraticCurveTo(hx + 24, hy + 3, hx + 16, hy + 7);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    // nostril shading
-    ctx.fillStyle = SKIN_DARK;
-    ctx.beginPath(); ctx.ellipse(hx + 22, hy + 6, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill();
-    // cheek blush
-    ctx.fillStyle = "rgba(220,90,80,0.35)";
-    ctx.beginPath(); ctx.ellipse(hx + 4, hy + 8, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-    // eye (focused, intense — running for life)
-    ctx.fillStyle = "white";
-    ctx.beginPath(); ctx.arc(hx + 8, hy - 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#111";
-    ctx.beginPath(); ctx.arc(hx + 10, hy - 1, 2.4, 0, Math.PI * 2); ctx.fill();
-    // eyebrow (concerned)
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(hx + 3, hy - 9); ctx.lineTo(hx + 14, hy - 6); ctx.stroke();
-    // bushy mustache (profile)
-    ctx.fillStyle = MUSTACHE;
+    // single shade lens (side profile)
+    ctx.fillStyle = SHADES;
     ctx.beginPath();
-    ctx.moveTo(hx + 4, hy + 6);
-    ctx.quadraticCurveTo(hx + 14, hy + 2, hx + 22, hy + 8);
-    ctx.quadraticCurveTo(hx + 14, hy + 12, hx + 4, hy + 10);
+    ctx.moveTo(hx + 2, hy - 6);
+    ctx.lineTo(hx + 17, hy - 6);
+    ctx.lineTo(hx + 17, hy + 2);
+    ctx.lineTo(hx + 2, hy + 2);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    // panting mouth
+    // shade strap line back to ear
+    ctx.beginPath(); ctx.moveTo(hx + 2, hy - 3); ctx.lineTo(hx - 10, hy - 1); ctx.stroke();
+    // lens highlight
+    ctx.fillStyle = SHADES_HL;
+    ctx.fillRect(hx + 5, hy - 4, 5, 2);
+    // mouth (focused, slight open)
     ctx.fillStyle = "#3a0a0a";
     ctx.beginPath();
-    ctx.ellipse(hx + 12, hy + 13, 3, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-    // tiny tongue
-    ctx.fillStyle = "#e85a8a";
-    ctx.beginPath(); ctx.ellipse(hx + 13, hy + 14, 2, 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.ellipse(hx + 10, hy + 12, 3.2, 2, 0, 0, Math.PI * 2); ctx.fill();
+    // chechia (side)
+    drawChechiaSide(hx, hy);
 
-    // ----- CHECHIA (red Tunisian hat, side profile) -----
-    ctx.fillStyle = CHECHIA;
-    ctx.beginPath();
-    // base brim
-    ctx.moveTo(hx - 14, hy - 14);
-    ctx.lineTo(hx + 16, hy - 16);
-    // dome
-    ctx.quadraticCurveTo(hx + 22, hy - 30, hx + 8, hy - 36);
-    ctx.quadraticCurveTo(hx - 12, hy - 36, hx - 14, hy - 14);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // dark band at base
-    ctx.fillStyle = CHECHIA_SH;
-    ctx.beginPath();
-    ctx.moveTo(hx - 14, hy - 14);
-    ctx.lineTo(hx + 16, hy - 16);
-    ctx.lineTo(hx + 16, hy - 12);
-    ctx.lineTo(hx - 14, hy - 10);
-    ctx.closePath(); ctx.fill();
-    // chechia highlight
-    ctx.fillStyle = "rgba(255,180,160,0.35)";
-    ctx.beginPath(); ctx.ellipse(hx - 2, hy - 30, 6, 3, -0.4, 0, Math.PI * 2); ctx.fill();
-    // tassel (small black wisp on top-back)
-    ctx.strokeStyle = TASSEL; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(hx - 8, hy - 34);
-    ctx.quadraticCurveTo(hx - 14, hy - 40, hx - 12, hy - 44);
-    ctx.stroke();
-    ctx.fillStyle = TASSEL;
-    ctx.beginPath(); ctx.arc(hx - 12, hy - 44, 2, 0, Math.PI * 2); ctx.fill();
-
-    // ----- front arm last (over body) -----
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+    // ---- front arm last (over body) ----
     drawArm(armSw, false);
 
-    // sweat drop occasionally
-    if (Math.sin(this.timeAlive * 3) > 0.85) {
-      ctx.fillStyle = "#7ec8ff";
-      ctx.beginPath();
-      ctx.moveTo(hx - 14, hy - 10);
-      ctx.quadraticCurveTo(hx - 18, hy - 4, hx - 14, hy);
-      ctx.quadraticCurveTo(hx - 10, hy - 4, hx - 14, hy - 10);
-      ctx.fill(); ctx.stroke();
+    // motion smear under back foot
+    if (!this.cb.getSettings().reducedFx && Math.sin(cyc) > 0.5) {
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-32 - i * 6, 22 + i * 2);
+        ctx.lineTo(-14 - i * 4, 22 + i * 2);
+        ctx.stroke();
+      }
     }
 
     ctx.restore();
