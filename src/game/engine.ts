@@ -214,7 +214,7 @@ export class GameEngine {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
     // Wider zoom-out so TOOHEMI looks smaller and more obstacles are visible.
-    this.cameraZoom = rect.width < 600 ? 1.42 : 1.15;
+    this.cameraZoom = rect.width < 600 ? 1.78 : 1.28;
     this.width = rect.width * this.cameraZoom;
     this.height = rect.height * this.cameraZoom;
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -563,6 +563,36 @@ export class GameEngine {
       x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
       x.fillRect(W/2 - 50, 110, 100, 16);
       x.fillStyle = "#ffd83a"; x.beginPath(); x.arc(W/2, 50, 8, 0, Math.PI * 2); x.fill();
+    } else if (kind === "palm") {
+      // short palm trunk with fronds
+      x.fillStyle = "#6b4423"; x.fillRect(W/2 - 14, 90, 28, H - 110);
+      x.strokeStyle = "#2a1408"; x.lineWidth = 5; x.strokeRect(W/2 - 14, 90, 28, H - 110);
+      x.fillStyle = "#2f7a2f";
+      for (let i = -2; i <= 2; i++) {
+        x.beginPath();
+        x.ellipse(W/2 + i * 18, 70, 40, 14, i * 0.4, 0, Math.PI * 2); x.fill();
+      }
+      x.fillStyle = "#c47a1a";
+      x.beginPath(); x.arc(W/2 - 6, 92, 6, 0, Math.PI * 2); x.arc(W/2 + 8, 92, 6, 0, Math.PI * 2); x.fill();
+    } else if (kind === "melonstack") {
+      // stacked watermelons
+      x.fillStyle = "#1f6a1f";
+      x.beginPath(); x.ellipse(W/2 - 30, H - 50, 42, 36, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(W/2 + 30, H - 50, 42, 36, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(W/2, H - 100, 42, 36, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#0d3a0d"; x.lineWidth = 5; x.stroke();
+      x.strokeStyle = "#9be59b"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(W/2 - 60, H - 50); x.lineTo(W/2, H - 50); x.stroke();
+    } else if (kind === "hookah") {
+      // shisha base + stem
+      x.fillStyle = "#caa040";
+      x.beginPath(); x.ellipse(W/2, H - 40, 38, 22, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#3a2410"; x.lineWidth = 5; x.stroke();
+      x.fillStyle = "#8a5a18"; x.fillRect(W/2 - 6, 50, 12, H - 80); x.strokeRect(W/2 - 6, 50, 12, H - 80);
+      x.fillStyle = "#c41a1a"; x.beginPath(); x.arc(W/2, 50, 16, 0, Math.PI * 2); x.fill(); x.stroke();
+      // smoke wisp
+      x.fillStyle = "rgba(220,220,220,0.6)";
+      x.beginPath(); x.arc(W/2 - 8, 30, 8, 0, Math.PI * 2); x.arc(W/2 + 6, 18, 6, 0, Math.PI * 2); x.fill();
     }
     const img = new Image();
     img.src = c.toDataURL("image/png");
@@ -595,6 +625,9 @@ export class GameEngine {
       { img: this.makeShape("puddle"),   w: 120, h: 24 },
       { img: this.makeShape("boxstack"), w: 100, h: 100 },
       { img: this.makeShape("hydrant"),  w: 55,  h: 80 },
+      { img: this.makeShape("palm"),     w: 95,  h: 130 },
+      { img: this.makeShape("melonstack"),w: 110, h: 95 },
+      { img: this.makeShape("hookah"),   w: 70,  h: 110 },
       { img: this.imgs.scooterPile, w: 150, h: 100 },
       { img: this.imgs.pigeons, w: 90, h: 55 },
       // street-life pack
