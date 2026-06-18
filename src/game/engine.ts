@@ -213,7 +213,7 @@ export class GameEngine {
     // Cap DPR at 1.5 for perf
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = this.canvas.getBoundingClientRect();
-    // Wider zoom-out so TOOHEMI looks smaller and more obstacles are visible.
+    // Wider zoom-out so the runner looks smaller and more obstacles are visible.
     this.cameraZoom = rect.width < 600 ? 1.78 : 1.28;
     this.width = rect.width * this.cameraZoom;
     this.height = rect.height * this.cameraZoom;
