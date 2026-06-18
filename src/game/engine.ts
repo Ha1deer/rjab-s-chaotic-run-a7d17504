@@ -1075,36 +1075,6 @@ export class GameEngine {
     ctx.restore();
   }
 
-  // Procedural TOOHEMI v2 — chubby Tunisian uncle, bald with red chechia, bushy mustache.
-  // Side-profile run facing RIGHT, jump pose faces the camera for comedy.
-  private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
-    const cyc = (this.timeAlive * (6 + (this.speed - 460) / 110)) * Math.PI * 2;
-    const breathe = Math.sin(this.timeAlive * 4) * 1.2;
-
-    // Refined palette — crisper Tunisian "jebba" look, higher contrast.
-    // Fresh skin tone — warmer terracotta/olive (kept hat + accessories untouched).
-    const SKIN       = "#b8794a";
-    const SKIN_MID   = "#7a4a25";
-    const SKIN_DARK  = "#3d2310";
-    const SHIRT      = "#ffffff"; // bright white jebba tunic
-    const SHIRT_SH   = "#cfc9b4";
-    const VEST       = "#0e5a3a"; // richer Tunisian green
-    const VEST_SH    = "#063b24";
-    const TRIM       = "#e9c053"; // gold embroidery accent
-    const PANTS      = "#2b1a0c";
-    const PANTS_SH   = "#150a02";
-    const SHOE       = "#0d0604";
-    const SHOE_SH    = "#ffffff";
-    const CHECHIA    = "#c9201a"; // vivid red chechia
-    const CHECHIA_SH = "#7a0b08";
-    const TASSEL     = "#0d0604";
-    const MUSTACHE   = "#0d0604";
-    const OUTLINE    = "#0a0502";
-
-    ctx.save();
-    ctx.translate(cx, feetY);
-    ctx.lineJoin = "round";
-    ctx.lineCap  = "round";
   // ============================================================
   //  TOOHEMI v3 — "Street-Runner"
   //  Tall, athletic, modern Tunisian hero. Tracksuit in flag-red
