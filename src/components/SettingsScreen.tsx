@@ -63,9 +63,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               <button
                 key={d.id}
                 onClick={() => { sfx.click(); setDifficulty(d.id); }}
-                className={`btn-pop flex-col !gap-0 !py-3 !px-2 text-sm ${active ? "bg-primary text-primary-foreground" : "bg-card text-foreground"}`}
+                className={`btn-pop !py-3 !px-2 text-sm ${active ? "bg-primary text-primary-foreground" : "bg-card text-foreground"}`}
               >
-                <span className="text-2xl">{d.emoji}</span>
                 <span>{d.label}</span>
               </button>
             );
