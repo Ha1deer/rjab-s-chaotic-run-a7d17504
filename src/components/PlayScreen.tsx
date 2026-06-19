@@ -66,7 +66,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
               ))}
             </span>
             <span className="chip !py-0.5 text-xs"><Coins className="h-3 w-3 text-accent" /> {coins}</span>
-            {high > 0 && <span className="chip !py-0.5 text-xs">🏆 {high}</span>}
+            {high > 0 && <span className="chip !py-0.5 text-xs">{high}{t.meters}</span>}
           </div>
         </div>
       </div>
