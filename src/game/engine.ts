@@ -1069,24 +1069,22 @@ export class GameEngine {
   //  Side-profile run facing RIGHT, jump pose faces the camera.
   // ============================================================
   private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
-    const cyc = (this.timeAlive * (6 + (this.speed - 460) / 110)) * Math.PI * 2;
-    const breathe = Math.sin(this.timeAlive * 4) * 1.2;
+    // Smoother stride: lower frequency, larger amplitude, gentler bob.
+    const cyc = (this.timeAlive * (4 + (this.speed - 460) / 200)) * Math.PI * 2;
+    const breathe = Math.sin(this.timeAlive * 3) * 1.0;
 
-    // White-skinned palette, no chechia.
-    const SKIN       = "#f8f8f8"; // pale white skin
-    const SKIN_MID   = "#d8d8d8";  // mid shading
-    const SKIN_DARK  = "#a0a0a0";  // dark shading
-    const SHIRT      = "#ffffff"; // bright white jebba tunic
-    const SHIRT_SH   = "#cfc9b4";
-    const VEST       = "#0e5a3a"; // richer Tunisian green
-    const VEST_SH    = "#063b24";
-    const TRIM       = "#e9c053"; // gold embroidery accent
+    // White-skinned palette. Bright red tunic. No vest, no hair.
+    const SKIN       = "#f8f8f8";
+    const SKIN_MID   = "#d8d8d8";
+    const SKIN_DARK  = "#a0a0a0";
+    const SHIRT      = "#d32027"; // bright red tunic
+    const SHIRT_SH   = "#8a1014"; // red shading
+    const TRIM       = "#f5d04a"; // gold accent (trim only)
     const PANTS      = "#2b1a0c";
     const PANTS_SH   = "#150a02";
     const SHOE       = "#0d0604";
     const SHOE_SH    = "#ffffff";
     const MUSTACHE   = "#0d0604";
-    const HAIR       = "#0d0604"; // short dark hair where the chechia was
     const OUTLINE    = "#0a0502";
 
     ctx.save();
@@ -1095,6 +1093,7 @@ export class GameEngine {
     ctx.lineCap  = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = OUTLINE;
+
 
     // ===================== JUMP / AIR POSE =====================
     if (jumping) {
