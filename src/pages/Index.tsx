@@ -25,7 +25,7 @@ const Index = () => {
 
   useEffect(() => {
     document.documentElement.dir = LANG_META[lang].dir;
-    document.documentElement.lang = lang === "derja" ? "ar-TN" : lang;
+    document.documentElement.lang = lang;
   }, [lang]);
 
   const handleGameOver = (score: number, coins: number) => {
