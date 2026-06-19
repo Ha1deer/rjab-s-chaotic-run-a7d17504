@@ -70,7 +70,15 @@ export const useGameStore = create<GameStoreState>()(
       setReducedFx: (reducedFx) => set({ reducedFx }),
       setVibrate: (vibrate) => set({ vibrate }),
     }),
-    { name: "ejrii-rjab-store", version: 2 }
+    {
+      name: "ejrii-rjab-store",
+      version: 3,
+      migrate: (state: unknown, _version) => {
+        const s = (state ?? {}) as { lang?: string };
+        if (!s.lang || !["en", "fr", "ar"].includes(s.lang)) s.lang = "en";
+        return s as never;
+      },
+    }
   )
 );
 
