@@ -20,10 +20,10 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const setVibrate = useGameStore((s) => s.setVibrate);
 
   const langs = Object.keys(LANG_META) as Lang[];
-  const diffs: { id: Difficulty; label: string; emoji: string }[] = [
-    { id: "chill", label: t.diffChill, emoji: "🌴" },
-    { id: "normal", label: t.diffNormal, emoji: "🔥" },
-    { id: "hard", label: t.diffHard, emoji: "💀" },
+  const diffs: { id: Difficulty; label: string }[] = [
+    { id: "chill", label: t.diffChill },
+    { id: "normal", label: t.diffNormal },
+    { id: "hard", label: t.diffHard },
   ];
 
   return (
@@ -63,9 +63,8 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               <button
                 key={d.id}
                 onClick={() => { sfx.click(); setDifficulty(d.id); }}
-                className={`btn-pop flex-col !gap-0 !py-3 !px-2 text-sm ${active ? "bg-primary text-primary-foreground" : "bg-card text-foreground"}`}
+                className={`btn-pop !py-3 !px-2 text-sm ${active ? "bg-primary text-primary-foreground" : "bg-card text-foreground"}`}
               >
-                <span className="text-2xl">{d.emoji}</span>
                 <span>{d.label}</span>
               </button>
             );

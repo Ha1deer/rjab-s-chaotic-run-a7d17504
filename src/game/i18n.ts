@@ -1,13 +1,12 @@
-// All UI text in 4 languages.
-// Languages: derja (Tunisian), en, fr, ar
-export type Lang = "derja" | "en" | "fr" | "ar";
+// All UI text in 3 languages.
+export type Lang = "en" | "fr" | "ar";
 
 export const LANG_META: Record<Lang, { label: string; flag: string; dir: "ltr" | "rtl" }> = {
-  derja: { label: "Tounsi", flag: "🇹🇳", dir: "ltr" },
-  en: { label: "English", flag: "🇬🇧", dir: "ltr" },
-  fr: { label: "Français", flag: "🇫🇷", dir: "ltr" },
-  ar: { label: "العربية", flag: "🇸🇦", dir: "rtl" },
+  en: { label: "English", flag: "EN", dir: "ltr" },
+  fr: { label: "Français", flag: "FR", dir: "ltr" },
+  ar: { label: "العربية", flag: "AR", dir: "rtl" },
 };
+
 
 type Dict = {
   title: string;
@@ -63,62 +62,6 @@ type Dict = {
 };
 
 export const T: Record<Lang, Dict> = {
-  derja: {
-    title: "Ejrii YAA TOOHEMI!",
-    tagline: "Ejri, TOOHEMI, ejri! El kleb wraak!",
-    play: "Aaleb",
-    shop: "Souk",
-    settings: "Réglages",
-    language: "Logha",
-    back: "Erjaa",
-    highScore: "Ahssen score",
-    coins: "Flous",
-    score: "Score",
-    distance: "Mesefa",
-    meters: "m",
-    retry: "Aaowed",
-    home: "Dar",
-    newRecord: "Record jdid! 🔥",
-    gameOver: "Khalas!",
-    caughtBy: "Kalouk el kleb!",
-    tapJump: "Touch bech tnoss",
-    swipeSlide: "Glisser ll teht bech tezleg",
-    paused: "Mwa9ef",
-    resume: "Kammel",
-    selectSkin: "Ekhtar skin",
-    unlock: "Aftah",
-    owned: "Aandek",
-    equipped: "Mottabbak",
-    notEnough: "Flousek mech kifaya!",
-    events: {
-      water: "Jara rmet ma!",
-      wedding: "3ors fi tri9!",
-      cat: "9attous! El kleb mhayyrin",
-      police: "Hakim! 9off chwaya",
-    },
-    skins: {
-      classic: { name: "TOOHEMI Classic", desc: "El asli" },
-      football: { name: "Najm el koura", desc: "Maillot t-tounsi" },
-      groom: { name: "El aris", desc: "Lebss el aars" },
-      tourist: { name: "Touriste", desc: "Chamsiyya w short" },
-    },
-    bark: "WAW WAW!",
-    difficulty: "Su3oubaa",
-    diffChill: "Hadi",
-    diffNormal: "3aadi",
-    diffHard: "S3iib",
-    sensitivity: "Hassasiyya",
-    sensLow: "Battii",
-    sensHigh: "Sari3",
-    effects: "Effets",
-    vibration: "Vibration",
-    sound: "Sout",
-    controls: "Controls",
-    on: "Khdma",
-    off: "Mafrouqa",
-    loading: "Yetla7a9...",
-    loadingHint: "El kleb ywallou...",
-  },
   en: {
     title: "Run, TOOHEMI!",
     tagline: "Run TOOHEMI, run! The dogs are coming!",
@@ -134,7 +77,7 @@ export const T: Record<Lang, Dict> = {
     meters: "m",
     retry: "Retry",
     home: "Home",
-    newRecord: "New record! 🔥",
+    newRecord: "New record!",
     gameOver: "Game Over",
     caughtBy: "The dogs got you!",
     tapJump: "Tap to jump",
@@ -190,7 +133,7 @@ export const T: Record<Lang, Dict> = {
     meters: "m",
     retry: "Recommencer",
     home: "Accueil",
-    newRecord: "Nouveau record ! 🔥",
+    newRecord: "Nouveau record !",
     gameOver: "Partie terminée",
     caughtBy: "Les chiens t'ont eu !",
     tapJump: "Touche pour sauter",
@@ -246,7 +189,7 @@ export const T: Record<Lang, Dict> = {
     meters: "م",
     retry: "إعادة",
     home: "الرئيسية",
-    newRecord: "رقم قياسي جديد! 🔥",
+    newRecord: "رقم قياسي جديد!",
     gameOver: "انتهت اللعبة",
     caughtBy: "أمسكت بك الكلاب!",
     tapJump: "اضغط للقفز",

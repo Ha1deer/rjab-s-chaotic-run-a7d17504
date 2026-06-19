@@ -390,8 +390,8 @@ export class GameEngine {
       this.shakeAmt = 0;
     }
 
-    // run animation cycle (faster with speed) — 8 frames
-    const cyclePerSec = 10 + (this.speed - 460) / 140;
+    // run animation cycle (smoother, scales gently with speed) — 8 frames
+    const cyclePerSec = 7 + (this.speed - 460) / 220;
     this.runFrameTimer += dt * cyclePerSec;
     if (this.runFrameTimer >= 1) {
       this.runFrameTimer -= 1;
@@ -602,44 +602,29 @@ export class GameEngine {
 
   private spawnObstacle() {
     const types: { img: HTMLImageElement; w: number; h: number }[] = [
-      { img: this.imgs.bin, w: 70, h: 80 },
-      { img: this.imgs.scooter, w: 110, h: 75 },
-      { img: this.imgs.watermelon, w: 140, h: 95 },
-      { img: this.imgs.sleepingCat, w: 80, h: 55 },
-      { img: this.imgs.tagine, w: 95, h: 100 },
-      { img: this.imgs.bread, w: 78, h: 78 },
-      { img: this.imgs.pothole, w: 110, h: 40 },
-      { img: this.imgs.cart, w: 125, h: 100 },
-      { img: this.imgs.chicken, w: 75, h: 70 },
-      { img: this.imgs.rug, w: 120, h: 50 },
-      // fruitStand removed (looked like a door/window)
-      // ---- 6 NEW canvas-drawn obstacles (no AI assets, fast load) ----
-      { img: this.makeShape("cone"),     w: 50,  h: 65 },
-      { img: this.makeShape("banana"),   w: 70,  h: 28 },
-      { img: this.makeShape("oil"),      w: 110, h: 22 },
-      { img: this.makeShape("crate"),    w: 78,  h: 78 },
-      { img: this.makeShape("ball"),     w: 55,  h: 55 },
-      { img: this.makeShape("sandpile"), w: 110, h: 50 },
-      { img: this.makeShape("barrel"),   w: 70,  h: 85 },
-      { img: this.makeShape("tire"),     w: 70,  h: 70 },
-      { img: this.makeShape("puddle"),   w: 120, h: 24 },
-      { img: this.makeShape("boxstack"), w: 100, h: 100 },
-      { img: this.makeShape("hydrant"),  w: 55,  h: 80 },
-      { img: this.makeShape("palm"),     w: 95,  h: 130 },
-      { img: this.makeShape("melonstack"),w: 110, h: 95 },
-      { img: this.makeShape("hookah"),   w: 70,  h: 110 },
-      { img: this.imgs.scooterPile, w: 150, h: 100 },
-      { img: this.imgs.pigeons, w: 90, h: 55 },
-      // street-life pack
-      { img: this.imgs.mintea, w: 75, h: 80 },
-      { img: this.imgs.shoeshine, w: 80, h: 70 },
-      { img: this.imgs.catpile, w: 100, h: 60 },
-      // market-chaos pack
-      { img: this.imgs.olives, w: 110, h: 80 },
-      { img: this.imgs.couscous, w: 95, h: 70 },
-      { img: this.imgs.dates, w: 90, h: 80 },
-      { img: this.imgs.spices, w: 110, h: 90 },
+      // Removed: small/flat obstacles (bread, pothole, rug, sleepingCat, pigeons,
+      // banana, oil, puddle, sandpile, mintea/shoeshine/catpile, dates, chicken).
+      // Kept: tall, readable silhouettes.
+      { img: this.imgs.bin,         w: 80,  h: 95 },
+      { img: this.imgs.scooter,     w: 130, h: 90 },
+      { img: this.imgs.watermelon,  w: 150, h: 105 },
+      { img: this.imgs.tagine,      w: 110, h: 115 },
+      { img: this.imgs.cart,        w: 140, h: 115 },
+      { img: this.imgs.scooterPile, w: 165, h: 115 },
+      { img: this.imgs.olives,      w: 120, h: 95 },
+      { img: this.imgs.couscous,    w: 110, h: 90 },
+      { img: this.imgs.spices,      w: 125, h: 105 },
+      // ---- canvas-drawn obstacles: only the BIG, clearly readable ones ----
+      { img: this.makeShape("cone"),       w: 60,  h: 80 },
+      { img: this.makeShape("crate"),      w: 90,  h: 95 },
+      { img: this.makeShape("barrel"),     w: 85,  h: 100 },
+      { img: this.makeShape("boxstack"),   w: 115, h: 120 },
+      { img: this.makeShape("hydrant"),    w: 65,  h: 95 },
+      { img: this.makeShape("palm"),       w: 110, h: 145 },
+      { img: this.makeShape("melonstack"), w: 130, h: 110 },
+      { img: this.makeShape("hookah"),     w: 80,  h: 125 },
     ];
+
     const t = types[Math.floor(Math.random() * types.length)];
     // Enforce a minimum air-gap from the previous obstacle so the player can always
     // land and re-jump. Gap scales with speed (faster → more room).
@@ -653,22 +638,25 @@ export class GameEngine {
   }
 
   private spawnCoinArc() {
-    // Coins must always be reachable and never overlap an obstacle.
-    const count = 4 + Math.floor(Math.random() * 4);
-    const arc = Math.random() > 0.4;
-    const baseY = this.groundY - (arc ? 80 : 60) - Math.random() * 40;
-    const arcHeight = arc ? 130 : 0;
-    // Place comfortably ahead of every existing obstacle AND existing coin so
-    // nothing overlaps. Leave a 140px buffer past the last obstacle's right edge.
-    const rightObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w + 140), this.width);
-    const rightCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 56), -Infinity);
-    const startX = Math.max(this.width + 80, rightObs, rightCoin);
+    // Coins always sit at chest height for flat lines, or arc up to a jump-reachable
+    // peak. Spacing is tight and consistent so they read as a line, never a clump.
+    const count = 5 + Math.floor(Math.random() * 3);
+    const arc = Math.random() > 0.45;
+    const baseY = this.groundY - 70;          // chest height, easy to grab while running
+    const arcHeight = arc ? 150 : 0;          // peak ~220 above ground, reachable in jump
+    const step = 56;
+    // Push the row well past every existing obstacle AND coin so nothing overlaps.
+    const rightObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w + 180), this.width);
+    const rightCoin = this.coins.reduce((m, c) => Math.max(m, c.x + step), -Infinity);
+    const startX = Math.max(this.width + 100, rightObs, rightCoin);
     for (let i = 0; i < count; i++) {
-      const x = startX + i * 52;
-      const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * arcHeight : baseY;
+      const x = startX + i * step;
+      const t = count > 1 ? i / (count - 1) : 0.5;
+      const y = arc ? baseY - Math.sin(t * Math.PI) * arcHeight : baseY;
       this.coins.push({ x, y, collected: false, pulse: i * 0.3 });
     }
   }
+
 
   private triggerRandomEvent() {
     // 'wedding' removed — the big flowery archway prop didn't read as gameplay.
@@ -1081,24 +1069,22 @@ export class GameEngine {
   //  Side-profile run facing RIGHT, jump pose faces the camera.
   // ============================================================
   private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
-    const cyc = (this.timeAlive * (6 + (this.speed - 460) / 110)) * Math.PI * 2;
-    const breathe = Math.sin(this.timeAlive * 4) * 1.2;
+    // Smoother stride: lower frequency, larger amplitude, gentler bob.
+    const cyc = (this.timeAlive * (4 + (this.speed - 460) / 200)) * Math.PI * 2;
+    const breathe = Math.sin(this.timeAlive * 3) * 1.0;
 
-    // White-skinned palette, no chechia.
-    const SKIN       = "#f8f8f8"; // pale white skin
-    const SKIN_MID   = "#d8d8d8";  // mid shading
-    const SKIN_DARK  = "#a0a0a0";  // dark shading
-    const SHIRT      = "#ffffff"; // bright white jebba tunic
-    const SHIRT_SH   = "#cfc9b4";
-    const VEST       = "#0e5a3a"; // richer Tunisian green
-    const VEST_SH    = "#063b24";
-    const TRIM       = "#e9c053"; // gold embroidery accent
+    // White-skinned palette. Bright red tunic. No vest, no hair.
+    const SKIN       = "#f8f8f8";
+    const SKIN_MID   = "#d8d8d8";
+    const SKIN_DARK  = "#a0a0a0";
+    const SHIRT      = "#d32027"; // bright red tunic
+    const SHIRT_SH   = "#8a1014"; // red shading
+    const TRIM       = "#f5d04a"; // gold accent (trim only)
     const PANTS      = "#2b1a0c";
     const PANTS_SH   = "#150a02";
     const SHOE       = "#0d0604";
     const SHOE_SH    = "#ffffff";
     const MUSTACHE   = "#0d0604";
-    const HAIR       = "#0d0604"; // short dark hair where the chechia was
     const OUTLINE    = "#0a0502";
 
     ctx.save();
@@ -1107,6 +1093,7 @@ export class GameEngine {
     ctx.lineCap  = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = OUTLINE;
+
 
     // ===================== JUMP / AIR POSE =====================
     if (jumping) {
@@ -1138,23 +1125,15 @@ export class GameEngine {
       ctx.beginPath();
       ctx.ellipse(0, -40, 34, 36, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
-      // vest panels
-      ctx.fillStyle = VEST;
-      ctx.beginPath();
-      ctx.moveTo(-22, -58);
-      ctx.quadraticCurveTo(-32, -34, -24, -10);
-      ctx.lineTo(-10, -10);
-      ctx.lineTo(-6, -56);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(22, -58);
-      ctx.quadraticCurveTo(32, -34, 24, -10);
-      ctx.lineTo(10, -10);
-      ctx.lineTo(6, -56);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // belly button hint on cream center
+      // gold trim down the tunic center
+      ctx.strokeStyle = TRIM; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, -68); ctx.lineTo(0, -14); ctx.stroke();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      // subtle shading on the side
       ctx.fillStyle = SHIRT_SH;
-      ctx.beginPath(); ctx.arc(0, -28, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-18, -36, 10, 22, 0.2, 0, Math.PI * 2); ctx.fill();
+
 
       // arms UP, panicked wave
       ctx.fillStyle = SHIRT;
@@ -1182,17 +1161,8 @@ export class GameEngine {
       ctx.beginPath(); ctx.ellipse(-12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
 
-      // short dark hair (no chechia)
-      ctx.fillStyle = HAIR;
-      ctx.beginPath();
-      ctx.moveTo(-20, -100);
-      ctx.quadraticCurveTo(-22, -118, 0, -120);
-      ctx.quadraticCurveTo(22, -118, 20, -100);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // hairline detail
-      ctx.strokeStyle = SKIN_DARK; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-12, -108); ctx.lineTo(0, -112); ctx.lineTo(12, -108); ctx.stroke();
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      // bald — no hair
+
 
       // eyes (wide, looking at camera)
       ctx.fillStyle = "white";
@@ -1267,25 +1237,14 @@ export class GameEngine {
     ctx.fillStyle = SHIRT_SH;
     ctx.beginPath();
     ctx.ellipse(-10, tY + 12, 12, 20, 0.2, 0, Math.PI * 2); ctx.fill();
-    // green vest on back/side
-    ctx.fillStyle = VEST;
+    // gold trim down the tunic front
+    ctx.strokeStyle = TRIM; ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-22, tY - 8);
-    ctx.quadraticCurveTo(-28, tY + 16, -14, tY + 26);
-    ctx.lineTo(-6, tY + 24);
-    ctx.lineTo(-4, tY - 8);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = VEST_SH;
-    ctx.beginPath();
-    ctx.moveTo(-22, tY - 8); ctx.lineTo(-22, tY + 14); ctx.lineTo(-16, tY + 16); ctx.lineTo(-14, tY - 6);
-    ctx.closePath(); ctx.fill();
-    // gold embroidery trim down vest edge
-    ctx.strokeStyle = TRIM; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-4, tY - 6);
-    ctx.lineTo(-6, tY + 24);
+    ctx.moveTo(6, tY - 8);
+    ctx.lineTo(2, tY + 24);
     ctx.stroke();
     ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+
 
     // belt
     ctx.fillStyle = "#3a2a18";
@@ -1375,25 +1334,10 @@ export class GameEngine {
     ctx.fillStyle = "#e85a8a";
     ctx.beginPath(); ctx.ellipse(hx + 13, hy + 14, 2, 1, 0, 0, Math.PI * 2); ctx.fill();
 
-    // short dark hair where the chechia used to be
-    ctx.fillStyle = HAIR;
-    ctx.beginPath();
-    ctx.moveTo(hx - 14, hy - 14);
-    ctx.lineTo(hx + 16, hy - 16);
-    ctx.quadraticCurveTo(hx + 22, hy - 30, hx + 8, hy - 36);
-    ctx.quadraticCurveTo(hx - 12, hy - 36, hx - 14, hy - 14);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // hair shading
-    ctx.fillStyle = SKIN_DARK;
-    ctx.beginPath();
-    ctx.moveTo(hx - 14, hy - 14);
-    ctx.lineTo(hx + 16, hy - 16);
-    ctx.lineTo(hx + 16, hy - 12);
-    ctx.lineTo(hx - 14, hy - 10);
-    ctx.closePath(); ctx.fill();
-    // hair highlight
+    // bald — subtle scalp highlight
     ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.beginPath(); ctx.ellipse(hx - 2, hy - 30, 6, 3, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx + 2, hy - 14, 8, 3, -0.2, 0, Math.PI * 2); ctx.fill();
+
 
     // ----- front arm last (over body) -----
     ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;

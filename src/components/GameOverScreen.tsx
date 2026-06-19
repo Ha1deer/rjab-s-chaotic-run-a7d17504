@@ -16,10 +16,11 @@ export function GameOverScreen({ score, coins, isNewRecord, onRetry, onHome }: P
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-foreground/60 backdrop-blur-sm p-5">
       <div className="panel w-full max-w-md animate-pop-in text-center">
         <div className="mx-auto -mt-16 inline-flex h-24 w-24 items-center justify-center rounded-full border-4 border-foreground bg-destructive shadow-pop">
-          <span className="text-5xl">😱</span>
+          <span className="text-3xl font-black text-white">!</span>
         </div>
         <h2 className="title-pop mt-3 text-5xl">{t.gameOver}</h2>
         <p className="mt-2 text-base font-semibold text-muted-foreground">{t.caughtBy}</p>
+
 
         {isNewRecord && (
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-accent px-4 py-2 font-bold text-accent-foreground animate-bark">

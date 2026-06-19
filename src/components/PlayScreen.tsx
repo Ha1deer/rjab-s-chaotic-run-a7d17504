@@ -66,7 +66,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
               ))}
             </span>
             <span className="chip !py-0.5 text-xs"><Coins className="h-3 w-3 text-accent" /> {coins}</span>
-            {high > 0 && <span className="chip !py-0.5 text-xs">🏆 {high}</span>}
+            {high > 0 && <span className="chip !py-0.5 text-xs">{high}{t.meters}</span>}
           </div>
         </div>
       </div>
@@ -84,7 +84,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
       {showHint && (
         <div className="pointer-events-none absolute inset-x-0 bottom-12 z-10 flex flex-col items-center gap-1 text-center animate-pop-in">
           <div className="rounded-full border-2 border-foreground bg-card/95 px-4 py-2 text-sm font-bold shadow-soft">
-            👆 {t.tapJump}
+            {t.tapJump}
           </div>
         </div>
       )}

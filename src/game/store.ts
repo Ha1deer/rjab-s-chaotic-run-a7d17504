@@ -39,7 +39,7 @@ interface GameStoreState {
 export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
-      lang: "derja",
+      lang: "en",
       coins: 0,
       highScore: 0,
       ownedSkins: ["classic"],
