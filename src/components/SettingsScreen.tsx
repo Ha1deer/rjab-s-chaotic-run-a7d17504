@@ -20,10 +20,10 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const setVibrate = useGameStore((s) => s.setVibrate);
 
   const langs = Object.keys(LANG_META) as Lang[];
-  const diffs: { id: Difficulty; label: string; emoji: string }[] = [
-    { id: "chill", label: t.diffChill, emoji: "🌴" },
-    { id: "normal", label: t.diffNormal, emoji: "🔥" },
-    { id: "hard", label: t.diffHard, emoji: "💀" },
+  const diffs: { id: Difficulty; label: string }[] = [
+    { id: "chill", label: t.diffChill },
+    { id: "normal", label: t.diffNormal },
+    { id: "hard", label: t.diffHard },
   ];
 
   return (
