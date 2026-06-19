@@ -602,44 +602,29 @@ export class GameEngine {
 
   private spawnObstacle() {
     const types: { img: HTMLImageElement; w: number; h: number }[] = [
-      { img: this.imgs.bin, w: 70, h: 80 },
-      { img: this.imgs.scooter, w: 110, h: 75 },
-      { img: this.imgs.watermelon, w: 140, h: 95 },
-      { img: this.imgs.sleepingCat, w: 80, h: 55 },
-      { img: this.imgs.tagine, w: 95, h: 100 },
-      { img: this.imgs.bread, w: 78, h: 78 },
-      { img: this.imgs.pothole, w: 110, h: 40 },
-      { img: this.imgs.cart, w: 125, h: 100 },
-      { img: this.imgs.chicken, w: 75, h: 70 },
-      { img: this.imgs.rug, w: 120, h: 50 },
-      // fruitStand removed (looked like a door/window)
-      // ---- 6 NEW canvas-drawn obstacles (no AI assets, fast load) ----
-      { img: this.makeShape("cone"),     w: 50,  h: 65 },
-      { img: this.makeShape("banana"),   w: 70,  h: 28 },
-      { img: this.makeShape("oil"),      w: 110, h: 22 },
-      { img: this.makeShape("crate"),    w: 78,  h: 78 },
-      { img: this.makeShape("ball"),     w: 55,  h: 55 },
-      { img: this.makeShape("sandpile"), w: 110, h: 50 },
-      { img: this.makeShape("barrel"),   w: 70,  h: 85 },
-      { img: this.makeShape("tire"),     w: 70,  h: 70 },
-      { img: this.makeShape("puddle"),   w: 120, h: 24 },
-      { img: this.makeShape("boxstack"), w: 100, h: 100 },
-      { img: this.makeShape("hydrant"),  w: 55,  h: 80 },
-      { img: this.makeShape("palm"),     w: 95,  h: 130 },
-      { img: this.makeShape("melonstack"),w: 110, h: 95 },
-      { img: this.makeShape("hookah"),   w: 70,  h: 110 },
-      { img: this.imgs.scooterPile, w: 150, h: 100 },
-      { img: this.imgs.pigeons, w: 90, h: 55 },
-      // street-life pack
-      { img: this.imgs.mintea, w: 75, h: 80 },
-      { img: this.imgs.shoeshine, w: 80, h: 70 },
-      { img: this.imgs.catpile, w: 100, h: 60 },
-      // market-chaos pack
-      { img: this.imgs.olives, w: 110, h: 80 },
-      { img: this.imgs.couscous, w: 95, h: 70 },
-      { img: this.imgs.dates, w: 90, h: 80 },
-      { img: this.imgs.spices, w: 110, h: 90 },
+      // Removed: small/flat obstacles (bread, pothole, rug, sleepingCat, pigeons,
+      // banana, oil, puddle, sandpile, mintea/shoeshine/catpile, dates, chicken).
+      // Kept: tall, readable silhouettes.
+      { img: this.imgs.bin,         w: 80,  h: 95 },
+      { img: this.imgs.scooter,     w: 130, h: 90 },
+      { img: this.imgs.watermelon,  w: 150, h: 105 },
+      { img: this.imgs.tagine,      w: 110, h: 115 },
+      { img: this.imgs.cart,        w: 140, h: 115 },
+      { img: this.imgs.scooterPile, w: 165, h: 115 },
+      { img: this.imgs.olives,      w: 120, h: 95 },
+      { img: this.imgs.couscous,    w: 110, h: 90 },
+      { img: this.imgs.spices,      w: 125, h: 105 },
+      // ---- canvas-drawn obstacles: only the BIG, clearly readable ones ----
+      { img: this.makeShape("cone"),       w: 60,  h: 80 },
+      { img: this.makeShape("crate"),      w: 90,  h: 95 },
+      { img: this.makeShape("barrel"),     w: 85,  h: 100 },
+      { img: this.makeShape("boxstack"),   w: 115, h: 120 },
+      { img: this.makeShape("hydrant"),    w: 65,  h: 95 },
+      { img: this.makeShape("palm"),       w: 110, h: 145 },
+      { img: this.makeShape("melonstack"), w: 130, h: 110 },
+      { img: this.makeShape("hookah"),     w: 80,  h: 125 },
     ];
+
     const t = types[Math.floor(Math.random() * types.length)];
     // Enforce a minimum air-gap from the previous obstacle so the player can always
     // land and re-jump. Gap scales with speed (faster → more room).
