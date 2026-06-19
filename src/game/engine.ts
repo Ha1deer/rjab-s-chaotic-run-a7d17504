@@ -1161,17 +1161,8 @@ export class GameEngine {
       ctx.beginPath(); ctx.ellipse(-12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
 
-      // short dark hair (no chechia)
-      ctx.fillStyle = HAIR;
-      ctx.beginPath();
-      ctx.moveTo(-20, -100);
-      ctx.quadraticCurveTo(-22, -118, 0, -120);
-      ctx.quadraticCurveTo(22, -118, 20, -100);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // hairline detail
-      ctx.strokeStyle = SKIN_DARK; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-12, -108); ctx.lineTo(0, -112); ctx.lineTo(12, -108); ctx.stroke();
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      // bald — no hair
+
 
       // eyes (wide, looking at camera)
       ctx.fillStyle = "white";
