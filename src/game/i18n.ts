@@ -1,13 +1,12 @@
-// All UI text in 4 languages.
-// Languages: derja (Tunisian), en, fr, ar
-export type Lang = "derja" | "en" | "fr" | "ar";
+// All UI text in 3 languages.
+export type Lang = "en" | "fr" | "ar";
 
 export const LANG_META: Record<Lang, { label: string; flag: string; dir: "ltr" | "rtl" }> = {
-  derja: { label: "Tounsi", flag: "🇹🇳", dir: "ltr" },
-  en: { label: "English", flag: "🇬🇧", dir: "ltr" },
-  fr: { label: "Français", flag: "🇫🇷", dir: "ltr" },
-  ar: { label: "العربية", flag: "🇸🇦", dir: "rtl" },
+  en: { label: "English", flag: "EN", dir: "ltr" },
+  fr: { label: "Français", flag: "FR", dir: "ltr" },
+  ar: { label: "العربية", flag: "AR", dir: "rtl" },
 };
+
 
 type Dict = {
   title: string;
