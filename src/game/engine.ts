@@ -1125,23 +1125,15 @@ export class GameEngine {
       ctx.beginPath();
       ctx.ellipse(0, -40, 34, 36, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
-      // vest panels
-      ctx.fillStyle = VEST;
-      ctx.beginPath();
-      ctx.moveTo(-22, -58);
-      ctx.quadraticCurveTo(-32, -34, -24, -10);
-      ctx.lineTo(-10, -10);
-      ctx.lineTo(-6, -56);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(22, -58);
-      ctx.quadraticCurveTo(32, -34, 24, -10);
-      ctx.lineTo(10, -10);
-      ctx.lineTo(6, -56);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // belly button hint on cream center
+      // gold trim down the tunic center
+      ctx.strokeStyle = TRIM; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, -68); ctx.lineTo(0, -14); ctx.stroke();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      // subtle shading on the side
       ctx.fillStyle = SHIRT_SH;
-      ctx.beginPath(); ctx.arc(0, -28, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-18, -36, 10, 22, 0.2, 0, Math.PI * 2); ctx.fill();
+
 
       // arms UP, panicked wave
       ctx.fillStyle = SHIRT;
