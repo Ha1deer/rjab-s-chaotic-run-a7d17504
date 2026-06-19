@@ -1334,25 +1334,10 @@ export class GameEngine {
     ctx.fillStyle = "#e85a8a";
     ctx.beginPath(); ctx.ellipse(hx + 13, hy + 14, 2, 1, 0, 0, Math.PI * 2); ctx.fill();
 
-    // short dark hair where the chechia used to be
-    ctx.fillStyle = HAIR;
-    ctx.beginPath();
-    ctx.moveTo(hx - 14, hy - 14);
-    ctx.lineTo(hx + 16, hy - 16);
-    ctx.quadraticCurveTo(hx + 22, hy - 30, hx + 8, hy - 36);
-    ctx.quadraticCurveTo(hx - 12, hy - 36, hx - 14, hy - 14);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // hair shading
-    ctx.fillStyle = SKIN_DARK;
-    ctx.beginPath();
-    ctx.moveTo(hx - 14, hy - 14);
-    ctx.lineTo(hx + 16, hy - 16);
-    ctx.lineTo(hx + 16, hy - 12);
-    ctx.lineTo(hx - 14, hy - 10);
-    ctx.closePath(); ctx.fill();
-    // hair highlight
+    // bald — subtle scalp highlight
     ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.beginPath(); ctx.ellipse(hx - 2, hy - 30, 6, 3, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx + 2, hy - 14, 8, 3, -0.2, 0, Math.PI * 2); ctx.fill();
+
 
     // ----- front arm last (over body) -----
     ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
