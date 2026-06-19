@@ -24,8 +24,9 @@ const Index = () => {
   const high = useGameStore((s) => s.highScore);
 
   useEffect(() => {
-    document.documentElement.dir = LANG_META[lang].dir;
-    document.documentElement.lang = lang;
+    const meta = LANG_META[lang] ?? LANG_META.en;
+    document.documentElement.dir = meta.dir;
+    document.documentElement.lang = lang in LANG_META ? lang : "en";
   }, [lang]);
 
   const handleGameOver = (score: number, coins: number) => {
