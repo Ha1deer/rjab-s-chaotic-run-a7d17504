@@ -1237,25 +1237,14 @@ export class GameEngine {
     ctx.fillStyle = SHIRT_SH;
     ctx.beginPath();
     ctx.ellipse(-10, tY + 12, 12, 20, 0.2, 0, Math.PI * 2); ctx.fill();
-    // green vest on back/side
-    ctx.fillStyle = VEST;
+    // gold trim down the tunic front
+    ctx.strokeStyle = TRIM; ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-22, tY - 8);
-    ctx.quadraticCurveTo(-28, tY + 16, -14, tY + 26);
-    ctx.lineTo(-6, tY + 24);
-    ctx.lineTo(-4, tY - 8);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = VEST_SH;
-    ctx.beginPath();
-    ctx.moveTo(-22, tY - 8); ctx.lineTo(-22, tY + 14); ctx.lineTo(-16, tY + 16); ctx.lineTo(-14, tY - 6);
-    ctx.closePath(); ctx.fill();
-    // gold embroidery trim down vest edge
-    ctx.strokeStyle = TRIM; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-4, tY - 6);
-    ctx.lineTo(-6, tY + 24);
+    ctx.moveTo(6, tY - 8);
+    ctx.lineTo(2, tY + 24);
     ctx.stroke();
     ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+
 
     // belt
     ctx.fillStyle = "#3a2a18";
