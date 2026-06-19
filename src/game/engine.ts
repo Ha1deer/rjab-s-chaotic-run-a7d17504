@@ -390,8 +390,8 @@ export class GameEngine {
       this.shakeAmt = 0;
     }
 
-    // run animation cycle (faster with speed) — 8 frames
-    const cyclePerSec = 10 + (this.speed - 460) / 140;
+    // run animation cycle (smoother, scales gently with speed) — 8 frames
+    const cyclePerSec = 7 + (this.speed - 460) / 220;
     this.runFrameTimer += dt * cyclePerSec;
     if (this.runFrameTimer >= 1) {
       this.runFrameTimer -= 1;
