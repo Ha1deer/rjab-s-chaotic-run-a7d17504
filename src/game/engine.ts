@@ -638,22 +638,25 @@ export class GameEngine {
   }
 
   private spawnCoinArc() {
-    // Coins must always be reachable and never overlap an obstacle.
-    const count = 4 + Math.floor(Math.random() * 4);
-    const arc = Math.random() > 0.4;
-    const baseY = this.groundY - (arc ? 80 : 60) - Math.random() * 40;
-    const arcHeight = arc ? 130 : 0;
-    // Place comfortably ahead of every existing obstacle AND existing coin so
-    // nothing overlaps. Leave a 140px buffer past the last obstacle's right edge.
-    const rightObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w + 140), this.width);
-    const rightCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 56), -Infinity);
-    const startX = Math.max(this.width + 80, rightObs, rightCoin);
+    // Coins always sit at chest height for flat lines, or arc up to a jump-reachable
+    // peak. Spacing is tight and consistent so they read as a line, never a clump.
+    const count = 5 + Math.floor(Math.random() * 3);
+    const arc = Math.random() > 0.45;
+    const baseY = this.groundY - 70;          // chest height, easy to grab while running
+    const arcHeight = arc ? 150 : 0;          // peak ~220 above ground, reachable in jump
+    const step = 56;
+    // Push the row well past every existing obstacle AND coin so nothing overlaps.
+    const rightObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w + 180), this.width);
+    const rightCoin = this.coins.reduce((m, c) => Math.max(m, c.x + step), -Infinity);
+    const startX = Math.max(this.width + 100, rightObs, rightCoin);
     for (let i = 0; i < count; i++) {
-      const x = startX + i * 52;
-      const y = arc ? baseY - Math.sin((i / (count - 1)) * Math.PI) * arcHeight : baseY;
+      const x = startX + i * step;
+      const t = count > 1 ? i / (count - 1) : 0.5;
+      const y = arc ? baseY - Math.sin(t * Math.PI) * arcHeight : baseY;
       this.coins.push({ x, y, collected: false, pulse: i * 0.3 });
     }
   }
+
 
   private triggerRandomEvent() {
     // 'wedding' removed — the big flowery archway prop didn't read as gameplay.
