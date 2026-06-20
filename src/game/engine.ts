@@ -601,28 +601,29 @@ export class GameEngine {
   }
 
   private spawnObstacle() {
-    const types: { img: HTMLImageElement; w: number; h: number }[] = [
+    const types: { img: HTMLImageElement; w: number; h: number; groundOffset: number }[] = [
       // Removed: small/flat obstacles (bread, pothole, rug, sleepingCat, pigeons,
       // banana, oil, puddle, sandpile, mintea/shoeshine/catpile, dates, chicken).
-      // Kept: tall, readable silhouettes.
-      { img: this.imgs.bin,         w: 80,  h: 95 },
-      { img: this.imgs.scooter,     w: 130, h: 90 },
-      { img: this.imgs.watermelon,  w: 150, h: 105 },
-      { img: this.imgs.tagine,      w: 110, h: 115 },
-      { img: this.imgs.cart,        w: 140, h: 115 },
-      { img: this.imgs.scooterPile, w: 165, h: 115 },
-      { img: this.imgs.olives,      w: 120, h: 95 },
-      { img: this.imgs.couscous,    w: 110, h: 90 },
-      { img: this.imgs.spices,      w: 125, h: 105 },
+      // Kept: tall, readable silhouettes. groundOffset corrects transparent padding
+      // so the visible bottom of every asset sits on the road, not floating in air.
+      { img: this.imgs.bin,         w: 80,  h: 95,  groundOffset: 4 },
+      { img: this.imgs.scooter,     w: 130, h: 90,  groundOffset: 9 },
+      { img: this.imgs.watermelon,  w: 150, h: 105, groundOffset: 13 },
+      { img: this.imgs.tagine,      w: 110, h: 115, groundOffset: 9 },
+      { img: this.imgs.cart,        w: 140, h: 115, groundOffset: 6 },
+      { img: this.imgs.scooterPile, w: 165, h: 115, groundOffset: 14 },
+      { img: this.imgs.olives,      w: 120, h: 95,  groundOffset: 4 },
+      { img: this.imgs.couscous,    w: 110, h: 90,  groundOffset: 11 },
+      { img: this.imgs.spices,      w: 125, h: 105, groundOffset: 14 },
       // ---- canvas-drawn obstacles: only the BIG, clearly readable ones ----
-      { img: this.makeShape("cone"),       w: 60,  h: 80 },
-      { img: this.makeShape("crate"),      w: 90,  h: 95 },
-      { img: this.makeShape("barrel"),     w: 85,  h: 100 },
-      { img: this.makeShape("boxstack"),   w: 115, h: 120 },
-      { img: this.makeShape("hydrant"),    w: 65,  h: 95 },
-      { img: this.makeShape("palm"),       w: 110, h: 145 },
-      { img: this.makeShape("melonstack"), w: 130, h: 110 },
-      { img: this.makeShape("hookah"),     w: 80,  h: 125 },
+      { img: this.makeShape("cone"),       w: 60,  h: 80,  groundOffset: 3 },
+      { img: this.makeShape("crate"),      w: 90,  h: 95,  groundOffset: 11 },
+      { img: this.makeShape("barrel"),     w: 85,  h: 100, groundOffset: 12 },
+      { img: this.makeShape("boxstack"),   w: 115, h: 120, groundOffset: 23 },
+      { img: this.makeShape("hydrant"),    w: 65,  h: 95,  groundOffset: 11 },
+      { img: this.makeShape("palm"),       w: 110, h: 145, groundOffset: 11 },
+      { img: this.makeShape("melonstack"), w: 130, h: 110, groundOffset: 6 },
+      { img: this.makeShape("hookah"),     w: 80,  h: 125, groundOffset: 9 },
     ];
 
     const t = types[Math.floor(Math.random() * types.length)];
@@ -634,7 +635,7 @@ export class GameEngine {
     const rightMostCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 24), -Infinity);
     const rightMost = Math.max(rightMostObs, rightMostCoin);
     const x = Math.max(this.width + 60, rightMost + minGap);
-    this.obstacles.push({ x, y: this.groundY - t.h, w: t.w, h: t.h, img: t.img });
+    this.obstacles.push({ x, y: this.groundY - t.h + t.groundOffset, w: t.w, h: t.h, img: t.img });
   }
 
   private spawnCoinArc() {
