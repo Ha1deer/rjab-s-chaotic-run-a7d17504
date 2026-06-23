@@ -59,6 +59,14 @@ type Dict = {
   off: string;
   loading: string;
   loadingHint: string;
+  dailyMissions: string;
+  achievements: string;
+  claim: string;
+  claimed: string;
+  missionRun: string;     // "Run {n}m"
+  missionCoins: string;   // "Collect {n} coins"
+  missionRuns: string;    // "Play {n} runs"
+  achievementUnlocked: string;
 };
 
 export const T: Record<Lang, Dict> = {
