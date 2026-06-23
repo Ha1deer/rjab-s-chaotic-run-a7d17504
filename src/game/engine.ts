@@ -432,6 +432,19 @@ export class GameEngine {
       }
     }
 
+    // funny shout bubbles
+    if (this.shoutLife > 0) this.shoutLife -= dt;
+    if (this.spawnEnabled) {
+      this.shoutCooldown -= dt;
+      if (this.shoutCooldown <= 0) {
+        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!"];
+        this.shoutText = SHOUTS[Math.floor(Math.random() * SHOUTS.length)];
+        this.shoutLife = 1.4;
+        this.shoutCooldown = 7 + Math.random() * 8;
+      }
+    }
+
+
     if (this.spawnEnabled) {
       // spawn obstacles
       this.spawnTimer += dt;
