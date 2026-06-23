@@ -1080,9 +1080,80 @@ export class GameEngine {
 
     const baseX = this.px + w / 2;
     const baseY = this.py + h; // feet line at bottom of bbox
+
+    // Goofy hit reaction: tilt + wobble while hurt
+    if (this.hurtTimer > 0) {
+      const tilt = Math.sin(this.timeAlive * 28) * 0.18;
+      ctx.translate(baseX, baseY - h * 0.35);
+      ctx.rotate(tilt);
+      ctx.translate(-baseX, -(baseY - h * 0.35));
+    }
     this.drawToohemi(ctx, baseX, baseY, this.isJumping);
 
     ctx.restore();
+
+    // Dizzy stars circling head while hurt
+    if (this.hurtTimer > 0) {
+      const headX = this.px + w / 2;
+      const headY = this.py + 8;
+      const t = this.timeAlive * 6;
+      ctx.save();
+      for (let i = 0; i < 3; i++) {
+        const a = t + (i * Math.PI * 2) / 3;
+        const sx = headX + Math.cos(a) * 22;
+        const sy = headY - 14 + Math.sin(a) * 6;
+        this.drawStar(ctx, sx, sy, 7, "#ffd83a");
+      }
+      ctx.restore();
+    }
+
+    // Funny shout bubble
+    if (this.shoutLife > 0 && this.shoutText) {
+      const bx = this.px + w / 2 + 24;
+      const by = this.py - 6;
+      const alpha = Math.min(1, this.shoutLife / 0.5);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "white";
+      ctx.strokeStyle = "#0a0502";
+      ctx.lineWidth = 3;
+      ctx.font = "bold 18px Bangers, Fredoka, system-ui";
+      ctx.textAlign = "center";
+      const tw = ctx.measureText(this.shoutText).width + 18;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, tw / 2, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // bubble tail
+      ctx.beginPath();
+      ctx.moveTo(bx - 12, by + 10);
+      ctx.lineTo(bx - 22, by + 22);
+      ctx.lineTo(bx - 4, by + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#0a0502";
+      ctx.fillText(this.shoutText, bx, by + 6);
+      ctx.restore();
+    }
+  }
+
+  private drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string) {
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "#0a0502";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      const rr = i % 2 === 0 ? r : r * 0.45;
+      const x = cx + Math.cos(a) * rr;
+      const y = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
   // ============================================================
