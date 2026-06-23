@@ -253,5 +253,13 @@ export const T: Record<Lang, Dict> = {
     off: "متوقف",
     loading: "جارٍ التحميل",
     loadingHint: "نوقظ الكلاب...",
+    dailyMissions: "مهام اليوم",
+    achievements: "الإنجازات",
+    claim: "استلم",
+    claimed: "تم الاستلام",
+    missionRun: "اركض {n}م دفعة واحدة",
+    missionCoins: "اجمع {n} عملة (إجمالًا)",
+    missionRuns: "العب {n} جولات",
+    achievementUnlocked: "تم فتح إنجاز!",
   },
 };
