@@ -162,6 +162,11 @@ export class GameEngine {
   private distance = 0;
   private collected = 0;
 
+  // funny shouts
+  private shoutText = "";
+  private shoutLife = 0;
+  private shoutCooldown = 4 + Math.random() * 4;
+
   // cached gradients
   private skyGradient: CanvasGradient | null = null;
   private skyGradientH = 0;
