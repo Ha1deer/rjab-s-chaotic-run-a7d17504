@@ -12,6 +12,69 @@ export const SKINS: { id: SkinId; price: number; tint: string }[] = [
   { id: "tourist", price: 1200, tint: "hue-rotate(80deg) saturate(1.2)" },
 ];
 
+// ---------------- Missions ----------------
+export type MissionKind = "distance" | "coins" | "runs";
+export interface MissionTemplate {
+  id: string;
+  kind: MissionKind;
+  target: number;
+  reward: number;
+}
+export const MISSION_POOL: MissionTemplate[] = [
+  { id: "d250", kind: "distance", target: 250, reward: 30 },
+  { id: "d600", kind: "distance", target: 600, reward: 80 },
+  { id: "d1200", kind: "distance", target: 1200, reward: 200 },
+  { id: "c25", kind: "coins", target: 25, reward: 40 },
+  { id: "c75", kind: "coins", target: 75, reward: 120 },
+  { id: "r3", kind: "runs", target: 3, reward: 50 },
+  { id: "r6", kind: "runs", target: 6, reward: 140 },
+];
+
+export interface Mission {
+  id: string;
+  kind: MissionKind;
+  target: number;
+  reward: number;
+  progress: number;
+  claimed: boolean;
+}
+
+// ---------------- Achievements ----------------
+export interface Achievement {
+  id: string;
+  label: string;
+  desc: string;
+}
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: "first_steps", label: "First Steps",  desc: "Finish your first run" },
+  { id: "sprinter",    label: "Sprinter",     desc: "Reach 500m in one run" },
+  { id: "marathon",    label: "Marathon",     desc: "Reach 1500m in one run" },
+  { id: "legend",      label: "Legend",       desc: "Reach 3000m in one run" },
+  { id: "coin_hoarder",label: "Coin Hoarder", desc: "Earn 200 coins total" },
+  { id: "tycoon",      label: "Tycoon",       desc: "Earn 1000 coins total" },
+  { id: "regular",     label: "Regular",      desc: "Play 10 runs" },
+  { id: "addict",      label: "Addicted",     desc: "Play 30 runs" },
+];
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function rollDailyMissions(): Mission[] {
+  // pick 3 distinct templates pseudo-randomly per day
+  const day = todayStr();
+  let seed = 0;
+  for (let i = 0; i < day.length; i++) seed = (seed * 31 + day.charCodeAt(i)) >>> 0;
+  const pool = [...MISSION_POOL];
+  const picks: MissionTemplate[] = [];
+  while (picks.length < 3 && pool.length) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const idx = seed % pool.length;
+    picks.push(pool.splice(idx, 1)[0]);
+  }
+  return picks.map((p) => ({ ...p, progress: 0, claimed: false }));
+}
+
 interface GameStoreState {
   lang: Lang;
   coins: number;
@@ -21,9 +84,16 @@ interface GameStoreState {
   muted: boolean;
   // gameplay settings
   difficulty: Difficulty;
-  sensitivity: number; // 0.6 to 1.6 — lower = easier swipe
+  sensitivity: number;
   reducedFx: boolean;
   vibrate: boolean;
+  // progression
+  lifetimeCoins: number;
+  totalRuns: number;
+  achievements: string[];
+  dailyDay: string;
+  dailyMissions: Mission[];
+  // actions
   setLang: (l: Lang) => void;
   addCoins: (n: number) => void;
   setHighScore: (n: number) => void;
@@ -34,6 +104,9 @@ interface GameStoreState {
   setSensitivity: (n: number) => void;
   setReducedFx: (v: boolean) => void;
   setVibrate: (v: boolean) => void;
+  ensureDaily: () => void;
+  recordRun: (distance: number, coins: number) => { unlocked: string[] };
+  claimMission: (id: string) => boolean;
 }
 
 export const useGameStore = create<GameStoreState>()(
@@ -49,6 +122,11 @@ export const useGameStore = create<GameStoreState>()(
       sensitivity: 1.0,
       reducedFx: false,
       vibrate: true,
+      lifetimeCoins: 0,
+      totalRuns: 0,
+      achievements: [],
+      dailyDay: "",
+      dailyMissions: [],
       setLang: (lang) => set({ lang }),
       addCoins: (n) => set((s) => ({ coins: s.coins + n })),
       setHighScore: (n) => set((s) => ({ highScore: Math.max(s.highScore, n) })),
@@ -69,13 +147,80 @@ export const useGameStore = create<GameStoreState>()(
       setSensitivity: (sensitivity) => set({ sensitivity }),
       setReducedFx: (reducedFx) => set({ reducedFx }),
       setVibrate: (vibrate) => set({ vibrate }),
+      ensureDaily: () => {
+        const today = todayStr();
+        if (get().dailyDay !== today || get().dailyMissions.length === 0) {
+          set({ dailyDay: today, dailyMissions: rollDailyMissions() });
+        }
+      },
+      recordRun: (distance, coins) => {
+        const s = get();
+        const today = todayStr();
+        const missions =
+          s.dailyDay === today && s.dailyMissions.length
+            ? s.dailyMissions.map((m) => ({ ...m }))
+            : rollDailyMissions();
+        for (const m of missions) {
+          if (m.claimed) continue;
+          if (m.kind === "distance") m.progress = Math.max(m.progress, distance);
+          else if (m.kind === "coins") m.progress = Math.min(m.target, s.lifetimeCoins + coins);
+          else if (m.kind === "runs") m.progress = Math.min(m.target, s.totalRuns + 1);
+        }
+        const lifetimeCoins = s.lifetimeCoins + coins;
+        const totalRuns = s.totalRuns + 1;
+        // achievements
+        const owned = new Set(s.achievements);
+        const ctx = { distance, lifetimeCoins, totalRuns };
+        const checks: Record<string, boolean> = {
+          first_steps: ctx.totalRuns >= 1,
+          sprinter: ctx.distance >= 500,
+          marathon: ctx.distance >= 1500,
+          legend: ctx.distance >= 3000,
+          coin_hoarder: ctx.lifetimeCoins >= 200,
+          tycoon: ctx.lifetimeCoins >= 1000,
+          regular: ctx.totalRuns >= 10,
+          addict: ctx.totalRuns >= 30,
+        };
+        const unlocked: string[] = [];
+        for (const a of ACHIEVEMENTS) {
+          if (!owned.has(a.id) && checks[a.id]) {
+            unlocked.push(a.id);
+            owned.add(a.id);
+          }
+        }
+        set({
+          lifetimeCoins,
+          totalRuns,
+          dailyDay: today,
+          dailyMissions: missions,
+          achievements: Array.from(owned),
+        });
+        return { unlocked };
+      },
+      claimMission: (id) => {
+        const s = get();
+        const m = s.dailyMissions.find((x) => x.id === id);
+        if (!m || m.claimed || m.progress < m.target) return false;
+        set({
+          coins: s.coins + m.reward,
+          dailyMissions: s.dailyMissions.map((x) =>
+            x.id === id ? { ...x, claimed: true } : x
+          ),
+        });
+        return true;
+      },
     }),
     {
       name: "ejrii-rjab-store",
-      version: 3,
+      version: 4,
       migrate: (state: unknown, _version) => {
-        const s = (state ?? {}) as { lang?: string };
+        const s = (state ?? {}) as Partial<GameStoreState> & { lang?: string };
         if (!s.lang || !["en", "fr", "ar"].includes(s.lang)) s.lang = "en";
+        s.lifetimeCoins ??= s.coins ?? 0;
+        s.totalRuns ??= 0;
+        s.achievements ??= [];
+        s.dailyDay ??= "";
+        s.dailyMissions ??= [];
         return s as never;
       },
     }

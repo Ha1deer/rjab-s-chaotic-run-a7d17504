@@ -17,10 +17,12 @@ type Screen = "intro" | "start" | "loading" | "play" | "settings" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("intro");
-  const [result, setResult] = useState<{ score: number; coins: number; isNew: boolean }>({ score: 0, coins: 0, isNew: false });
+  const [result, setResult] = useState<{ score: number; coins: number; isNew: boolean; unlocked: string[] }>({ score: 0, coins: 0, isNew: false, unlocked: [] });
   const { lang } = useT();
   const addCoins = useGameStore((s) => s.addCoins);
   const setHighScore = useGameStore((s) => s.setHighScore);
+  const recordRun = useGameStore((s) => s.recordRun);
+  const ensureDaily = useGameStore((s) => s.ensureDaily);
   const high = useGameStore((s) => s.highScore);
 
   useEffect(() => {
@@ -29,11 +31,14 @@ const Index = () => {
     document.documentElement.lang = lang in LANG_META ? lang : "en";
   }, [lang]);
 
+  useEffect(() => { ensureDaily(); }, [ensureDaily]);
+
   const handleGameOver = (score: number, coins: number) => {
     addCoins(coins);
     const isNew = score > high;
     setHighScore(score);
-    setResult({ score, coins, isNew });
+    const { unlocked } = recordRun(score, coins);
+    setResult({ score, coins, isNew, unlocked });
     setScreen("gameover");
   };
 
@@ -57,6 +62,7 @@ const Index = () => {
             score={result.score}
             coins={result.coins}
             isNewRecord={result.isNew}
+            unlockedAchievements={result.unlocked}
             onRetry={() => setScreen("play")}
             onHome={() => setScreen("start")}
           />

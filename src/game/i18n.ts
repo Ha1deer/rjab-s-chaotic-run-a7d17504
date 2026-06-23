@@ -59,6 +59,14 @@ type Dict = {
   off: string;
   loading: string;
   loadingHint: string;
+  dailyMissions: string;
+  achievements: string;
+  claim: string;
+  claimed: string;
+  missionRun: string;     // "Run {n}m"
+  missionCoins: string;   // "Collect {n} coins"
+  missionRuns: string;    // "Play {n} runs"
+  achievementUnlocked: string;
 };
 
 export const T: Record<Lang, Dict> = {
@@ -117,6 +125,14 @@ export const T: Record<Lang, Dict> = {
     off: "Off",
     loading: "Loading game",
     loadingHint: "Warming up the dogs...",
+    dailyMissions: "Daily Missions",
+    achievements: "Achievements",
+    claim: "Claim",
+    claimed: "Claimed",
+    missionRun: "Run {n}m in one go",
+    missionCoins: "Collect {n} coins (lifetime)",
+    missionRuns: "Play {n} runs",
+    achievementUnlocked: "Achievement unlocked!",
   },
   fr: {
     title: "Cours, TOOHEMI !",
@@ -173,6 +189,14 @@ export const T: Record<Lang, Dict> = {
     off: "Désactivé",
     loading: "Chargement",
     loadingHint: "On réveille les chiens...",
+    dailyMissions: "Missions du jour",
+    achievements: "Succès",
+    claim: "Réclamer",
+    claimed: "Réclamé",
+    missionRun: "Cours {n}m d'un coup",
+    missionCoins: "Récolte {n} pièces (à vie)",
+    missionRuns: "Joue {n} parties",
+    achievementUnlocked: "Succès débloqué !",
   },
   ar: {
     title: "اجرِ يا توهامي!",
@@ -229,5 +253,13 @@ export const T: Record<Lang, Dict> = {
     off: "متوقف",
     loading: "جارٍ التحميل",
     loadingHint: "نوقظ الكلاب...",
+    dailyMissions: "مهام اليوم",
+    achievements: "الإنجازات",
+    claim: "استلم",
+    claimed: "تم الاستلام",
+    missionRun: "اركض {n}م دفعة واحدة",
+    missionCoins: "اجمع {n} عملة (إجمالًا)",
+    missionRuns: "العب {n} جولات",
+    achievementUnlocked: "تم فتح إنجاز!",
   },
 };
