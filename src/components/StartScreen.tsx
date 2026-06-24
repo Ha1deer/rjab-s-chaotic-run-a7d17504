@@ -1,4 +1,4 @@
-import { Coins, Trophy, Volume2, VolumeX, Languages, Play, Target, Check } from "lucide-react";
+import { Coins, Trophy, Volume2, VolumeX, Languages, Play, Target } from "lucide-react";
 import skylineImg from "@/assets/menu-skyline.jpg";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
@@ -7,24 +7,17 @@ import { sfx } from "@/game/audio";
 interface Props {
   onPlay: () => void;
   onSettings: () => void;
+  onMissions: () => void;
 }
 
-export function StartScreen({ onPlay, onSettings }: Props) {
+export function StartScreen({ onPlay, onSettings, onMissions }: Props) {
   const { t } = useT();
   const coins = useGameStore((s) => s.coins);
   const high = useGameStore((s) => s.highScore);
   const muted = useGameStore((s) => s.muted);
   const toggleMuted = useGameStore((s) => s.toggleMuted);
   const dailyMissions = useGameStore((s) => s.dailyMissions);
-  const claimMission = useGameStore((s) => s.claimMission);
-
-  const labelFor = (kind: string, target: number) => {
-    const tpl =
-      kind === "distance" ? t.missionRun :
-      kind === "coins"    ? t.missionCoins :
-                            t.missionRuns;
-    return tpl.replace("{n}", String(target));
-  };
+  const readyCount = dailyMissions.filter((m) => !m.claimed && m.progress >= m.target).length;
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden">
