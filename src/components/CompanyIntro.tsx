@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import haiderLogo from "@/assets/haider-intro.png.asset.json";
+import haiderLogo from "@/assets/haider-intro.png";
 
 interface Props {
   onDone: () => void;
@@ -15,14 +15,14 @@ export function CompanyIntro({ onDone }: Props) {
     <button
       type="button"
       onClick={onDone}
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in"
       aria-label="Developed by Haider"
       style={{ background: "#000" }}
     >
       <img
-        src={haiderLogo.url}
+        src={haiderLogo}
         alt="Developed by Haider"
-        className="max-h-[70%] max-w-[80%] object-contain"
+        className="max-h-[70vh] max-w-[80vw] object-contain select-none"
         draggable={false}
       />
     </button>

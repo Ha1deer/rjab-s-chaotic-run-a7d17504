@@ -28,7 +28,8 @@ import bgBeach from "@/assets/bg-beach.jpg";
 import bgDesert from "@/assets/bg-desert.jpg";
 import bgNight from "@/assets/bg-night.jpg";
 import bgSouk from "@/assets/bg-souk.jpg";
-import bgHarbor from "@/assets/bg-harbor.jpg";
+import bgRooftops from "@/assets/bg-rooftops.jpg";
+import bgStation from "@/assets/bg-station.jpg";
 
 // Kept as exported constants so engine code that references them keeps compiling.
 // Procedural drawing uses these as frame-count hints only.
@@ -36,7 +37,9 @@ export const RJAB_RUN_FRAMES: string[] = new Array(8).fill("");
 export const TOOHEMI_JUMP_SRC = "";
 export const DOG_FRAMES: string[] = new Array(8).fill("");
 
-export const BG_SCENES: string[] = [bgMedina, bgBeach, bgDesert, bgNight, bgSouk, bgHarbor];
+// 7 hand-painted vertical scenes. Engine picks ONE per run so the same
+// background sticks for the whole run and never mixes mid-play.
+export const BG_SCENES: string[] = [bgMedina, bgBeach, bgDesert, bgNight, bgSouk, bgRooftops, bgStation];
 
 // Critical assets needed BEFORE the game can start.
 const CRITICAL_ASSETS: string[] = [
