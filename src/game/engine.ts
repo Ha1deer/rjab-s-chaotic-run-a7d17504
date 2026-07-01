@@ -614,6 +614,46 @@ export class GameEngine {
       // smoke wisp
       x.fillStyle = "rgba(220,220,220,0.6)";
       x.beginPath(); x.arc(W/2 - 8, 30, 8, 0, Math.PI * 2); x.arc(W/2 + 6, 18, 6, 0, Math.PI * 2); x.fill();
+    } else if (kind === "streetlamp") {
+      // tall wrought-iron street lamp with glowing bulb
+      x.fillStyle = "#2a2018"; x.fillRect(W/2 - 8, 40, 16, H - 60);
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.strokeRect(W/2 - 8, 40, 16, H - 60);
+      x.fillStyle = "#2a2018"; x.fillRect(W/2 - 40, H - 25, 80, 12); x.strokeRect(W/2 - 40, H - 25, 80, 12);
+      // lamp head
+      x.fillStyle = "#3a2a18"; x.beginPath(); x.moveTo(W/2 - 34, 40); x.lineTo(W/2 + 34, 40); x.lineTo(W/2 + 22, 12); x.lineTo(W/2 - 22, 12); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = "#ffe89a"; x.fillRect(W/2 - 20, 20, 40, 24);
+      x.strokeRect(W/2 - 20, 20, 40, 24);
+    } else if (kind === "sign") {
+      // Arabic shop sign on a pole
+      x.fillStyle = "#3a2a18"; x.fillRect(W/2 - 6, 100, 12, H - 120); x.strokeStyle = "#000"; x.lineWidth = 5; x.strokeRect(W/2 - 6, 100, 12, H - 120);
+      x.fillStyle = "#0d6b8a"; x.fillRect(30, 30, W - 60, 90);
+      x.strokeStyle = "#000"; x.lineWidth = 6; x.strokeRect(30, 30, W - 60, 90);
+      x.fillStyle = "#ffe89a"; x.font = "bold 44px serif"; x.textAlign = "center";
+      x.fillText("سوق", W/2, 90);
+    } else if (kind === "donkey") {
+      // little donkey silhouette
+      x.fillStyle = "#8a7060";
+      x.fillRect(40, H - 110, W - 80, 60); // body
+      x.beginPath(); x.arc(W - 55, H - 115, 30, 0, Math.PI * 2); x.fill(); // head
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
+      x.strokeRect(40, H - 110, W - 80, 60);
+      // legs
+      x.fillStyle = "#8a7060";
+      x.fillRect(55, H - 50, 14, 40); x.fillRect(85, H - 50, 14, 40);
+      x.fillRect(W - 100, H - 50, 14, 40); x.fillRect(W - 70, H - 50, 14, 40);
+      // ears
+      x.beginPath(); x.moveTo(W - 70, H - 140); x.lineTo(W - 60, H - 165); x.lineTo(W - 52, H - 140); x.closePath(); x.fill(); x.stroke();
+      // saddle
+      x.fillStyle = "#c41a1a"; x.fillRect(70, H - 120, 90, 14); x.strokeRect(70, H - 120, 90, 14);
+    } else if (kind === "trashpile") {
+      // pile of bags and boxes
+      x.fillStyle = "#1a1a1a";
+      x.beginPath(); x.ellipse(80, H - 50, 55, 40, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(W - 90, H - 60, 60, 45, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
+      x.fillStyle = "#8a5a30"; x.fillRect(W/2 - 40, H - 130, 80, 60); x.strokeRect(W/2 - 40, H - 130, 80, 60);
+      // little fly
+      x.fillStyle = "#000"; x.beginPath(); x.arc(W/2 + 30, H - 150, 3, 0, Math.PI * 2); x.fill();
     }
     const img = new Image();
     img.src = c.toDataURL("image/png");
@@ -645,6 +685,10 @@ export class GameEngine {
       { img: this.makeShape("palm"),       w: 110, h: 145, groundOffset: 11 },
       { img: this.makeShape("melonstack"), w: 130, h: 110, groundOffset: 6 },
       { img: this.makeShape("hookah"),     w: 80,  h: 125, groundOffset: 9 },
+      { img: this.makeShape("streetlamp"), w: 70,  h: 165, groundOffset: 8 },
+      { img: this.makeShape("sign"),       w: 105, h: 150, groundOffset: 6 },
+      { img: this.makeShape("donkey"),     w: 145, h: 130, groundOffset: 4 },
+      { img: this.makeShape("trashpile"),  w: 130, h: 105, groundOffset: 6 },
     ];
 
     const t = types[Math.floor(Math.random() * types.length)];
