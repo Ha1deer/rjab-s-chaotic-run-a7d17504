@@ -71,9 +71,9 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
         </div>
       </div>
 
-      {/* Event toast */}
+      {/* Event toast — anchored to the BOTTOM of the screen so it never covers Toohemi */}
       {event && (
-        <div key={event.id} className="pointer-events-none absolute left-1/2 top-20 z-20 -translate-x-1/2 animate-bark">
+        <div key={event.id} className="pointer-events-none absolute left-1/2 bottom-24 z-20 -translate-x-1/2 animate-bark">
           <div className="panel !py-2 !px-5 !rounded-full bg-accent text-accent-foreground text-base font-black whitespace-nowrap">
             {t.events[event.key]}
           </div>

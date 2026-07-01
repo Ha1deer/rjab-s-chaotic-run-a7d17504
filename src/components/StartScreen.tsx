@@ -63,17 +63,22 @@ export function StartScreen({ onPlay, onSettings, onMissions }: Props) {
       <footer className="relative z-10 flex items-center justify-center gap-3 p-5">
         <button
           onClick={() => { sfx.click(); onMissions(); }}
-          className="btn-pop bg-accent text-accent-foreground relative"
+          className="btn-pop bg-accent text-accent-foreground relative h-12 w-12 !p-0 justify-center"
+          aria-label={t.dailyMissions}
         >
-          <Target className="h-5 w-5" /> {t.dailyMissions}
+          <Target className="h-5 w-5" />
           {readyCount > 0 && (
-            <span className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-primary text-primary-foreground border-2 border-foreground grid place-items-center text-xs font-black">
+            <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-primary text-primary-foreground border-2 border-foreground grid place-items-center text-[10px] font-black">
               {readyCount}
             </span>
           )}
         </button>
-        <button onClick={() => { sfx.click(); onSettings(); }} className="btn-pop bg-secondary text-secondary-foreground">
-          <Languages className="h-5 w-5" /> {t.settings}
+        <button
+          onClick={() => { sfx.click(); onSettings(); }}
+          className="btn-pop bg-secondary text-secondary-foreground h-12 w-12 !p-0 justify-center"
+          aria-label={t.settings}
+        >
+          <Languages className="h-5 w-5" />
         </button>
       </footer>
     </div>
