@@ -11,7 +11,7 @@ interface Props {
   onStore: () => void;
 }
 
-export function StartScreen({ onPlay, onSettings, onMissions }: Props) {
+export function StartScreen({ onPlay, onSettings, onMissions, onStore }: Props) {
   const { t } = useT();
   const coins = useGameStore((s) => s.coins);
   const high = useGameStore((s) => s.highScore);
