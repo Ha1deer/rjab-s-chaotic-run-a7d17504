@@ -75,6 +75,13 @@ export function StartScreen({ onPlay, onSettings, onMissions, onStore }: Props) 
           )}
         </button>
         <button
+          onClick={() => { sfx.click(); onStore(); }}
+          className="btn-pop bg-primary text-primary-foreground h-12 w-12 !p-0 justify-center"
+          aria-label={t.shop}
+        >
+          <ShoppingBag className="h-5 w-5" />
+        </button>
+        <button
           onClick={() => { sfx.click(); onSettings(); }}
           className="btn-pop bg-secondary text-secondary-foreground h-12 w-12 !p-0 justify-center"
           aria-label={t.settings}
