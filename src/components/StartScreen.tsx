@@ -1,4 +1,4 @@
-import { Coins, Trophy, Volume2, VolumeX, Languages, Play, Target } from "lucide-react";
+import { Coins, Trophy, Volume2, VolumeX, Languages, Play, Target, ShoppingBag } from "lucide-react";
 import skylineImg from "@/assets/menu-skyline.jpg";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
@@ -8,9 +8,10 @@ interface Props {
   onPlay: () => void;
   onSettings: () => void;
   onMissions: () => void;
+  onStore: () => void;
 }
 
-export function StartScreen({ onPlay, onSettings, onMissions }: Props) {
+export function StartScreen({ onPlay, onSettings, onMissions, onStore }: Props) {
   const { t } = useT();
   const coins = useGameStore((s) => s.coins);
   const high = useGameStore((s) => s.highScore);
@@ -72,6 +73,13 @@ export function StartScreen({ onPlay, onSettings, onMissions }: Props) {
               {readyCount}
             </span>
           )}
+        </button>
+        <button
+          onClick={() => { sfx.click(); onStore(); }}
+          className="btn-pop bg-primary text-primary-foreground h-12 w-12 !p-0 justify-center"
+          aria-label={t.shop}
+        >
+          <ShoppingBag className="h-5 w-5" />
         </button>
         <button
           onClick={() => { sfx.click(); onSettings(); }}
