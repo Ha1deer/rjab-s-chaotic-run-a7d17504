@@ -6,6 +6,7 @@ import { GameOverScreen } from "@/components/GameOverScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CompanyIntro } from "@/components/CompanyIntro";
 import { MissionsScreen } from "@/components/MissionsScreen";
+import { StoreScreen } from "@/components/StoreScreen";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
 import { LANG_META } from "@/game/i18n";
