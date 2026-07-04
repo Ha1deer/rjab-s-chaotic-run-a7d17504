@@ -54,9 +54,11 @@ const Index = () => {
             onPlay={() => setScreen("play")}
             onSettings={() => setScreen("settings")}
             onMissions={() => setScreen("missions")}
+            onStore={() => setScreen("store")}
           />
         )}
         {screen === "missions" && <MissionsScreen onBack={() => setScreen("start")} />}
+        {screen === "store" && <StoreScreen onBack={() => setScreen("start")} />}
         {screen === "play" && (
           <PlayScreen onExit={() => setScreen("start")} onGameOver={handleGameOver} />
         )}
