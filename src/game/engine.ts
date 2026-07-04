@@ -356,8 +356,8 @@ export class GameEngine {
     // distance (~1m per 40px)
     this.distance += (s * dt) / 40;
 
-    // static painted scene; only the road/objects move
-    this.bgX = 0;
+    // background scrolls slowly (parallax) so the player feels like they're running IN FRONT of it
+    this.bgX = (this.bgX - s * dt * 0.12);
     this.groundX = (this.groundX - s * dt) % 80;
 
     // single static scene per run — no transition logic needed
