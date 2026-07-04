@@ -939,12 +939,23 @@ export class GameEngine {
 
   private drawScene(img: HTMLImageElement, y: number, h: number) {
     if (!img.complete || !img.naturalWidth) return;
-    const scale = Math.max(this.width / img.naturalWidth, h / img.naturalHeight);
-    const sw = this.width / scale;
-    const sh = h / scale;
-    const sx = (img.naturalWidth - sw) / 2;
-    const sy = Math.max(0, img.naturalHeight - sh);
-    this.ctx.drawImage(img, sx, sy, sw, sh, 0, y, this.width, h);
+    const ctx = this.ctx;
+    // Fit vertically, then tile horizontally with a slow parallax offset so
+    // the painted scene reads as a background the player runs in front of.
+    const scale = h / img.naturalHeight;
+    const tileW = img.naturalWidth * scale;
+    let ox = this.bgX % tileW;
+    if (ox > 0) ox -= tileW;
+    for (let x = ox; x < this.width; x += tileW) {
+      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, x, y, tileW, h);
+    }
+    // Atmospheric depth haze — pushes the scene back, brings the road/player forward.
+    const haze = ctx.createLinearGradient(0, y, 0, y + h);
+    haze.addColorStop(0, "rgba(20,10,30,0.32)");
+    haze.addColorStop(0.55, "rgba(30,15,10,0.18)");
+    haze.addColorStop(1, "rgba(60,30,15,0.55)");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, y, this.width, h);
   }
 
   private drawDog() {
