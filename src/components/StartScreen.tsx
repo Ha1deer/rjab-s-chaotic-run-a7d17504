@@ -1,4 +1,4 @@
-import { Coins, Trophy, Volume2, VolumeX, Languages, Play, Target } from "lucide-react";
+import { Coins, Trophy, Volume2, VolumeX, Languages, Play, Target, ShoppingBag } from "lucide-react";
 import skylineImg from "@/assets/menu-skyline.jpg";
 import { useGameStore } from "@/game/store";
 import { useT } from "@/game/useT";
@@ -8,6 +8,7 @@ interface Props {
   onPlay: () => void;
   onSettings: () => void;
   onMissions: () => void;
+  onStore: () => void;
 }
 
 export function StartScreen({ onPlay, onSettings, onMissions }: Props) {
