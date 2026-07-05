@@ -940,15 +940,14 @@ export class GameEngine {
   private drawScene(img: HTMLImageElement, y: number, h: number) {
     if (!img.complete || !img.naturalWidth) return;
     const ctx = this.ctx;
-    // Fit vertically, then tile horizontally with a slow parallax offset so
-    // the painted scene reads as a background the player runs in front of.
-    const scale = h / img.naturalHeight;
-    const tileW = img.naturalWidth * scale;
-    let ox = this.bgX % tileW;
-    if (ox > 0) ox -= tileW;
-    for (let x = ox; x < this.width; x += tileW) {
-      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, x, y, tileW, h);
-    }
+    // Cover the full canvas width with the vertical painting, anchored so the
+    // ground line of the painting sits at the play-area ground. Top may extend
+    // above y=0 (clipped naturally) so we always see the street-side portion.
+    const drawW = this.width;
+    const drawH = (img.naturalHeight / img.naturalWidth) * drawW;
+    const bottom = y + h;
+    const top = bottom - drawH;
+    ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, top, drawW, drawH);
     // Atmospheric depth haze — pushes the scene back, brings the road/player forward.
     const haze = ctx.createLinearGradient(0, y, 0, y + h);
     haze.addColorStop(0, "rgba(20,10,30,0.32)");
@@ -957,6 +956,7 @@ export class GameEngine {
     ctx.fillStyle = haze;
     ctx.fillRect(0, y, this.width, h);
   }
+
 
   private drawDog() {
     const ctx = this.ctx;
