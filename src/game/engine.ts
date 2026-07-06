@@ -1259,6 +1259,43 @@ export class GameEngine {
     if (jumping) {
       const t = Math.sin(this.timeAlive * 14) * 2.5;
 
+      // ---- Per-jump flavour: transform the whole pose based on jumpVariant.
+      // 0 = classic panicked wave, 1 = superman dive, 2 = tuck & roll,
+      // 3 = startled cat leap (splayed + wobble), 4 = flailing spin.
+      const jt = this.jumpTimer;
+      let rot = 0;
+      let sx = 1, sy = 1;
+      let dx = 0, dy = 0;
+      switch (this.jumpVariant) {
+        case 1: // superman dive — lean forward, stretched horizontally
+          rot = -0.42;
+          sx = 1.12; sy = 0.92;
+          dx = 4; dy = -2;
+          break;
+        case 2: // tuck & roll — continuous forward rotation
+          rot = jt * 6.5;
+          sx = 0.9; sy = 0.9;
+          dy = 6;
+          break;
+        case 3: // startled cat leap — puffed up, jittery
+          sx = 1.15 + Math.sin(jt * 40) * 0.03;
+          sy = 1.15 - Math.sin(jt * 40) * 0.03;
+          rot = Math.sin(jt * 22) * 0.08;
+          break;
+        case 4: // flailing spin — wobbly z-tilt back and forth
+          rot = Math.sin(jt * 12) * 0.55;
+          sx = 1.05; sy = 0.95;
+          break;
+        default: // 0 — original panicked pose, no extra transform
+          break;
+      }
+      if (rot || sx !== 1 || sy !== 1 || dx || dy) {
+        ctx.translate(dx, dy);
+        ctx.scale(sx, sy);
+        ctx.rotate(rot);
+      }
+
+
       // shadow already drawn outside
 
       // legs (front view, kicked apart)
