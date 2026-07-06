@@ -59,8 +59,8 @@ interface FloatText { x: number; y: number; vy: number; life: number; text: stri
 
 // ---------- constants ----------
 const GROUND_RATIO = 0.66; // road sits higher while keeping the mobile view zoomed out
-const PLAYER_W = 88;
-const PLAYER_H = 106;
+const PLAYER_W = 108;
+const PLAYER_H = 132;
 const PLAYER_X = 130;
 const GRAVITY = 2600;
 const JUMP_VEL = -1320;        // taller jump
@@ -114,6 +114,10 @@ export class GameEngine {
   private py = 0;
   private vy = 0;
   private isJumping = false;
+  /** Randomized jump animation flavour picked when the jump begins (0-4). */
+  private jumpVariant = 0;
+  /** Seconds since current jump started — used for spin/tuck timing. */
+  private jumpTimer = 0;
   private hurtTimer = 0;
   private coyoteTimer = 0;
   private jumpBuffer = 0;
@@ -334,7 +338,14 @@ export class GameEngine {
         this.isJumping = true;
         this.coyoteTimer = 0;
         this.jumpBuffer = 0;
+        // Pick a random funny jump pose for THIS jump (5 variants).
+        this.jumpVariant = Math.floor(Math.random() * 5);
+        this.jumpTimer = 0;
         sfx.jump();
+        // Native-feel haptic tick on supported devices.
+        try {
+          if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(12);
+        } catch { /* noop */ }
         // little dust burst
         for (let i = 0; i < 6; i++) {
           this.particles.push({
@@ -371,6 +382,7 @@ export class GameEngine {
     // physics
     this.vy += GRAVITY * dt;
     this.py += this.vy * dt;
+    if (this.isJumping) this.jumpTimer += dt;
     const floorY = this.groundY - PLAYER_H;
     if (this.py >= floorY) {
       const wasJumping = this.isJumping;
@@ -1246,6 +1258,43 @@ export class GameEngine {
     // ===================== JUMP / AIR POSE =====================
     if (jumping) {
       const t = Math.sin(this.timeAlive * 14) * 2.5;
+
+      // ---- Per-jump flavour: transform the whole pose based on jumpVariant.
+      // 0 = classic panicked wave, 1 = superman dive, 2 = tuck & roll,
+      // 3 = startled cat leap (splayed + wobble), 4 = flailing spin.
+      const jt = this.jumpTimer;
+      let rot = 0;
+      let sx = 1, sy = 1;
+      let dx = 0, dy = 0;
+      switch (this.jumpVariant) {
+        case 1: // superman dive — lean forward, stretched horizontally
+          rot = -0.42;
+          sx = 1.12; sy = 0.92;
+          dx = 4; dy = -2;
+          break;
+        case 2: // tuck & roll — continuous forward rotation
+          rot = jt * 6.5;
+          sx = 0.9; sy = 0.9;
+          dy = 6;
+          break;
+        case 3: // startled cat leap — puffed up, jittery
+          sx = 1.15 + Math.sin(jt * 40) * 0.03;
+          sy = 1.15 - Math.sin(jt * 40) * 0.03;
+          rot = Math.sin(jt * 22) * 0.08;
+          break;
+        case 4: // flailing spin — wobbly z-tilt back and forth
+          rot = Math.sin(jt * 12) * 0.55;
+          sx = 1.05; sy = 0.95;
+          break;
+        default: // 0 — original panicked pose, no extra transform
+          break;
+      }
+      if (rot || sx !== 1 || sy !== 1 || dx || dy) {
+        ctx.translate(dx, dy);
+        ctx.scale(sx, sy);
+        ctx.rotate(rot);
+      }
+
 
       // shadow already drawn outside
 
