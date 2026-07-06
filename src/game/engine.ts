@@ -59,8 +59,8 @@ interface FloatText { x: number; y: number; vy: number; life: number; text: stri
 
 // ---------- constants ----------
 const GROUND_RATIO = 0.66; // road sits higher while keeping the mobile view zoomed out
-const PLAYER_W = 88;
-const PLAYER_H = 106;
+const PLAYER_W = 108;
+const PLAYER_H = 132;
 const PLAYER_X = 130;
 const GRAVITY = 2600;
 const JUMP_VEL = -1320;        // taller jump
@@ -114,6 +114,10 @@ export class GameEngine {
   private py = 0;
   private vy = 0;
   private isJumping = false;
+  /** Randomized jump animation flavour picked when the jump begins (0-4). */
+  private jumpVariant = 0;
+  /** Seconds since current jump started — used for spin/tuck timing. */
+  private jumpTimer = 0;
   private hurtTimer = 0;
   private coyoteTimer = 0;
   private jumpBuffer = 0;
@@ -334,7 +338,12 @@ export class GameEngine {
         this.isJumping = true;
         this.coyoteTimer = 0;
         this.jumpBuffer = 0;
+        // Pick a random funny jump pose for THIS jump (5 variants).
+        this.jumpVariant = Math.floor(Math.random() * 5);
+        this.jumpTimer = 0;
         sfx.jump();
+        // Native-feel haptic tick on supported devices.
+        try { navigator.vibrate?.(12); } catch { /* noop */ }
         // little dust burst
         for (let i = 0; i < 6; i++) {
           this.particles.push({
