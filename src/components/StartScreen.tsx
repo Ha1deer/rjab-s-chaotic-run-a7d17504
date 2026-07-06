@@ -43,7 +43,7 @@ export function StartScreen({ onPlay, onSettings, onMissions, onStore }: Props) 
         </button>
       </header>
 
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-end pb-16 px-6 text-center">
         <h1 className="title-pop text-6xl sm:text-8xl md:text-9xl leading-none animate-pop-in drop-shadow-[0_8px_0_rgba(0,0,0,0.55)]">
           {t.title}
         </h1>
