@@ -343,7 +343,9 @@ export class GameEngine {
         this.jumpTimer = 0;
         sfx.jump();
         // Native-feel haptic tick on supported devices.
-        try { navigator.vibrate?.(12); } catch { /* noop */ }
+        try {
+          if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(12);
+        } catch { /* noop */ }
         // little dust burst
         for (let i = 0; i < 6; i++) {
           this.particles.push({
