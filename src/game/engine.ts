@@ -380,6 +380,7 @@ export class GameEngine {
     // physics
     this.vy += GRAVITY * dt;
     this.py += this.vy * dt;
+    if (this.isJumping) this.jumpTimer += dt;
     const floorY = this.groundY - PLAYER_H;
     if (this.py >= floorY) {
       const wasJumping = this.isJumping;
