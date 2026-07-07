@@ -338,8 +338,8 @@ export class GameEngine {
         this.isJumping = true;
         this.coyoteTimer = 0;
         this.jumpBuffer = 0;
-        // Pick a random funny jump pose for THIS jump (5 variants).
-        this.jumpVariant = Math.floor(Math.random() * 5);
+        // Pick a random funny jump pose for THIS jump (8 variants).
+        this.jumpVariant = Math.floor(Math.random() * 8);
         this.jumpTimer = 0;
         sfx.jump();
         // Native-feel haptic tick on supported devices.
