@@ -449,7 +449,7 @@ export class GameEngine {
     if (this.spawnEnabled) {
       this.shoutCooldown -= dt;
       if (this.shoutCooldown <= 0) {
-        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!"];
+        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!", "Wooop!", "Yeeha!", "Oyoyoy!", "Bismillah!", "Zoom!", "Wheee!", "Ohla!", "Hop hop!"];
         this.shoutText = SHOUTS[Math.floor(Math.random() * SHOUTS.length)];
         this.shoutLife = 1.4;
         this.shoutCooldown = 7 + Math.random() * 8;
