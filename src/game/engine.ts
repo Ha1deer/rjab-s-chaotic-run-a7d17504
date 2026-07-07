@@ -338,8 +338,8 @@ export class GameEngine {
         this.isJumping = true;
         this.coyoteTimer = 0;
         this.jumpBuffer = 0;
-        // Pick a random funny jump pose for THIS jump (5 variants).
-        this.jumpVariant = Math.floor(Math.random() * 5);
+        // Pick a random funny jump pose for THIS jump (8 variants).
+        this.jumpVariant = Math.floor(Math.random() * 8);
         this.jumpTimer = 0;
         sfx.jump();
         // Native-feel haptic tick on supported devices.
@@ -449,7 +449,7 @@ export class GameEngine {
     if (this.spawnEnabled) {
       this.shoutCooldown -= dt;
       if (this.shoutCooldown <= 0) {
-        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!"];
+        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!", "Wooop!", "Yeeha!", "Oyoyoy!", "Bismillah!", "Zoom!", "Wheee!", "Ohla!", "Hop hop!"];
         this.shoutText = SHOUTS[Math.floor(Math.random() * SHOUTS.length)];
         this.shoutLife = 1.4;
         this.shoutCooldown = 7 + Math.random() * 8;
@@ -1285,6 +1285,21 @@ export class GameEngine {
         case 4: // flailing spin — wobbly z-tilt back and forth
           rot = Math.sin(jt * 12) * 0.55;
           sx = 1.05; sy = 0.95;
+          break;
+        case 5: // helicopter — full continuous spin, squashed
+          rot = jt * 11;
+          sx = 0.85; sy = 1.05;
+          break;
+        case 6: // star jump — arms & legs out, big & wobbly
+          sx = 1.22 + Math.sin(jt * 18) * 0.05;
+          sy = 1.22 + Math.cos(jt * 18) * 0.05;
+          rot = Math.sin(jt * 6) * 0.12;
+          dy = -4;
+          break;
+        case 7: // bouncy noodle — vertical squash-stretch wobble
+          sx = 0.8 + Math.sin(jt * 24) * 0.15;
+          sy = 1.25 - Math.sin(jt * 24) * 0.18;
+          rot = Math.sin(jt * 9) * 0.2;
           break;
         default: // 0 — original panicked pose, no extra transform
           break;
