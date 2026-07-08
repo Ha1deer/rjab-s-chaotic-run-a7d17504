@@ -33,6 +33,7 @@ import bgStation from "@/assets/bg-station.jpg";
 import bgOasis from "@/assets/bg-oasis.jpg";
 import bgCanyon from "@/assets/bg-canyon.jpg";
 import bgDunes from "@/assets/bg-dunes.jpg";
+import bgMountains from "@/assets/bg-mountains.jpg";
 
 // Kept as exported constants so engine code that references them keeps compiling.
 // Procedural drawing uses these as frame-count hints only.
@@ -44,7 +45,7 @@ export const DOG_FRAMES: string[] = new Array(8).fill("");
 // background sticks for the whole run and never mixes mid-play.
 export const BG_SCENES: string[] = [
   bgMedina, bgBeach, bgDesert, bgNight, bgSouk, bgRooftops, bgStation,
-  bgOasis, bgCanyon, bgDunes,
+  bgOasis, bgCanyon, bgDunes, bgMountains,
 ];
 
 // Critical assets needed BEFORE the game can start.

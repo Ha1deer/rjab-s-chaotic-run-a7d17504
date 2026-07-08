@@ -339,7 +339,7 @@ export class GameEngine {
         this.coyoteTimer = 0;
         this.jumpBuffer = 0;
         // Pick a random funny jump pose for THIS jump (8 variants).
-        this.jumpVariant = Math.floor(Math.random() * 8);
+        this.jumpVariant = Math.floor(Math.random() * 12);
         this.jumpTimer = 0;
         sfx.jump();
         // Native-feel haptic tick on supported devices.
@@ -449,7 +449,7 @@ export class GameEngine {
     if (this.spawnEnabled) {
       this.shoutCooldown -= dt;
       if (this.shoutCooldown <= 0) {
-        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!", "Wooop!", "Yeeha!", "Oyoyoy!", "Bismillah!", "Zoom!", "Wheee!", "Ohla!", "Hop hop!"];
+        const SHOUTS = ["Yiii!", "Aman!", "Yallah!", "Sahha!", "Hoppa!", "Wiii!", "Hayya!", "Ay ay!", "Wooop!", "Yeeha!", "Oyoyoy!", "Bismillah!", "Zoom!", "Wheee!", "Ohla!", "Hop hop!", "Boing!", "Yipee!", "Whoosh!", "Skrrt!", "Toohemi!", "Vroom!", "Kaboom!", "Bazinga!", "Allez!", "Habibi!", "Ouch!", "Zbrrr!"];
         this.shoutText = SHOUTS[Math.floor(Math.random() * SHOUTS.length)];
         this.shoutLife = 1.4;
         this.shoutCooldown = 7 + Math.random() * 8;
@@ -1300,6 +1300,28 @@ export class GameEngine {
           sx = 0.8 + Math.sin(jt * 24) * 0.15;
           sy = 1.25 - Math.sin(jt * 24) * 0.18;
           rot = Math.sin(jt * 9) * 0.2;
+          break;
+        case 8: // backflip — full backward rotation, tucked
+          rot = -jt * 8;
+          sx = 0.9; sy = 0.9;
+          dy = -3;
+          break;
+        case 9: // pancake wobble — wide flat squash, side-to-side
+          sx = 1.35 + Math.sin(jt * 15) * 0.08;
+          sy = 0.75;
+          rot = Math.sin(jt * 8) * 0.18;
+          dy = 4;
+          break;
+        case 10: // rocket launch — tall & thin, slight lean, tiny wobble
+          sx = 0.72;
+          sy = 1.32;
+          rot = Math.sin(jt * 30) * 0.05 - 0.08;
+          dy = -6;
+          break;
+        case 11: // drunk sailor — big lazy sway with jelly wobble
+          rot = Math.sin(jt * 4) * 0.7;
+          sx = 1.08 + Math.cos(jt * 10) * 0.06;
+          sy = 1.02 + Math.sin(jt * 10) * 0.06;
           break;
         default: // 0 — original panicked pose, no extra transform
           break;
