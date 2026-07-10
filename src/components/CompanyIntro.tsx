@@ -22,7 +22,7 @@ export function CompanyIntro({ onDone }: Props) {
       <img
         src={haiderLogo}
         alt="Developed by Haider"
-        className="h-full w-full object-cover select-none"
+        className="max-h-full max-w-full object-contain select-none"
         draggable={false}
       />
     </button>
