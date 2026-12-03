@@ -1,31 +1,21 @@
 import { sfx } from "./audio";
 
-import { RJAB_RUN_FRAMES, DOG_FRAMES, BG_SCENES, TOOHEMI_JUMP_SRC } from "./preload";
+import { BG_SCENES } from "./preload";
+import { drawRunner, type RunnerPalette } from "./runner";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
 import watermelonImg from "@/assets/obstacle-watermelon.webp";
-import sleepingCatImg from "@/assets/obstacle-sleeping-cat.webp";
 import tagineImg from "@/assets/obstacle-tagine.webp";
-import breadImg from "@/assets/obstacle-bread.webp";
-import potholeImg from "@/assets/obstacle-pothole.webp";
 import cartImg from "@/assets/obstacle-cart.webp";
-import chickenImg from "@/assets/obstacle-chicken.webp";
-import rugImg from "@/assets/obstacle-rug.webp";
 import scooterPileImg from "@/assets/obstacle-scooterpile.webp";
-import pigeonsImg from "@/assets/obstacle-pigeons.webp";
-import minteaImg from "@/assets/obstacle-mintea.webp";
-import shoeshineImg from "@/assets/obstacle-shoeshine.webp";
-import catpileImg from "@/assets/obstacle-catpile.webp";
 import olivesImg from "@/assets/obstacle-olives.webp";
 import couscousImg from "@/assets/obstacle-couscous.webp";
-import datesImg from "@/assets/obstacle-dates.webp";
 import spicesImg from "@/assets/obstacle-spices.webp";
 import coinImg from "@/assets/coin.webp";
 import catImg from "@/assets/cat.webp";
 import policeImg from "@/assets/police.webp";
 
-const RJAB_FRAME_COUNT = RJAB_RUN_FRAMES.length;
 
 // ---------- types ----------
 export type GameEventKey = "water" | "wedding" | "cat" | "police" | null;
@@ -68,14 +58,11 @@ const JUMP_CUT = -460;         // variable jump cap when released
 const COYOTE_TIME = 0.12;
 const JUMP_BUFFER = 0.16;
 // --- Dog (Subway-Surfers style cameo) ---
-// Dog is off-screen by default. It only enters at run start and after every hit,
+// Dog is off-screen by default. It only enters after a hit,
 // dashes in for a short bark, then drifts back off the left edge.
 const DOG_ENTER_X    = -20;    // peeks in from the left while visible
 const DOG_OFFSCREEN_X = -160;  // resting X (hidden)
 const DOG_VISIBLE_TIME = 2.2;  // seconds the dog stays close after appearing
-// foot inset legacy
-const PLAYER_FOOT_INSET = 14;
-const DOG_FOOT_INSET = 10;
 
 // difficulty tuning
 const DIFFICULTY_TUNING: Record<Difficulty, { startSpeed: number; maxSpeed: number; spawnMul: number; gapDecay: number }> = {
@@ -105,7 +92,6 @@ export class GameEngine {
   private cameraZoom = 1;
   private speed = 540;
   private maxSpeed = 1100;
-  private bgX = 0;
   private groundX = 0;
   private timeAlive = 0;
 
@@ -114,17 +100,14 @@ export class GameEngine {
   private py = 0;
   private vy = 0;
   private isJumping = false;
-  /** Randomized jump animation flavour picked when the jump begins (0-4). */
+  /** Articulated jump pose selected at takeoff (0-3). */
   private jumpVariant = 0;
-  /** Seconds since current jump started — used for spin/tuck timing. */
-  private jumpTimer = 0;
+  private stridePhase = 0;
+  private landingTimer = 0;
+  private runnerPalette: RunnerPalette;
   private hurtTimer = 0;
   private coyoteTimer = 0;
   private jumpBuffer = 0;
-  private runFrameTimer = 0;
-  private runFrame = 0;
-  private dogFrameTimer = 0;
-  private dogFrame = 0;
 
   // shake
   private shakeAmt = 0;
@@ -150,8 +133,7 @@ export class GameEngine {
   private spawnTimer = 0;
   private nextSpawn = 1.2;
   private coinTimer = 0;
-  /** When false, world scrolls + Rjab runs but no obstacles/coins/events spawn.
-   *  Used during the in-game countdown overlay so players see the scene first. */
+  /** When false, TOOHEMI runs but no obstacles, coins, or events spawn. */
   private spawnEnabled = true;
 
   // events
@@ -177,27 +159,14 @@ export class GameEngine {
 
   // assets — only the chosen scene image actually loads at run start
   private imgs = {
-    runFrames: RJAB_RUN_FRAMES.map((src) => loadImage(src)),
-    jump: loadImage(TOOHEMI_JUMP_SRC),
-    dogFrames: DOG_FRAMES.map((src) => loadImage(src)),
     bin: loadImage(binImg),
     scooter: loadImage(scooterImg),
     watermelon: loadImage(watermelonImg),
-    sleepingCat: loadImage(sleepingCatImg),
     tagine: loadImage(tagineImg),
-    bread: loadImage(breadImg),
-    pothole: loadImage(potholeImg),
     cart: loadImage(cartImg),
-    chicken: loadImage(chickenImg),
-    rug: loadImage(rugImg),
     scooterPile: loadImage(scooterPileImg),
-    pigeons: loadImage(pigeonsImg),
-    mintea: loadImage(minteaImg),
-    shoeshine: loadImage(shoeshineImg),
-    catpile: loadImage(catpileImg),
     olives: loadImage(olivesImg),
     couscous: loadImage(couscousImg),
-    dates: loadImage(datesImg),
     spices: loadImage(spicesImg),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
@@ -215,6 +184,12 @@ export class GameEngine {
     if (!c) throw new Error("No 2D context");
     this.ctx = c;
     this.cb = cb;
+    const css = getComputedStyle(document.documentElement);
+    this.runnerPalette = Object.fromEntries(
+      ["skin", "shade", "shirt", "shirtShade", "pants", "rear", "ink", "sole", "mouth", "sweat"].map(
+        (key) => [key, `hsl(${css.getPropertyValue(`--runner-${key}`).trim()})`],
+      ),
+    ) as RunnerPalette;
     this.resize();
   }
 
@@ -257,7 +232,7 @@ export class GameEngine {
     this.spawnTimer = 0;
     this.nextSpawn = 1.2;
     this.coinTimer = 0;
-    this.spawnEnabled = false; // PlayScreen unlocks after the in-game countdown
+    this.spawnEnabled = false; // GameCanvas applies its spawnEnabled prop after startup.
     this.py = this.groundY - PLAYER_H;
     this.vy = 0;
     this.isJumping = false;
@@ -265,12 +240,10 @@ export class GameEngine {
     this.waterAlpha = 0;
     this.shakeAmt = 0;
     this.shakeT = 0;
-    this.runFrame = 0;
-    this.runFrameTimer = 0;
-    this.dogFrame = 0;
-    this.dogFrameTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
+    this.stridePhase = 0;
+    this.landingTimer = 0;
     this.shoutText = "";
     this.shoutLife = 0;
     this.shoutCooldown = 4 + Math.random() * 4;
@@ -338,9 +311,9 @@ export class GameEngine {
         this.isJumping = true;
         this.coyoteTimer = 0;
         this.jumpBuffer = 0;
-        // Pick a random funny jump pose for THIS jump (8 variants).
-        this.jumpVariant = Math.floor(Math.random() * 12);
-        this.jumpTimer = 0;
+        // Pick a distinct pose for this jump without melting or spinning the body.
+        // Keep the camera-facing panic jump; alternate deliberate articulated poses.
+        this.jumpVariant = (this.jumpVariant + 1 + Math.floor(Math.random() * 3)) % 4;
         sfx.jump();
         // Native-feel haptic tick on supported devices.
         try {
@@ -368,7 +341,6 @@ export class GameEngine {
     this.distance += (s * dt) / 40;
 
     // background stays fixed; only ground scrolls
-    this.bgX = 0;
     this.groundX = (this.groundX - s * dt) % 80;
 
     // single static scene per run — no transition logic needed
@@ -382,7 +354,6 @@ export class GameEngine {
     // physics
     this.vy += GRAVITY * dt;
     this.py += this.vy * dt;
-    if (this.isJumping) this.jumpTimer += dt;
     const floorY = this.groundY - PLAYER_H;
     if (this.py >= floorY) {
       const wasJumping = this.isJumping;
@@ -390,6 +361,7 @@ export class GameEngine {
       this.vy = 0;
       this.isJumping = false;
       if (wasJumping) {
+        this.landingTimer = 0.18;
         // landing dust
         for (let i = 0; i < 5; i++) {
           this.particles.push({
@@ -410,19 +382,9 @@ export class GameEngine {
       this.shakeAmt = 0;
     }
 
-    // run animation cycle (smoother, scales gently with speed) — 8 frames
-    const cyclePerSec = 7 + (this.speed - 460) / 220;
-    this.runFrameTimer += dt * cyclePerSec;
-    if (this.runFrameTimer >= 1) {
-      this.runFrameTimer -= 1;
-      this.runFrame = (this.runFrame + 1) % RJAB_FRAME_COUNT;
-    }
-    // dog gallop (3 frames at slightly higher speed)
-    this.dogFrameTimer += dt * (cyclePerSec * 1.1);
-    if (this.dogFrameTimer >= 1) {
-      this.dogFrameTimer -= 1;
-      this.dogFrame = (this.dogFrame + 1) % 6;
-    }
+    // Integrate cadence so accelerating never jumps the animation phase.
+    this.stridePhase += dt * Math.min(3.7, 2.5 + (s - 460) / 500);
+    this.landingTimer = Math.max(0, this.landingTimer - dt);
 
     // Dog cameo: visible briefly at start & after hits, then slides off-screen.
     this.dogBob += dt * 12;
@@ -528,7 +490,8 @@ export class GameEngine {
     if (this.shapeCache[kind]) return this.shapeCache[kind];
     const c = document.createElement("canvas");
     c.width = 256; c.height = 256;
-    const x = c.getContext("2d")!;
+    const x = c.getContext("2d");
+    if (!x) throw new Error("Unable to create obstacle canvas");
     const W = 256, H = 256;
     if (kind === "cone") {
       // orange traffic cone
@@ -1223,370 +1186,17 @@ export class GameEngine {
     ctx.stroke();
   }
 
-  // ============================================================
-  //  TOOHEMI v2 — Classic chubby runner (white skin, no chechia)
-  //  Cream-white tunic, green vest, dark pants, bushy mustache.
-  //  Side-profile run facing RIGHT, jump pose faces the camera.
-  // ============================================================
   private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
-    // Smoother stride: lower frequency, larger amplitude, gentler bob.
-    const cyc = (this.timeAlive * (4 + (this.speed - 460) / 200)) * Math.PI * 2;
-    const breathe = Math.sin(this.timeAlive * 3) * 1.0;
-
-    // White-skinned palette. Bright red tunic. No vest, no hair.
-    const SKIN       = "#f8f8f8";
-    const SKIN_MID   = "#d8d8d8";
-    const SKIN_DARK  = "#a0a0a0";
-    const SHIRT      = "#d32027"; // bright red tunic
-    const SHIRT_SH   = "#8a1014"; // red shading
-    const TRIM       = "#f5d04a"; // gold accent (trim only)
-    const PANTS      = "#2b1a0c";
-    const PANTS_SH   = "#150a02";
-    const SHOE       = "#0d0604";
-    const SHOE_SH    = "#ffffff";
-    const MUSTACHE   = "#0d0604";
-    const OUTLINE    = "#0a0502";
-
+    const height = Math.max(0, this.groundY - PLAYER_H - this.py);
     ctx.save();
-    ctx.translate(cx, feetY);
-    ctx.lineJoin = "round";
-    ctx.lineCap  = "round";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = OUTLINE;
-
-
-    // ===================== JUMP / AIR POSE =====================
-    if (jumping) {
-      const t = Math.sin(this.timeAlive * 14) * 2.5;
-
-      // ---- Per-jump flavour: transform the whole pose based on jumpVariant.
-      // 0 = classic panicked wave, 1 = superman dive, 2 = tuck & roll,
-      // 3 = startled cat leap (splayed + wobble), 4 = flailing spin.
-      const jt = this.jumpTimer;
-      let rot = 0;
-      let sx = 1, sy = 1;
-      let dx = 0, dy = 0;
-      switch (this.jumpVariant) {
-        case 1: // superman dive — lean forward, stretched horizontally
-          rot = -0.42;
-          sx = 1.12; sy = 0.92;
-          dx = 4; dy = -2;
-          break;
-        case 2: // tuck & roll — continuous forward rotation
-          rot = jt * 6.5;
-          sx = 0.9; sy = 0.9;
-          dy = 6;
-          break;
-        case 3: // startled cat leap — puffed up, jittery
-          sx = 1.15 + Math.sin(jt * 40) * 0.03;
-          sy = 1.15 - Math.sin(jt * 40) * 0.03;
-          rot = Math.sin(jt * 22) * 0.08;
-          break;
-        case 4: // flailing spin — wobbly z-tilt back and forth
-          rot = Math.sin(jt * 12) * 0.55;
-          sx = 1.05; sy = 0.95;
-          break;
-        case 5: // helicopter — full continuous spin, squashed
-          rot = jt * 11;
-          sx = 0.85; sy = 1.05;
-          break;
-        case 6: // star jump — arms & legs out, big & wobbly
-          sx = 1.22 + Math.sin(jt * 18) * 0.05;
-          sy = 1.22 + Math.cos(jt * 18) * 0.05;
-          rot = Math.sin(jt * 6) * 0.12;
-          dy = -4;
-          break;
-        case 7: // bouncy noodle — vertical squash-stretch wobble
-          sx = 0.8 + Math.sin(jt * 24) * 0.15;
-          sy = 1.25 - Math.sin(jt * 24) * 0.18;
-          rot = Math.sin(jt * 9) * 0.2;
-          break;
-        case 8: // backflip — full backward rotation, tucked
-          rot = -jt * 8;
-          sx = 0.9; sy = 0.9;
-          dy = -3;
-          break;
-        case 9: // pancake wobble — wide flat squash, side-to-side
-          sx = 1.35 + Math.sin(jt * 15) * 0.08;
-          sy = 0.75;
-          rot = Math.sin(jt * 8) * 0.18;
-          dy = 4;
-          break;
-        case 10: // rocket launch — tall & thin, slight lean, tiny wobble
-          sx = 0.72;
-          sy = 1.32;
-          rot = Math.sin(jt * 30) * 0.05 - 0.08;
-          dy = -6;
-          break;
-        case 11: // drunk sailor — big lazy sway with jelly wobble
-          rot = Math.sin(jt * 4) * 0.7;
-          sx = 1.08 + Math.cos(jt * 10) * 0.06;
-          sy = 1.02 + Math.sin(jt * 10) * 0.06;
-          break;
-        default: // 0 — original panicked pose, no extra transform
-          break;
-      }
-      if (rot || sx !== 1 || sy !== 1 || dx || dy) {
-        ctx.translate(dx, dy);
-        ctx.scale(sx, sy);
-        ctx.rotate(rot);
-      }
-
-
-      // shadow already drawn outside
-
-      // legs (front view, kicked apart)
-      ctx.fillStyle = PANTS;
-      ctx.beginPath();
-      ctx.moveTo(-18, -10);
-      ctx.quadraticCurveTo(-30, 8, -24, 24);
-      ctx.lineTo(-10, 22);
-      ctx.quadraticCurveTo(-8, 8, -4, -10);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(18, -10);
-      ctx.quadraticCurveTo(30, 8, 24, 24);
-      ctx.lineTo(10, 22);
-      ctx.quadraticCurveTo(8, 8, 4, -10);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // shoes
-      ctx.fillStyle = SHOE;
-      ctx.beginPath(); ctx.ellipse(-18, 26, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(18, 26, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // body — round tunic
-      ctx.fillStyle = SHIRT;
-      ctx.beginPath();
-      ctx.ellipse(0, -40, 34, 36, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // gold trim down the tunic center
-      ctx.strokeStyle = TRIM; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(0, -68); ctx.lineTo(0, -14); ctx.stroke();
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-      // subtle shading on the side
-      ctx.fillStyle = SHIRT_SH;
-      ctx.beginPath();
-      ctx.ellipse(-18, -36, 10, 22, 0.2, 0, Math.PI * 2); ctx.fill();
-
-
-      // arms UP, panicked wave
-      ctx.fillStyle = SHIRT;
-      ctx.beginPath();
-      ctx.moveTo(-28, -56); ctx.quadraticCurveTo(-50, -84 + t, -40, -100 + t);
-      ctx.lineTo(-26, -94 + t); ctx.quadraticCurveTo(-22, -68, -18, -54);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(28, -56); ctx.quadraticCurveTo(50, -84 - t, 40, -100 - t);
-      ctx.lineTo(26, -94 - t); ctx.quadraticCurveTo(22, -68, 18, -54);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = SKIN;
-      ctx.beginPath(); ctx.arc(-40, -100 + t, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(40, -100 - t, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // head (front)
-      ctx.fillStyle = SKIN;
-      ctx.beginPath(); ctx.ellipse(0, -84, 22, 24, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // double-chin
-      ctx.beginPath(); ctx.ellipse(0, -64, 16, 7, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // cheek blush
-      ctx.fillStyle = "rgba(220,90,80,0.25)";
-      ctx.beginPath(); ctx.ellipse(-12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(12, -76, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-
-      // bald — no hair
-
-
-      // eyes (wide, looking at camera)
-      ctx.fillStyle = "white";
-      ctx.beginPath(); ctx.arc(-8, -86, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(8, -86, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#111";
-      ctx.beginPath(); ctx.arc(-7, -85, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(9, -85, 2.5, 0, Math.PI * 2); ctx.fill();
-      // eyebrows raised
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-14, -95); ctx.lineTo(-3, -97); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(3, -97); ctx.lineTo(14, -95); ctx.stroke();
-      // big O mouth
-      ctx.fillStyle = "#3a0a0a";
-      ctx.beginPath(); ctx.ellipse(0, -70, 5, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // huge bushy mustache (front)
-      ctx.fillStyle = MUSTACHE;
-      ctx.beginPath();
-      ctx.moveTo(-18, -76);
-      ctx.quadraticCurveTo(-12, -68, 0, -74);
-      ctx.quadraticCurveTo(12, -68, 18, -76);
-      ctx.quadraticCurveTo(12, -80, 0, -78);
-      ctx.quadraticCurveTo(-12, -80, -18, -76);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.restore();
-      return;
-    }
-
-    // ===================== RUN POSE (right-facing side view) =====================
-    const swing  = Math.sin(cyc);
-    const swing2 = Math.sin(cyc + Math.PI);
-    const armSw  = Math.sin(cyc + Math.PI) * 0.9;
-    const armSw2 = Math.sin(cyc) * 0.9;
-    const bob    = Math.abs(Math.sin(cyc)) * -3 + breathe;
-    const jiggle = Math.sin(cyc * 2) * 1.6;
-
-    // ----- leg helper -----
-    const drawLeg = (phase: number, behind: boolean) => {
-      const hipX = behind ? -4 : 6;
-      const hipY = -6 + bob;
-      const lift = Math.max(0, phase) * 16;
-      const fwd  = phase * 16;
-      const kneeX = hipX + fwd * 0.5;
-      const kneeY = hipY + 14 - lift * 0.5;
-      const footX = hipX + fwd;
-      const footY = hipY + 28 - lift;
-      ctx.fillStyle = behind ? PANTS_SH : PANTS;
-      ctx.beginPath();
-      ctx.moveTo(hipX - 7, hipY);
-      ctx.quadraticCurveTo(kneeX - 5, kneeY, footX - 4, footY);
-      ctx.lineTo(footX + 7, footY);
-      ctx.quadraticCurveTo(kneeX + 7, kneeY, hipX + 7, hipY);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // shoe
-      ctx.fillStyle = SHOE;
-      ctx.beginPath(); ctx.ellipse(footX + 4, footY + 2, 12, 5, 0.1, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = SHOE_SH;
-      ctx.fillRect(footX - 6, footY + 5, 20, 1.5);
-    };
-    drawLeg(swing2, true);
-
-    // ----- torso: cream tunic + green vest -----
-    const tY = -40 + bob;
-    // tunic body (big belly)
-    ctx.fillStyle = SHIRT;
-    ctx.beginPath();
-    ctx.ellipse(2 + jiggle * 0.4, tY + 6, 28, 28, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // tunic shading
-    ctx.fillStyle = SHIRT_SH;
-    ctx.beginPath();
-    ctx.ellipse(-10, tY + 12, 12, 20, 0.2, 0, Math.PI * 2); ctx.fill();
-    // gold trim down the tunic front
-    ctx.strokeStyle = TRIM; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(6, tY - 8);
-    ctx.lineTo(2, tY + 24);
-    ctx.stroke();
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-
-
-    // belt
-    ctx.fillStyle = "#3a2a18";
-    ctx.fillRect(-22, tY + 22, 50, 5);
-    ctx.strokeRect(-22, tY + 22, 50, 5);
-    ctx.fillStyle = "#d4a04a";
-    ctx.fillRect(-2, tY + 22, 6, 5);
-    ctx.strokeRect(-2, tY + 22, 6, 5);
-
-    // ----- back arm -----
-    const drawArm = (phase: number, behind: boolean) => {
-      const shX = behind ? -8 : 10;
-      const shY = tY - 8;
-      const eX = shX + Math.sin(phase) * 14;
-      const eY = shY + 14;
-      const hX = shX + Math.sin(phase) * 24;
-      const hY = shY + 28 + Math.cos(phase) * 4;
-      ctx.fillStyle = behind ? SHIRT_SH : SHIRT;
-      ctx.beginPath();
-      ctx.moveTo(shX - 6, shY);
-      ctx.quadraticCurveTo(eX - 5, eY, hX - 4, hY);
-      ctx.lineTo(hX + 6, hY);
-      ctx.quadraticCurveTo(eX + 6, eY, shX + 6, shY);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // hand
-      ctx.fillStyle = SKIN;
-      ctx.beginPath(); ctx.arc(hX + 1, hY + 4, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    };
-    drawArm(armSw2, true);
-
-    // ----- front leg overlaps body -----
-    drawLeg(swing, false);
-
-    // ----- head (right-facing side profile) -----
-    const hx = 8;
-    const hy = tY - 28;
-    // neck
-    ctx.fillStyle = SKIN_MID;
-    ctx.fillRect(hx - 6, hy + 14, 14, 8);
-    // head ball
-    ctx.fillStyle = SKIN;
-    ctx.beginPath();
-    ctx.ellipse(hx, hy, 19, 21, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // double chin
-    ctx.beginPath();
-    ctx.ellipse(hx + 3, hy + 16, 13, 7, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // ear
-    ctx.fillStyle = SKIN_MID;
-    ctx.beginPath(); ctx.ellipse(hx - 12, hy + 2, 4, 7, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = SKIN_DARK;
-    ctx.beginPath(); ctx.arc(hx - 12, hy + 2, 1.6, 0, Math.PI * 2); ctx.fill();
-    // nose (big profile)
-    ctx.fillStyle = SKIN;
-    ctx.beginPath();
-    ctx.moveTo(hx + 17, hy - 2);
-    ctx.quadraticCurveTo(hx + 28, hy + 4, hx + 17, hy + 8);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // nostril shading
-    ctx.fillStyle = SKIN_DARK;
-    ctx.beginPath(); ctx.ellipse(hx + 22, hy + 6, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill();
-    // cheek blush
-    ctx.fillStyle = "rgba(220,90,80,0.25)";
-    ctx.beginPath(); ctx.ellipse(hx + 4, hy + 8, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-    // eye (focused, intense — running for life)
-    ctx.fillStyle = "white";
-    ctx.beginPath(); ctx.arc(hx + 8, hy - 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#111";
-    ctx.beginPath(); ctx.arc(hx + 10, hy - 1, 2.4, 0, Math.PI * 2); ctx.fill();
-    // eyebrow (concerned)
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(hx + 3, hy - 9); ctx.lineTo(hx + 14, hy - 6); ctx.stroke();
-    // bushy mustache (profile)
-    ctx.fillStyle = MUSTACHE;
-    ctx.beginPath();
-    ctx.moveTo(hx + 4, hy + 6);
-    ctx.quadraticCurveTo(hx + 14, hy + 2, hx + 22, hy + 8);
-    ctx.quadraticCurveTo(hx + 14, hy + 12, hx + 4, hy + 10);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // panting mouth
-    ctx.fillStyle = "#3a0a0a";
-    ctx.beginPath();
-    ctx.ellipse(hx + 12, hy + 13, 3, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-    // tiny tongue
-    ctx.fillStyle = "#e85a8a";
-    ctx.beginPath(); ctx.ellipse(hx + 13, hy + 14, 2, 1, 0, 0, Math.PI * 2); ctx.fill();
-
-    // bald — subtle scalp highlight
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.beginPath(); ctx.ellipse(hx + 2, hy - 14, 8, 3, -0.2, 0, Math.PI * 2); ctx.fill();
-
-
-    // ----- front arm last (over body) -----
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
-    drawArm(armSw, false);
-
-    // sweat drop occasionally
-    if (Math.sin(this.timeAlive * 3) > 0.85) {
-      ctx.fillStyle = "#7ec8ff";
-      ctx.beginPath();
-      ctx.moveTo(hx - 14, hy - 10);
-      ctx.quadraticCurveTo(hx - 18, hy - 4, hx - 14, hy);
-      ctx.quadraticCurveTo(hx - 10, hy - 4, hx - 14, hy - 10);
-      ctx.fill(); ctx.stroke();
-    }
-
+    ctx.filter = this.cb.getSkinFilter() || "none";
+    drawRunner(ctx, cx, feetY, {
+      phase: this.stridePhase,
+      time: this.timeAlive,
+      airborne: jumping ? Math.min(1, height / 55) : 0,
+      variant: this.jumpVariant,
+      landing: this.cb.getSettings().reducedFx ? 0 : this.landingTimer,
+    }, this.runnerPalette);
     ctx.restore();
   }
 }

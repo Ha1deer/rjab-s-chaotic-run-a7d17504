@@ -5,16 +5,16 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // is NOT tied to the Lovable preview URL.
 const config: CapacitorConfig = {
   appId: "app.lovable.a0d559163e004f8d9e03effbbf85e93f",
-  appName: "Ejrii YAA Rjab!",
+  appName: "Ejrii YAA Toohemi!",
   webDir: "dist",
   bundledWebRuntime: false,
   android: {
     allowMixedContent: false,
-    backgroundColor: "#2d1b4e",
+    backgroundColor: "#000000",
   },
   ios: {
     contentInset: "always",
-    backgroundColor: "#2d1b4e",
+    backgroundColor: "#000000",
   },
 };
 

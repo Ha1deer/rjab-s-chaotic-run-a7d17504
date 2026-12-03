@@ -1,5 +1,8 @@
 import { useEffect } from "react";
-import haiderLogo from "@/assets/haider-intro.png";
+import { Capacitor } from "@capacitor/core";
+import logo from "@/assets/astrodeer-logo.webp.asset.json";
+import offlineLogo from "@/assets/astrodeer-logo-offline.webp";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   onDone: () => void;
@@ -12,19 +15,22 @@ export function CompanyIntro({ onDone }: Props) {
   }, [onDone]);
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onDone}
-      className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in"
-      aria-label="Developed by Haider"
-      style={{ background: "#000" }}
+      className="company-intro fixed inset-0 z-50 h-full w-full rounded-none p-6 hover:bg-[hsl(var(--intro-background))]"
+      aria-label="Developed by AstroDeer Lab"
     >
       <img
-        src={haiderLogo}
-        alt="Developed by Haider"
-        className="max-h-full max-w-full object-contain select-none"
+        src={Capacitor.isNativePlatform() ? offlineLogo : logo.url}
+        onError={(event) => {
+          if (!event.currentTarget.src.endsWith(offlineLogo)) event.currentTarget.src = offlineLogo;
+        }}
+        alt="AstroDeer Lab"
+        className="h-auto max-h-full w-full max-w-[480px] object-contain select-none"
         draggable={false}
       />
-    </button>
+    </Button>
   );
 }

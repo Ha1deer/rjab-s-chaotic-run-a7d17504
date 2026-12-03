@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ===========================================================
-   EJRII YAA RJAB! — Tunisian street runner design system
+   EJRII YAA TOOHEMI! — Tunisian street runner design system
    Bright, sun-baked, playful. All HSL.
    =========================================================== */
 
@@ -50,6 +50,16 @@
     --road-line: 45 95% 60%;
     --coin: 45 100% 55%;
     --intro-background: 0 0% 0%;
+    --runner-skin: 0 0% 97%;
+    --runner-shade: 0 0% 78%;
+    --runner-shirt: 358 74% 48%;
+    --runner-shirtShade: 358 76% 31%;
+    --runner-pants: 220 15% 19%;
+    --runner-rear: 220 15% 12%;
+    --runner-ink: 225 20% 6%;
+    --runner-sole: 0 0% 100%;
+    --runner-mouth: 355 65% 16%;
+    --runner-sweat: 201 80% 72%;
 
     /* Gradients */
     --gradient-sky: linear-gradient(180deg, hsl(var(--sky-top)) 0%, hsl(var(--sky-bottom)) 100%);

@@ -20,16 +20,16 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       // Disabled in dev to avoid SW caching issues inside Lovable preview iframes
       devOptions: { enabled: false },
-      includeAssets: ["favicon.ico", "robots.txt", "pwa-512.png"],
+      includeAssets: ["favicon.png", "robots.txt", "pwa-512.png"],
       manifest: {
-        name: "Ejrii YAA Rjab!",
-        short_name: "Run Rjab",
+        name: "Ejrii YAA Toohemi!",
+        short_name: "Run TOOHEMI",
         description: "Tunisian street runner — dodge dogs, scooters, grandmas.",
         start_url: "/",
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#2d1b4e",
+        background_color: "#000000",
         theme_color: "#e02541",
         icons: [
           { src: "/pwa-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

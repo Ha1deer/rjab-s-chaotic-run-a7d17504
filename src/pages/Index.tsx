@@ -3,7 +3,6 @@ import { StartScreen } from "@/components/StartScreen";
 import { PlayScreen } from "@/components/PlayScreen";
 import { SettingsScreen } from "@/components/SettingsScreen";
 import { GameOverScreen } from "@/components/GameOverScreen";
-import { LoadingScreen } from "@/components/LoadingScreen";
 import { CompanyIntro } from "@/components/CompanyIntro";
 import { MissionsScreen } from "@/components/MissionsScreen";
 import { StoreScreen } from "@/components/StoreScreen";
@@ -15,7 +14,7 @@ import { preloadAssets } from "@/game/preload";
 // Warm asset cache the moment the app mounts so tapping Play is instant.
 preloadAssets();
 
-type Screen = "intro" | "start" | "loading" | "play" | "settings" | "missions" | "store" | "gameover";
+type Screen = "intro" | "start" | "play" | "settings" | "missions" | "store" | "gameover";
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>("intro");
@@ -48,7 +47,6 @@ const Index = () => {
     <div className="fixed inset-0 overflow-hidden bg-background">
       <div className="relative h-full w-full max-w-[820px] mx-auto">
         {screen === "intro" && <CompanyIntro onDone={() => setScreen("start")} />}
-        {screen === "loading" && <LoadingScreen onReady={() => setScreen("play")} />}
         {screen === "start" && (
           <StartScreen
             onPlay={() => setScreen("play")}
