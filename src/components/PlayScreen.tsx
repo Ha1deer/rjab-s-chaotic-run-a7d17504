@@ -1,4 +1,4 @@
-import { Pause, Play, Home, Coins, Heart } from "lucide-react";
+import { Pause, Play, Home, Coins, Heart, Magnet, Shield, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GameCanvas } from "@/components/GameCanvas";
 import { useGameStore } from "@/game/store";
@@ -6,6 +6,7 @@ import { useT } from "@/game/useT";
 import { sfx } from "@/game/audio";
 import type { GameEventKey } from "@/game/engine";
 import { MAX_HEARTS } from "@/game/engine";
+import type { PowerUpKind } from "@/game/rules";
 
 interface Props {
   onExit: () => void;
@@ -17,6 +18,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
   const [score, setScore] = useState(0);
   const [coins, setCoins] = useState(0);
   const [hearts, setHearts] = useState(MAX_HEARTS);
+  const [powerups, setPowerups] = useState<Record<PowerUpKind, number>>({ magnet: 0, shield: 0, boost: 0 });
   const [paused, setPaused] = useState(false);
   const [event, setEvent] = useState<{ key: Exclude<GameEventKey, null>; id: number } | null>(null);
   const [showHint, setShowHint] = useState(true);
@@ -32,6 +34,7 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
     <div className="absolute inset-0 overflow-hidden">
       <GameCanvas
         paused={paused}
+        onPowerups={setPowerups}
         onScore={(s, c, h) => { setScore(s); setCoins(c); setHearts(h); }}
         onEvent={(e) => {
           eventIdRef.current += 1;
@@ -67,6 +70,12 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
             </span>
             <span className="chip !py-0.5 text-xs"><Coins className="h-3 w-3 text-accent" /> {coins}</span>
             {high > 0 && <span className="chip !py-0.5 text-xs">{high}{t.meters}</span>}
+          </div>
+          <div className="flex flex-wrap justify-end gap-1" aria-live="off">
+            {(Object.keys(powerups) as PowerUpKind[]).filter(k => powerups[k] > 0).map(k => {
+              const Icon = k === "magnet" ? Magnet : k === "shield" ? Shield : Zap;
+              return <span key={k} className="chip !px-2 !py-0.5 text-xs" title={t.powerups[k]}><Icon className="h-3 w-3 text-secondary" /><span>{t.powerups[k]}</span><span className="tabular-nums">{Math.ceil(powerups[k])}s</span></span>;
+            })}
           </div>
         </div>
       </div>

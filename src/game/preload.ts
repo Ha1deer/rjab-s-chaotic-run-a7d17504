@@ -1,5 +1,6 @@
 // Preload + decode every game asset so the world renders fully on first frame.
 // TOOHEMI + dog are drawn procedurally on canvas (no sprite frames needed).
+import { obstacleSource } from "./obstacleAssets";
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
 import watermelonImg from "@/assets/obstacle-watermelon.webp";
@@ -35,6 +36,7 @@ export const BG_SCENES: string[] = [
 const CRITICAL_ASSETS: string[] = [
   binImg, scooterImg, watermelonImg, tagineImg, cartImg, scooterPileImg,
   olivesImg, couscousImg, spicesImg, coinImg, catImg, policeImg,
+  ...(["donkey", "oranges", "pots", "bicycle"] as const).map(key => obstacleSource(key).fallback),
 ];
 
 let cached: Promise<void> | null = null;

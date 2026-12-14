@@ -10,21 +10,31 @@ export interface RunnerPose {
 }
 
 export type Accessory = "none" | "football" | "groom" | "tourist" | "chef" | "astronaut" | "hero" | "jebba";
-export interface SkinLook { colors: Partial<RunnerPalette>; accessory: Accessory }
+export interface SkinLook { colors: Partial<Record<keyof RunnerPalette, string>>; accessory: Accessory }
 
 /** Outfit per skin: recolours clothes only and adds one accessory; body and face stay TOOHEMI. */
 export const SKIN_LOOKS: Record<string, SkinLook> = {
   classic:   { colors: {}, accessory: "none" },
-  football:  { colors: { shirt: "#d0122f", shirtShade: "#8c0b20", pants: "#f4f4f4", rear: "#c9c9c9" }, accessory: "football" },
-  groom:     { colors: { shirt: "#22232b", shirtShade: "#111218", pants: "#22232b", rear: "#111218" }, accessory: "groom" },
-  tourist:   { colors: { shirt: "#3ec28f", shirtShade: "#24845e", pants: "#c48a4a", rear: "#8d6131" }, accessory: "tourist" },
-  chef:      { colors: { shirt: "#fbfbfb", shirtShade: "#d3d3d8", pants: "#2b2b30", rear: "#18181c" }, accessory: "chef" },
-  astronaut: { colors: { shirt: "#e9edf3", shirtShade: "#a9b3c3", pants: "#e9edf3", rear: "#a9b3c3" }, accessory: "astronaut" },
-  hero:      { colors: { shirt: "#1f5fd6", shirtShade: "#133e8f", pants: "#1f5fd6", rear: "#133e8f" }, accessory: "hero" },
-  jebba:     { colors: { shirt: "#f3e7cc", shirtShade: "#c9b78f", pants: "#f3e7cc", rear: "#c9b78f" }, accessory: "jebba" },
+  football:  { colors: { shirt: "--outfit-flag", shirtShade: "--outfit-flagShade", pants: "--outfit-white", rear: "--outfit-silver" }, accessory: "football" },
+  groom:     { colors: { shirt: "--outfit-formal", shirtShade: "--outfit-formalShade", pants: "--outfit-formal", rear: "--outfit-formalShade" }, accessory: "groom" },
+  tourist:   { colors: { shirt: "--outfit-holiday", shirtShade: "--outfit-holidayShade", pants: "--outfit-shorts", rear: "--outfit-shortsShade" }, accessory: "tourist" },
+  chef:      { colors: { shirt: "--outfit-white", shirtShade: "--outfit-silver", pants: "--outfit-formal", rear: "--outfit-formalShade" }, accessory: "chef" },
+  astronaut: { colors: { shirt: "--outfit-space", shirtShade: "--outfit-spaceShade", pants: "--outfit-space", rear: "--outfit-spaceShade" }, accessory: "astronaut" },
+  hero:      { colors: { shirt: "--outfit-hero", shirtShade: "--outfit-heroShade", pants: "--outfit-hero", rear: "--outfit-heroShade" }, accessory: "hero" },
+  jebba:     { colors: { shirt: "--outfit-jebba", shirtShade: "--outfit-jebbaShade", pants: "--outfit-jebba", rear: "--outfit-jebbaShade" }, accessory: "jebba" },
 };
 
-export type RunnerPalette = Record<"skin" | "shade" | "shirt" | "shirtShade" | "pants" | "rear" | "ink" | "sole" | "mouth" | "sweat", string>;
+export type RunnerPalette = Record<"skin" | "shade" | "shirt" | "shirtShade" | "pants" | "rear" | "ink" | "sole" | "mouth" | "sweat" | "cape" | "metal" | "gold" | "hat" | "visor", string>;
+export function readRunnerLooks() {
+  const css = getComputedStyle(document.documentElement);
+  const color = (token: string) => `hsl(${css.getPropertyValue(token).trim()})`;
+  const keys: (keyof RunnerPalette)[] = ["skin", "shade", "shirt", "shirtShade", "pants", "rear", "ink", "sole", "mouth", "sweat", "cape", "metal", "gold", "hat", "visor"];
+  const base = Object.fromEntries(keys.map(key => [key, color(`--runner-${key}`)])) as RunnerPalette;
+  return Object.fromEntries(Object.entries(SKIN_LOOKS).map(([id, look]) => [id, {
+    accessory: look.accessory,
+    palette: { ...base, ...Object.fromEntries(Object.entries(look.colors).map(([key, token]) => [key, color(token)])) } as RunnerPalette,
+  }]));
+}
 type Point = { x: number; y: number };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -94,11 +104,11 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
   };
   if (accessory === "hero") {
     const flap = Math.sin(pose.time * 14) * 6;
-    ctx.fillStyle = "#d8262f";
+    ctx.fillStyle = c.cape;
     ctx.beginPath(); ctx.moveTo(-6, -88 + bob); ctx.quadraticCurveTo(-40, -70 + bob + flap, -52 - air * 8, -34 + flap);
     ctx.lineTo(-18, -40 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  if (accessory === "astronaut") ellipse(-24, -66 + bob, 10, 18, "#bcc5d3");
+  if (accessory === "astronaut") ellipse(-24, -66 + bob, 10, 18, c.metal);
   leg(true); arm(true);
   // Belly follows the stride; head stays steady instead of wobbling with every limb.
   ellipse(2 + Math.sin(cycle - 0.4) * 0.8, -64 + bob, 29, 29, c.shirt, -0.07);
@@ -107,24 +117,24 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
   ctx.strokeStyle = c.ink; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-20, -39 + bob); ctx.quadraticCurveTo(5, -34 + bob, 26, -41 + bob); ctx.stroke();
   if (accessory === "football") {
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 20px system-ui"; ctx.textAlign = "center";
+    ctx.fillStyle = c.sole; ctx.font = "bold 20px system-ui"; ctx.textAlign = "center";
     ctx.fillText("10", 6, -58 + bob); ctx.strokeText("10", 6, -58 + bob);
   } else if (accessory === "groom") {
-    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(-2, -91 + bob); ctx.lineTo(14, -91 + bob); ctx.lineTo(6, -70 + bob); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#c81e3a"; ctx.beginPath(); ctx.moveTo(6, -86 + bob); ctx.lineTo(-2, -91 + bob); ctx.lineTo(-2, -81 + bob); ctx.lineTo(14, -91 + bob); ctx.lineTo(14, -81 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.sole; ctx.beginPath(); ctx.moveTo(-2, -91 + bob); ctx.lineTo(14, -91 + bob); ctx.lineTo(6, -70 + bob); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c.cape; ctx.beginPath(); ctx.moveTo(6, -86 + bob); ctx.lineTo(-2, -91 + bob); ctx.lineTo(-2, -81 + bob); ctx.lineTo(14, -91 + bob); ctx.lineTo(14, -81 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (accessory === "chef") {
-    for (let i = 0; i < 3; i++) { ctx.fillStyle = "#30303a"; ctx.beginPath(); ctx.arc(12, -78 + i * 11 + bob, 2.4, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(12, -78 + i * 11 + bob, 2.4, 0, Math.PI * 2); ctx.fill(); }
   } else if (accessory === "hero") {
-    ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.moveTo(6, -80 + bob); ctx.lineTo(18, -70 + bob); ctx.lineTo(6, -56 + bob); ctx.lineTo(-6, -70 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.gold; ctx.beginPath(); ctx.moveTo(6, -80 + bob); ctx.lineTo(18, -70 + bob); ctx.lineTo(6, -56 + bob); ctx.lineTo(-6, -70 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (accessory === "astronaut") {
-    ctx.fillStyle = "#e04b3a"; ctx.fillRect(-4, -74 + bob, 18, 10); ctx.strokeRect(-4, -74 + bob, 18, 10);
+    ctx.fillStyle = c.cape; ctx.fillRect(-4, -74 + bob, 18, 10); ctx.strokeRect(-4, -74 + bob, 18, 10);
   } else if (accessory === "jebba") {
-    ctx.strokeStyle = "#c9932b"; ctx.lineWidth = 3;
+    ctx.strokeStyle = c.gold; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(6, -92 + bob); ctx.lineTo(6, -40 + bob); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-22, -46 + bob); ctx.quadraticCurveTo(5, -40 + bob, 30, -47 + bob); ctx.stroke();
     ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5;
   } else if (accessory === "tourist") {
-    ctx.fillStyle = "#ffe066";
+    ctx.fillStyle = c.gold;
     for (const [x, y] of [[-10, -72], [14, -60], [-2, -50]]) { ctx.beginPath(); ctx.arc(x, y + bob, 3.5, 0, Math.PI * 2); ctx.fill(); }
   }
   leg(false);
@@ -150,27 +160,27 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
   ctx.quadraticCurveTo(hx + 18, hy + 2, hx + 22, hy + 9);
   ctx.quadraticCurveTo(hx + 8, hy + 15, hx - (air > 0.5 ? 15 : 1), hy + 7); ctx.fill();
   if (accessory === "chef") {
-    ellipse(hx, hy - 20, 19, 6, "#ffffff");
-    ctx.fillStyle = "#ffffff"; ctx.beginPath();
+    ellipse(hx, hy - 20, 19, 6, c.sole);
+    ctx.fillStyle = c.sole; ctx.beginPath();
     ctx.moveTo(hx - 15, hy - 22); ctx.lineTo(hx - 16, hy - 42); ctx.arc(hx - 7, hy - 46, 9, Math.PI, 0); ctx.arc(hx + 7, hy - 47, 10, Math.PI, 0);
     ctx.lineTo(hx + 15, hy - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (accessory === "tourist") {
-    ellipse(hx, hy - 17, 30, 6, "#f2cf6a");
-    ctx.fillStyle = "#f2cf6a"; ctx.beginPath(); ctx.ellipse(hx, hy - 22, 16, 11, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#d8462f"; ctx.fillRect(hx - 16, hy - 23, 32, 5);
+    ellipse(hx, hy - 17, 30, 6, c.hat);
+    ctx.fillStyle = c.hat; ctx.beginPath(); ctx.ellipse(hx, hy - 22, 16, 11, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.cape; ctx.fillRect(hx - 16, hy - 23, 32, 5);
   } else if (accessory === "groom") {
-    ctx.fillStyle = "#15161c"; ctx.fillRect(hx - 15, hy - 44, 30, 24); ctx.strokeRect(hx - 15, hy - 44, 30, 24);
-    ellipse(hx, hy - 20, 24, 4.5, "#15161c");
+    ctx.fillStyle = c.ink; ctx.fillRect(hx - 15, hy - 44, 30, 24); ctx.strokeRect(hx - 15, hy - 44, 30, 24);
+    ellipse(hx, hy - 20, 24, 4.5, c.ink);
   } else if (accessory === "astronaut") {
-    ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = "#9ad8ff";
+    ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = c.visor;
     ctx.beginPath(); ctx.arc(hx, hy + 2, 31, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(hx, hy + 2, 31, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy + 2, 24, -2.4, -1.7); ctx.stroke();
+    ctx.strokeStyle = c.sole; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy + 2, 24, -2.4, -1.7); ctx.stroke();
     ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5;
   } else if (accessory === "hero") {
-    ctx.fillStyle = "#d8262f"; ctx.fillRect(hx - 20, hy - 9, 40, 8); ctx.strokeRect(hx - 20, hy - 9, 40, 8);
+    ctx.fillStyle = c.cape; ctx.fillRect(hx - 20, hy - 9, 40, 8); ctx.strokeRect(hx - 20, hy - 9, 40, 8);
   } else if (accessory === "football") {
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(hx, hy, 20, -2.8, -0.35); ctx.stroke();
+    ctx.strokeStyle = c.sole; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(hx, hy, 20, -2.8, -0.35); ctx.stroke();
     ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5;
   }
   arm(false);

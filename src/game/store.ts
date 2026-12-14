@@ -2,14 +2,19 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Lang } from "./i18n";
 import type { Difficulty, GameSettings } from "./engine";
+import { DAILY_REWARD_COINS, canClaimDaily, rewardDay } from "./rules";
 
-export type SkinId = "classic" | "football" | "groom" | "tourist";
+export type SkinId = "classic" | "football" | "groom" | "tourist" | "chef" | "astronaut" | "hero" | "jebba";
 
 export const SKINS: { id: SkinId; price: number; tint: string }[] = [
   { id: "classic", price: 0, tint: "" },
   { id: "football", price: 200, tint: "hue-rotate(-20deg) saturate(1.4)" },
   { id: "groom", price: 600, tint: "saturate(0) brightness(1.4) contrast(1.1)" },
-  { id: "tourist", price: 1200, tint: "hue-rotate(80deg) saturate(1.2)" },
+  { id: "tourist", price: 1200, tint: "" },
+  { id: "chef", price: 300, tint: "" },
+  { id: "astronaut", price: 800, tint: "" },
+  { id: "hero", price: 1000, tint: "" },
+  { id: "jebba", price: 450, tint: "" },
 ];
 
 // ---------------- Missions ----------------
@@ -77,6 +82,8 @@ function rollDailyMissions(): Mission[] {
 
 interface GameStoreState {
   lang: Lang;
+  rewardDay: string;
+  claimDailyReward: () => boolean;
   coins: number;
   highScore: number;
   ownedSkins: SkinId[];
@@ -113,6 +120,12 @@ export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
       lang: "en",
+      rewardDay: "",
+      claimDailyReward: () => {
+        if (!canClaimDaily(get().rewardDay)) return false;
+        set({ coins: get().coins + DAILY_REWARD_COINS, rewardDay: rewardDay() });
+        return true;
+      },
       coins: 0,
       highScore: 0,
       ownedSkins: ["classic"],

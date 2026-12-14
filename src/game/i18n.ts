@@ -13,6 +13,10 @@ type Dict = {
   tagline: string;
   play: string;
   shop: string;
+  campaign: string;
+  comingSoon: string;
+  dailyReward: string;
+  powerups: { magnet: string; shield: string; boost: string };
   settings: string;
   language: string;
   back: string;
@@ -75,6 +79,10 @@ export const T: Record<Lang, Dict> = {
     tagline: "Run TOOHEMI, run! The dogs are coming!",
     play: "Play",
     shop: "Shop",
+    campaign: "Campaign",
+    comingSoon: "Coming soon",
+    dailyReward: "Daily chest",
+    powerups: { magnet: "Magnet", shield: "Shield", boost: "Speed boost" },
     settings: "Settings",
     language: "Language",
     back: "Back",
@@ -100,7 +108,7 @@ export const T: Record<Lang, Dict> = {
     events: {
       water: "Neighbor threw water!",
       wedding: "Wedding blocking the road!",
-      cat: "Cat! Dogs distracted",
+      cat: "Cat on the road!",
       police: "Police! Slow down",
     },
     skins: {
@@ -108,6 +116,10 @@ export const T: Record<Lang, Dict> = {
       football: { name: "Football Star", desc: "Tunisia jersey" },
       groom: { name: "The Groom", desc: "Wedding outfit" },
       tourist: { name: "Tourist", desc: "Hat and shorts" },
+      chef: { name: "Chef TOOHEMI", desc: "Double-breasted jacket & toque" },
+      astronaut: { name: "Astro TOOHEMI", desc: "Space suit & bubble helmet" },
+      hero: { name: "Super TOOHEMI", desc: "Flying cape & eye mask" },
+      jebba: { name: "Jebba TOOHEMI", desc: "Embroidered Tunisian jebba" },
     },
     bark: "WOOF WOOF!",
     difficulty: "Difficulty",
@@ -139,6 +151,10 @@ export const T: Record<Lang, Dict> = {
     tagline: "Cours TOOHEMI, cours ! Les chiens arrivent !",
     play: "Jouer",
     shop: "Boutique",
+    campaign: "Campagne",
+    comingSoon: "Bientôt disponible",
+    dailyReward: "Coffre quotidien",
+    powerups: { magnet: "Aimant", shield: "Bouclier", boost: "Turbo" },
     settings: "Paramètres",
     language: "Langue",
     back: "Retour",
@@ -172,6 +188,10 @@ export const T: Record<Lang, Dict> = {
       football: { name: "Star du foot", desc: "Maillot Tunisie" },
       groom: { name: "Le marié", desc: "Tenue de mariage" },
       tourist: { name: "Touriste", desc: "Chapeau et short" },
+      chef: { name: "Chef TOOHEMI", desc: "Veste blanche et toque" },
+      astronaut: { name: "Astro TOOHEMI", desc: "Combinaison spatiale et casque" },
+      hero: { name: "Super TOOHEMI", desc: "Cape et masque" },
+      jebba: { name: "TOOHEMI en jebba", desc: "Jebba tunisienne brodée" },
     },
     bark: "OUAF OUAF !",
     difficulty: "Difficulté",
@@ -203,6 +223,10 @@ export const T: Record<Lang, Dict> = {
     tagline: "اجرِ يا توهامي، الكلاب وراك!",
     play: "العب",
     shop: "المتجر",
+    campaign: "الحملة",
+    comingSoon: "قريبًا",
+    dailyReward: "الصندوق اليومي",
+    powerups: { magnet: "مغناطيس", shield: "درع", boost: "تسارع" },
     settings: "الإعدادات",
     language: "اللغة",
     back: "رجوع",
@@ -236,6 +260,10 @@ export const T: Record<Lang, Dict> = {
       football: { name: "نجم الكرة", desc: "قميص تونس" },
       groom: { name: "العريس", desc: "بدلة العرس" },
       tourist: { name: "السائح", desc: "قبعة وشورت" },
+      chef: { name: "توهامي الطباخ", desc: "سترة بيضاء وقبعة الطباخ" },
+      astronaut: { name: "توهامي الفضائي", desc: "بدلة فضاء وخوذة" },
+      hero: { name: "توهامي البطل", desc: "عباءة وقناع" },
+      jebba: { name: "توهامي بالجبّة", desc: "جبّة تونسية مطرّزة" },
     },
     bark: "هاو هاو!",
     difficulty: "الصعوبة",

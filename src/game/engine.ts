@@ -1,7 +1,9 @@
 import { sfx } from "./audio";
 
 import { BG_SCENES } from "./preload";
-import { drawRunner, type RunnerPalette } from "./runner";
+import { drawRunner, readRunnerLooks } from "./runner";
+import { obstacleSource } from "./obstacleAssets";
+import { POWERUP_SECONDS, loseHeart, shieldImpact, pickupReach, type PowerUpKind } from "./rules";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
@@ -34,6 +36,8 @@ export interface GameCallbacks {
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
   getSkinFilter: () => string;
+  getSkinId?: () => string;
+  onPowerups?: (timers: Record<PowerUpKind, number>) => void;
   getSettings: () => GameSettings;
 }
 
@@ -71,8 +75,9 @@ const DIFFICULTY_TUNING: Record<Difficulty, { startSpeed: number; maxSpeed: numb
   hard: { startSpeed: 640, maxSpeed: 1300, spawnMul: 0.8, gapDecay: 95 },
 };
 
-function loadImage(src: string): HTMLImageElement {
+function loadImage(src: string, fallback?: string): HTMLImageElement {
   const img = new Image();
+  if (fallback && fallback !== src) img.onerror = () => { img.onerror = null; img.src = fallback; };
   img.src = src;
   return img;
 }
@@ -104,7 +109,13 @@ export class GameEngine {
   private jumpVariant = 0;
   private stridePhase = 0;
   private landingTimer = 0;
-  private runnerPalette: RunnerPalette;
+  private runnerLooks = readRunnerLooks();
+  private powerups: { x: number; y: number; kind: PowerUpKind }[] = [];
+  private powerTimers: Record<PowerUpKind, number> = { magnet: 0, shield: 0, boost: 0 };
+  private powerTimer = 4;
+  private peels: { x: number; touched: boolean }[] = [];
+  private peelTimer = 11;
+  private slipTimer = 0;
   private hurtTimer = 0;
   private coyoteTimer = 0;
   private jumpBuffer = 0;
@@ -168,6 +179,10 @@ export class GameEngine {
     olives: loadImage(olivesImg),
     couscous: loadImage(couscousImg),
     spices: loadImage(spicesImg),
+    donkey: loadImage(obstacleSource("donkey").src, obstacleSource("donkey").fallback),
+    oranges: loadImage(obstacleSource("oranges").src, obstacleSource("oranges").fallback),
+    pots: loadImage(obstacleSource("pots").src, obstacleSource("pots").fallback),
+    bicycle: loadImage(obstacleSource("bicycle").src, obstacleSource("bicycle").fallback),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
     police: loadImage(policeImg),
@@ -184,12 +199,6 @@ export class GameEngine {
     if (!c) throw new Error("No 2D context");
     this.ctx = c;
     this.cb = cb;
-    const css = getComputedStyle(document.documentElement);
-    this.runnerPalette = Object.fromEntries(
-      ["skin", "shade", "shirt", "shirtShade", "pants", "rear", "ink", "sole", "mouth", "sweat"].map(
-        (key) => [key, `hsl(${css.getPropertyValue(`--runner-${key}`).trim()})`],
-      ),
-    ) as RunnerPalette;
     this.resize();
   }
 
@@ -219,6 +228,13 @@ export class GameEngine {
     this.distance = 0;
     this.timeAlive = 0;
     this.collected = 0;
+    this.powerups = [];
+    this.powerTimers = { magnet: 0, shield: 0, boost: 0 };
+    this.powerTimer = 4;
+    this.peels = [];
+    this.peelTimer = 11;
+    this.slipTimer = 0;
+    this.cb.onPowerups?.({ ...this.powerTimers });
     this.dogX = DOG_OFFSCREEN_X;
     this.dogVisibleTimer = 0; // no intro cameo — dog only appears on hit
     this.hearts = MAX_HEARTS;
@@ -259,9 +275,9 @@ export class GameEngine {
     cancelAnimationFrame(this.raf);
   }
 
-  pause() { this.paused = true; }
+  pause() { this.paused = true; cancelAnimationFrame(this.raf); }
   resume() {
-    if (this.running) {
+    if (this.running && this.paused) {
       this.paused = false;
       this.last = performance.now();
       this.loop(this.last);
@@ -300,7 +316,7 @@ export class GameEngine {
     this.last = t;
     this.update(dt);
     this.render();
-    this.raf = requestAnimationFrame(this.loop);
+    if (this.running && !this.paused) this.raf = requestAnimationFrame(this.loop);
   };
 
   private tryJump() {
@@ -333,7 +349,9 @@ export class GameEngine {
 
   private update(dt: number) {
     this.timeAlive += dt;
-    const speedMul = this.activeEvent === "police" ? 0.55 : 1;
+    for (const kind of Object.keys(this.powerTimers) as PowerUpKind[]) this.powerTimers[kind] = Math.max(0, this.powerTimers[kind] - dt);
+    this.slipTimer = Math.max(0, this.slipTimer - dt);
+    const speedMul = (this.activeEvent === "police" ? 0.55 : 1) * (this.powerTimers.boost > 0 ? 1.25 : 1) * (this.slipTimer > 0 ? 0.75 : 1);
     this.speed = Math.min(this.maxSpeed, this.speed + dt * 8);
     const s = this.speed * speedMul;
 
@@ -420,6 +438,19 @@ export class GameEngine {
 
 
     if (this.spawnEnabled) {
+      this.powerTimer -= dt;
+      if (this.powerTimer <= 0) {
+        this.powerTimer = 9 + Math.random() * 5;
+        const kinds: PowerUpKind[] = ["magnet", "shield", "boost"];
+        const x = Math.max(this.width + 40, ...this.obstacles.map(o => o.x + o.w + 140));
+        this.powerups.push({ x, y: this.groundY - 75, kind: kinds[Math.floor(Math.random() * kinds.length)] });
+      }
+      this.peelTimer -= dt;
+      if (this.peelTimer <= 0) {
+        this.peelTimer = 14 + Math.random() * 7;
+        const x = Math.max(this.width + 100, ...this.obstacles.map(o => o.x + o.w + 260));
+        this.peels.push({ x, touched: false });
+      }
       // spawn obstacles
       this.spawnTimer += dt;
       const spawnMul = DIFFICULTY_TUNING[this.cb.getSettings().difficulty].spawnMul;
@@ -454,6 +485,10 @@ export class GameEngine {
       }
     }
 
+    for (const p of this.powerups) p.x -= s * dt;
+    this.powerups = this.powerups.filter(p => p.x > -50);
+    for (const p of this.peels) p.x -= s * dt;
+    this.peels = this.peels.filter(p => p.x > -60);
     for (const o of this.obstacles) o.x -= s * dt;
     this.obstacles = this.obstacles.filter((o) => o.x + o.w > -50);
 
@@ -471,6 +506,7 @@ export class GameEngine {
     this.floats = this.floats.filter((f) => f.life > 0);
 
     this.handleCollisions();
+    this.cb.onPowerups?.({ ...this.powerTimers });
 
     // running dust trail (lighter)
     if (!this.isJumping && !this.cb.getSettings().reducedFx && Math.random() < 0.25) {
@@ -662,18 +698,23 @@ export class GameEngine {
       { img: this.makeShape("hookah"),     w: 80,  h: 125, groundOffset: 9 },
       { img: this.makeShape("streetlamp"), w: 70,  h: 165, groundOffset: 8 },
       { img: this.makeShape("sign"),       w: 105, h: 150, groundOffset: 6 },
-      { img: this.makeShape("donkey"),     w: 145, h: 130, groundOffset: 4 },
+      { img: this.imgs.donkey,             w: 122, h: 128, groundOffset: 0 },
+      { img: this.imgs.oranges,            w: 106, h: 107, groundOffset: 0 },
+      { img: this.imgs.pots,               w: 52, h: 120, groundOffset: 0 },
+      { img: this.imgs.bicycle,            w: 150, h: 98, groundOffset: 0 },
       { img: this.makeShape("trashpile"),  w: 130, h: 105, groundOffset: 6 },
     ];
 
-    const t = types[Math.floor(Math.random() * types.length)];
+    const ready = types.filter(t => t.img.complete && t.img.naturalWidth > 0);
+    const t = ready[Math.floor(Math.random() * ready.length)];
+    if (!t) return;
     // Enforce a minimum air-gap from the previous obstacle so the player can always
     // land and re-jump. Gap scales with speed (faster → more room).
     const minGap = 320 + (this.speed - 460) * 0.55 + Math.random() * 90;
     const rightMostObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), -Infinity);
     // Also keep clear of any pending coin arc so coins don't sit inside an obstacle.
     const rightMostCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 24), -Infinity);
-    const rightMost = Math.max(rightMostObs, rightMostCoin);
+    const rightMost = Math.max(rightMostObs, rightMostCoin, ...this.peels.map(p => p.x + 120), ...this.powerups.map(p => p.x + 80));
     const x = Math.max(this.width + 60, rightMost + minGap);
     this.obstacles.push({ x, y: this.groundY - t.h + t.groundOffset, w: t.w, h: t.h, img: t.img });
   }
@@ -716,11 +757,28 @@ export class GameEngine {
 
   private handleCollisions() {
     const pb = this.playerBox();
+    const center = { x: pb.x + pb.w / 2, y: pb.y + pb.h / 2 };
+    this.powerups = this.powerups.filter(p => {
+      if (Math.hypot(p.x - center.x, p.y - center.y) > 50) return true;
+      this.powerTimers[p.kind] = POWERUP_SECONDS[p.kind];
+      sfx.coin();
+      return false;
+    });
+    for (const peel of this.peels) {
+      if (!peel.touched && !this.isJumping && Math.abs(peel.x - center.x) < 40) {
+        peel.touched = true;
+        this.slipTimer = 0.8;
+        this.shoutText = "Whoooops!";
+        this.shoutLife = 1.1;
+        sfx.jump();
+      }
+    }
     for (const c of this.coins) {
       if (c.collected) continue;
       const dx = c.x - (pb.x + pb.w / 2);
       const dy = c.y - (pb.y + pb.h / 2);
-      if (dx * dx + dy * dy < 42 * 42) {
+      const reach = pickupReach("magnet", this.powerTimers.magnet > 0);
+      if (dx * dx + dy * dy < reach * reach) {
         c.collected = true;
         this.collected++;
         sfx.coin();
@@ -750,18 +808,25 @@ export class GameEngine {
   }
 
   private hit() {
+    const shield = shieldImpact(this.powerTimers.shield);
+    if (shield.blocked) {
+      this.powerTimers.shield = shield.remaining;
+      this.hurtTimer = 1.2;
+      sfx.coin();
+      return;
+    }
     this.hurtTimer = 1.2;
     // Each hit costs one heart and the dog dashes back in for a cameo.
-    this.hearts -= 1;
+    this.hearts = loseHeart(this.hearts);
     this.dogVisibleTimer = DOG_VISIBLE_TIME;
     this.dogX = DOG_ENTER_X; // pop in immediately
     this.speed = Math.max(380, this.speed * 0.78);
     sfx.hit();
     this.shakeAmt = 14;
     this.shakeT = 0.35;
-    this.floats.push({ x: this.px + 40, y: this.py + 10, vy: -100, life: 0.9, text: "-1 ♥", color: "hsl(0 90% 60%)" });
+    this.floats.push({ x: this.px + 40, y: this.py + 10, vy: -100, life: 0.9, text: "-1", color: "hsl(0 90% 60%)" });
     if (this.cb.getSettings().vibrate && "vibrate" in navigator) navigator.vibrate(80);
-    if (this.hearts < 0) {
+    if (this.hearts === 0) {
       this.gameOver();
     }
   }
@@ -853,9 +918,11 @@ export class GameEngine {
 
     // obstacles
     for (const o of this.obstacles) {
-      if (!o.img.complete) continue;
+      if (!o.img.complete || !o.img.naturalWidth) continue;
       ctx.drawImage(o.img, o.x, o.y, o.w, o.h);
     }
+
+    this.drawPickups();
 
     // dog (behind player)
     this.drawDog();
@@ -933,9 +1000,45 @@ export class GameEngine {
   }
 
 
+  private drawPickups() {
+    const ctx = this.ctx;
+    const c = this.runnerLooks.classic.palette;
+    for (const p of this.powerups) {
+      const y = p.y + Math.sin(this.timeAlive * 4) * 4;
+      ctx.save(); ctx.translate(p.x, y);
+      ctx.fillStyle = p.kind === "magnet" ? c.cape : p.kind === "shield" ? c.visor : c.gold;
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = c.ink; ctx.fillStyle = c.ink;
+      if (p.kind === "magnet") {
+        ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-9, -10); ctx.lineTo(-9, 3); ctx.arc(0, 3, 9, Math.PI, 0, true); ctx.lineTo(9, -10); ctx.stroke();
+        ctx.strokeStyle = c.sole; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-9, -10); ctx.lineTo(-9, -5); ctx.moveTo(9, -10); ctx.lineTo(9, -5); ctx.stroke();
+      } else if (p.kind === "shield") {
+        ctx.beginPath(); ctx.moveTo(-11, -10); ctx.lineTo(11, -10); ctx.lineTo(10, 4); ctx.quadraticCurveTo(5, 11, 0, 14); ctx.quadraticCurveTo(-5, 11, -10, 4); ctx.closePath(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(4, -15); ctx.lineTo(-8, 2); ctx.lineTo(0, 2); ctx.lineTo(-3, 15); ctx.lineTo(10, -3); ctx.lineTo(2, -3); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    for (const p of this.peels) {
+      ctx.save(); ctx.translate(p.x, this.groundY - 5); ctx.rotate(p.touched ? -0.3 : 0);
+      ctx.fillStyle = c.gold; ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, -25); ctx.quadraticCurveTo(0, -4, -24, 0); ctx.quadraticCurveTo(-4, 10, 0, -7); ctx.quadraticCurveTo(9, 12, 26, 0); ctx.quadraticCurveTo(5, -1, 4, -25); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    if (this.powerTimers.shield > 0) {
+      ctx.save(); ctx.strokeStyle = c.visor; ctx.lineWidth = 4; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.ellipse(this.px + PLAYER_W / 2, this.py + PLAYER_H / 2, 52, 80, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    if (this.powerTimers.boost > 0) {
+      ctx.save(); ctx.strokeStyle = c.gold; ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(this.px - 40, this.py + 30 + i * 25); ctx.lineTo(this.px + 10, this.py + 30 + i * 25); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+
   private drawDog() {
     const ctx = this.ctx;
-    const distracted = this.activeEvent === "cat";
     // Dog sits at a steady chase distance; it only steps forward on a hit.
     const dogX = this.dogX;
     const w = 96, h = 78;
@@ -944,12 +1047,11 @@ export class GameEngine {
     const cx = dogX + w / 2;
     const feetY = this.groundY + 2;
     ctx.save();
-    if (distracted) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); }
     this.drawProceduralDog(ctx, cx, feetY + bob);
     ctx.restore();
 
     // bark bubble
-    if (this.dogShowBark > 0 && dogX > -50 && !distracted) {
+    if (this.dogShowBark > 0 && dogX > -50) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.dogShowBark / 0.7);
       ctx.font = "bold 18px Bangers, Fredoka";
@@ -1189,14 +1291,16 @@ export class GameEngine {
   private drawToohemi(ctx: CanvasRenderingContext2D, cx: number, feetY: number, jumping: boolean) {
     const height = Math.max(0, this.groundY - PLAYER_H - this.py);
     ctx.save();
-    ctx.filter = this.cb.getSkinFilter() || "none";
+    const look = this.runnerLooks[this.cb.getSkinId?.() || "classic"] || this.runnerLooks.classic;
+    ctx.filter = "none";
     drawRunner(ctx, cx, feetY, {
       phase: this.stridePhase,
       time: this.timeAlive,
       airborne: jumping ? Math.min(1, height / 55) : 0,
       variant: this.jumpVariant,
       landing: this.cb.getSettings().reducedFx ? 0 : this.landingTimer,
-    }, this.runnerPalette);
+      slip: this.cb.getSettings().reducedFx ? 0 : this.slipTimer / 0.8,
+    }, look.palette, look.accessory);
     ctx.restore();
   }
 }

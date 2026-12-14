@@ -3,15 +3,18 @@ import { GameEngine, type GameEventKey } from "@/game/engine";
 import { useGameStore, SKINS, getEngineSettings } from "@/game/store";
 import { unlockAudio, setMuted } from "@/game/audio";
 
+import type { PowerUpKind } from "@/game/rules";
+
 interface Props {
   paused: boolean;
   spawnEnabled?: boolean;
+  onPowerups?: (timers: Record<PowerUpKind, number>) => void;
   onScore: (score: number, coins: number, hearts: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
 }
 
-export function GameCanvas({ paused, spawnEnabled = true, onScore, onEvent, onGameOver }: Props) {
+export function GameCanvas({ paused, spawnEnabled = true, onPowerups, onScore, onEvent, onGameOver }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -24,6 +27,8 @@ export function GameCanvas({ paused, spawnEnabled = true, onScore, onEvent, onGa
     unlockAudio();
     const engine = new GameEngine(canvasRef.current, {
       onScore,
+      onPowerups,
+      getSkinId: () => useGameStore.getState().equippedSkin,
       onEvent,
       onGameOver,
       getSkinFilter: () => SKINS.find((s) => s.id === useGameStore.getState().equippedSkin)?.tint || "",
@@ -64,7 +69,7 @@ export function GameCanvas({ paused, spawnEnabled = true, onScore, onEvent, onGa
       pActive = false;
     };
 
-    const onPointerCancel = () => { pActive = false; };
+    const onPointerCancel = () => { engine.jumpRelease(); pActive = false; };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
