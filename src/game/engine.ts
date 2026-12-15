@@ -112,7 +112,7 @@ export class GameEngine {
   private runnerLooks = readRunnerLooks();
   private powerups: { x: number; y: number; kind: PowerUpKind }[] = [];
   private powerTimers: Record<PowerUpKind, number> = { magnet: 0, shield: 0, boost: 0 };
-  private powerTimer = 4;
+  private powerTimer = 0.5;
   private peels: { x: number; touched: boolean }[] = [];
   private peelTimer = 11;
   private slipTimer = 0;
@@ -230,7 +230,7 @@ export class GameEngine {
     this.collected = 0;
     this.powerups = [];
     this.powerTimers = { magnet: 0, shield: 0, boost: 0 };
-    this.powerTimer = 4;
+    this.powerTimer = 0.5;
     this.peels = [];
     this.peelTimer = 11;
     this.slipTimer = 0;
@@ -641,21 +641,6 @@ export class GameEngine {
       x.strokeStyle = "#000"; x.lineWidth = 6; x.strokeRect(30, 30, W - 60, 90);
       x.fillStyle = "#ffe89a"; x.font = "bold 44px serif"; x.textAlign = "center";
       x.fillText("سوق", W/2, 90);
-    } else if (kind === "donkey") {
-      // little donkey silhouette
-      x.fillStyle = "#8a7060";
-      x.fillRect(40, H - 110, W - 80, 60); // body
-      x.beginPath(); x.arc(W - 55, H - 115, 30, 0, Math.PI * 2); x.fill(); // head
-      x.strokeStyle = "#000"; x.lineWidth = 5; x.stroke();
-      x.strokeRect(40, H - 110, W - 80, 60);
-      // legs
-      x.fillStyle = "#8a7060";
-      x.fillRect(55, H - 50, 14, 40); x.fillRect(85, H - 50, 14, 40);
-      x.fillRect(W - 100, H - 50, 14, 40); x.fillRect(W - 70, H - 50, 14, 40);
-      // ears
-      x.beginPath(); x.moveTo(W - 70, H - 140); x.lineTo(W - 60, H - 165); x.lineTo(W - 52, H - 140); x.closePath(); x.fill(); x.stroke();
-      // saddle
-      x.fillStyle = "#c41a1a"; x.fillRect(70, H - 120, 90, 14); x.strokeRect(70, H - 120, 90, 14);
     } else if (kind === "trashpile") {
       // pile of bags and boxes
       x.fillStyle = "#1a1a1a";
@@ -710,7 +695,7 @@ export class GameEngine {
     if (!t) return;
     // Enforce a minimum air-gap from the previous obstacle so the player can always
     // land and re-jump. Gap scales with speed (faster → more room).
-    const minGap = 320 + (this.speed - 460) * 0.55 + Math.random() * 90;
+    const minGap = 320 + (this.speed * (this.powerTimers.boost > 0 ? 1.25 : 1) - 460) * 0.55 + Math.random() * 90;
     const rightMostObs = this.obstacles.reduce((m, o) => Math.max(m, o.x + o.w), -Infinity);
     // Also keep clear of any pending coin arc so coins don't sit inside an obstacle.
     const rightMostCoin = this.coins.reduce((m, c) => Math.max(m, c.x + 24), -Infinity);
@@ -911,7 +896,7 @@ export class GameEngine {
 
     // coins
     for (const c of this.coins) {
-      if (c.collected || !this.imgs.coin.complete) continue;
+      if (c.collected || !this.imgs.coin.complete || !this.imgs.coin.naturalWidth) continue;
       const sz = 36 + Math.sin(c.pulse) * 4;
       ctx.drawImage(this.imgs.coin, c.x - sz / 2, c.y - sz / 2, sz, sz);
     }
@@ -928,7 +913,7 @@ export class GameEngine {
     this.drawDog();
 
     // cat
-    if (this.activeEvent === "cat" && this.imgs.cat.complete) {
+    if (this.activeEvent === "cat" && this.imgs.cat.complete && this.imgs.cat.naturalWidth > 0) {
       ctx.drawImage(this.imgs.cat, this.catX, this.groundY - 60, 70, 60);
     }
 
@@ -936,7 +921,7 @@ export class GameEngine {
     this.drawPlayer();
 
     // police above
-    if (this.activeEvent === "police" && this.imgs.police.complete) {
+    if (this.activeEvent === "police" && this.imgs.police.complete && this.imgs.police.naturalWidth > 0) {
       const px = this.width - 130;
       ctx.drawImage(this.imgs.police, px, this.groundY - 130, 110, 130);
     }
@@ -1071,7 +1056,7 @@ export class GameEngine {
 
   // Procedural cartoon dog, side profile facing RIGHT, drawn in TOOHEMI's bold-outline style.
   private drawProceduralDog(ctx: CanvasRenderingContext2D, cx: number, feetY: number) {
-    const cyc = (this.timeAlive * (8 + (this.speed - 460) / 110)) * Math.PI * 2;
+    const cyc = this.stridePhase * 1.2 * Math.PI * 2;
     const swing = Math.sin(cyc);
     const swing2 = Math.sin(cyc + Math.PI);
     const bodyBob = Math.abs(Math.sin(cyc * 2)) * -2;

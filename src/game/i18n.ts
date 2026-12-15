@@ -180,7 +180,7 @@ export const T: Record<Lang, Dict> = {
     events: {
       water: "Le voisin jette de l'eau !",
       wedding: "Mariage sur la route !",
-      cat: "Un chat ! Chiens distraits",
+      cat: "Un chat sur la route !",
       police: "Police ! Ralentis",
     },
     skins: {
@@ -252,7 +252,7 @@ export const T: Record<Lang, Dict> = {
     events: {
       water: "الجار سكب الماء!",
       wedding: "عرس يقطع الطريق!",
-      cat: "قطة! تشتّت الكلاب",
+      cat: "قطة على الطريق!",
       police: "الشرطة! خفّف السرعة",
     },
     skins: {
