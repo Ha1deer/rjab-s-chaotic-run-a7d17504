@@ -63,9 +63,9 @@ export function StartScreen({ onPlay, onSettings, onMissions, onStore }: Props) 
         <div className="mt-auto mb-10 flex w-full max-w-sm flex-col items-center">
           <Button
             onClick={() => { sfx.click(); onPlay(); }}
-            className="btn-pop h-24 w-full gap-4 bg-primary text-primary-foreground text-4xl !px-8 !py-5 shadow-[0_10px_0_rgba(0,0,0,0.35)] animate-pop-in"
+            className="btn-pop h-16 w-56 max-w-full gap-3 bg-primary text-primary-foreground text-3xl !px-6 !py-3 shadow-[0_10px_0_rgba(0,0,0,0.35)] animate-pop-in"
           >
-            <Play className="!h-10 !w-10 shrink-0 fill-current" />
+            <Play className="!h-7 !w-7 shrink-0 fill-current" />
             {t.play}
           </Button>
           <Button disabled aria-label={`${t.campaign}: ${t.comingSoon}`} variant="outline" className="mt-5 h-auto border-2 border-border bg-card/90 px-5 py-2 text-foreground disabled:opacity-80 flex-col gap-0.5">
