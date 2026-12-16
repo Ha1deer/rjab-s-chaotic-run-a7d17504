@@ -50,26 +50,30 @@ export function StartScreen({ onPlay, onSettings, onMissions, onStore }: Props) 
         </Button>
       </header>
 
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-end pb-10 px-6 text-center">
-        <h1 className="title-pop text-6xl sm:text-8xl md:text-9xl leading-none animate-pop-in drop-shadow-[0_8px_0_rgba(0,0,0,0.55)]">
-          {t.title}
-        </h1>
-        <p className="mt-4 max-w-md text-base sm:text-xl font-bold text-primary-foreground drop-shadow-[0_2px_0_rgba(0,0,0,0.7)]">
-          {t.tagline}
-        </p>
+      <main className="relative z-10 flex flex-1 flex-col items-center px-6 text-center">
+        <div className="pt-6">
+          <h1 className="title-pop text-6xl sm:text-8xl md:text-9xl leading-none animate-pop-in drop-shadow-[0_8px_0_rgba(0,0,0,0.55)]">
+            {t.title}
+          </h1>
+          <p className="mt-4 max-w-md text-base sm:text-xl font-bold text-primary-foreground drop-shadow-[0_2px_0_rgba(0,0,0,0.7)]">
+            {t.tagline}
+          </p>
+        </div>
 
-        <Button
-          onClick={() => { sfx.click(); onPlay(); }}
-          className="btn-pop mt-6 bg-primary text-primary-foreground text-3xl !px-8 !py-4 shadow-[0_10px_0_rgba(0,0,0,0.35)] animate-pop-in"
-        >
-          <Play className="h-8 w-8 fill-current" />
-          {t.play}
-        </Button>
-        <Button disabled aria-label={`${t.campaign}: ${t.comingSoon}`} variant="outline" className="mt-5 h-auto border-2 border-border bg-card/90 px-5 py-2 text-foreground disabled:opacity-80 flex-col gap-0.5">
-          <span className="flex items-center gap-2 font-bold"><Lock className="h-4 w-4" />{t.campaign}</span>
-          <span className="text-xs text-muted-foreground">{t.comingSoon}</span>
-        </Button>
-        {rewardClaimed && <span role="status" className="chip mt-3"><Coins className="h-4 w-4 text-accent" /> +{DAILY_REWARD_COINS}</span>}
+        <div className="mt-auto mb-10 flex flex-col items-center">
+          <Button
+            onClick={() => { sfx.click(); onPlay(); }}
+            className="btn-pop bg-primary text-primary-foreground text-3xl !px-8 !py-4 shadow-[0_10px_0_rgba(0,0,0,0.35)] animate-pop-in"
+          >
+            <Play className="h-8 w-8 fill-current" />
+            {t.play}
+          </Button>
+          <Button disabled aria-label={`${t.campaign}: ${t.comingSoon}`} variant="outline" className="mt-5 h-auto border-2 border-border bg-card/90 px-5 py-2 text-foreground disabled:opacity-80 flex-col gap-0.5">
+            <span className="flex items-center gap-2 font-bold"><Lock className="h-4 w-4" />{t.campaign}</span>
+            <span className="text-xs text-muted-foreground">{t.comingSoon}</span>
+          </Button>
+          {rewardClaimed && <span role="status" className="chip mt-3"><Coins className="h-4 w-4 text-accent" /> +{DAILY_REWARD_COINS}</span>}
+        </div>
       </main>
 
       <footer className="relative z-10 flex items-center justify-center gap-3 p-5">
