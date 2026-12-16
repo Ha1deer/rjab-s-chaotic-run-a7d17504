@@ -59,6 +59,18 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "tycoon",      label: "Tycoon",       desc: "Earn 1000 coins total" },
   { id: "regular",     label: "Regular",      desc: "Play 10 runs" },
   { id: "addict",      label: "Addicted",     desc: "Play 30 runs" },
+  { id: "warm_up", label: "Warming Up", desc: "Reach 250m in one run" },
+  { id: "kilometer", label: "Kilometer Club", desc: "Reach 1000m in one run" },
+  { id: "road_runner", label: "Road Runner", desc: "Reach 2000m in one run" },
+  { id: "unstoppable", label: "Unstoppable", desc: "Reach 5000m in one run" },
+  { id: "pocket_money", label: "Pocket Money", desc: "Earn 50 coins total" },
+  { id: "treasure_hunter", label: "Treasure Hunter", desc: "Earn 2500 coins total" },
+  { id: "gold_vault", label: "Gold Vault", desc: "Earn 5000 coins total" },
+  { id: "getting_started", label: "Getting Into It", desc: "Play 5 runs" },
+  { id: "dedicated", label: "Dedicated Runner", desc: "Play 50 runs" },
+  { id: "century", label: "Century Runner", desc: "Play 100 runs" },
+  { id: "coin_rush", label: "Coin Rush", desc: "Collect 50 coins in one run" },
+  { id: "jackpot", label: "Jackpot", desc: "Collect 100 coins in one run" },
 ];
 
 function todayStr() {
@@ -193,6 +205,18 @@ export const useGameStore = create<GameStoreState>()(
           tycoon: ctx.lifetimeCoins >= 1000,
           regular: ctx.totalRuns >= 10,
           addict: ctx.totalRuns >= 30,
+          warm_up: ctx.distance >= 250,
+          kilometer: ctx.distance >= 1000,
+          road_runner: ctx.distance >= 2000,
+          unstoppable: ctx.distance >= 5000,
+          pocket_money: ctx.lifetimeCoins >= 50,
+          treasure_hunter: ctx.lifetimeCoins >= 2500,
+          gold_vault: ctx.lifetimeCoins >= 5000,
+          getting_started: ctx.totalRuns >= 5,
+          dedicated: ctx.totalRuns >= 50,
+          century: ctx.totalRuns >= 100,
+          coin_rush: coins >= 50,
+          jackpot: coins >= 100,
         };
         const unlocked: string[] = [];
         for (const a of ACHIEVEMENTS) {
