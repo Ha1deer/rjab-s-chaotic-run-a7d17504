@@ -3,7 +3,7 @@ import { useGameStore } from "./store";
 
 beforeEach(() => {
   localStorage.clear();
-  useGameStore.setState({ achievements: [], lifetimeCoins: 0, totalRuns: 0, dailyDay: "", dailyMissions: [] });
+  useGameStore.setState({ totalDistance: 0, trackedRuns: 0, bestRunCoins: 0, recentRuns: [], achievements: [], lifetimeCoins: 0, totalRuns: 0, dailyDay: "", dailyMissions: [] });
 });
 
 describe("new achievements", () => {
@@ -48,5 +48,37 @@ describe("new achievements", () => {
     const saved = JSON.parse(localStorage.getItem("ejrii-rjab-store") ?? "{}");
     expect(saved.state.achievements).toContain("warm_up");
     expect(useGameStore.getState().recordRun(250, 0).unlocked).not.toContain("warm_up");
+  });
+});
+describe('offline run statistics', () => {
+  it('adds distance, keeps the best coin run, and lists newest runs first', () => {
+    const store = useGameStore.getState;
+    store().recordRun(250, 30);
+    store().recordRun(100, 12);
+    expect(store().totalDistance).toBe(350);
+    expect(store().trackedRuns).toBe(2);
+    expect(store().bestRunCoins).toBe(30);
+    expect(store().recentRuns.map(r => r.distance)).toEqual([100, 250]);
+  });
+  it('keeps only the eight latest runs and saves totals after reopening', async () => {
+    for (let i = 1; i <= 10; i++) useGameStore.getState().recordRun(i * 10, i);
+    expect(useGameStore.getState().recentRuns.map(r => r.distance)).toEqual([100, 90, 80, 70, 60, 50, 40, 30]);
+    const saved = localStorage.getItem('ejrii-rjab-store')!;
+    useGameStore.setState({ totalDistance: 0, trackedRuns: 0, recentRuns: [] });
+    localStorage.setItem('ejrii-rjab-store', saved);
+    await useGameStore.persist.rehydrate();
+    expect(useGameStore.getState().totalDistance).toBe(550);
+    expect(useGameStore.getState().trackedRuns).toBe(10);
+    expect(useGameStore.getState().recentRuns).toHaveLength(8);
+  });
+  it('preserves old records without inventing missing past distances', async () => {
+    localStorage.setItem('ejrii-rjab-store', JSON.stringify({ version: 4, state: { highScore: 700, totalRuns: 12, lifetimeCoins: 340, coins: 100 } }));
+    await useGameStore.persist.rehydrate();
+    expect(useGameStore.getState().highScore).toBe(700);
+    expect(useGameStore.getState().totalRuns).toBe(12);
+    expect(useGameStore.getState().lifetimeCoins).toBe(340);
+    expect(useGameStore.getState().totalDistance).toBe(0);
+    expect(useGameStore.getState().trackedRuns).toBe(0);
+    expect(useGameStore.getState().recentRuns).toEqual([]);
   });
 });

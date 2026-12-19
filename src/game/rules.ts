@@ -17,3 +17,10 @@ export function shieldImpact(remaining: number) {
 export function pickupReach(kind: PowerUpKind, active: boolean) {
   return kind === 'magnet' && active ? 250 : 42;
 }
+
+export type CollisionRect = { x: number; y: number; w: number; h: number };
+/** A narrow, collision-free clearance above an obstacle; never a side impact. */
+export function isNearMissClearance(player: CollisionRect, obstacle: CollisionRect) {
+  const gap = obstacle.y - (player.y + player.h);
+  return player.x < obstacle.x + obstacle.w && player.x + player.w > obstacle.x && gap >= 0 && gap <= 24;
+}

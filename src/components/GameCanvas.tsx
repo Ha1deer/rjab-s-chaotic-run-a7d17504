@@ -8,13 +8,14 @@ import type { PowerUpKind } from "@/game/rules";
 interface Props {
   paused: boolean;
   spawnEnabled?: boolean;
+  onNearMiss?: () => void;
   onPowerups?: (timers: Record<PowerUpKind, number>) => void;
   onScore: (score: number, coins: number, hearts: number) => void;
   onEvent: (e: Exclude<GameEventKey, null>) => void;
   onGameOver: (score: number, coins: number) => void;
 }
 
-export function GameCanvas({ paused, spawnEnabled = true, onPowerups, onScore, onEvent, onGameOver }: Props) {
+export function GameCanvas({ paused, spawnEnabled = true, onNearMiss, onPowerups, onScore, onEvent, onGameOver }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -28,6 +29,7 @@ export function GameCanvas({ paused, spawnEnabled = true, onPowerups, onScore, o
     const engine = new GameEngine(canvasRef.current, {
       onScore,
       onPowerups,
+      onNearMiss,
       getSkinId: () => useGameStore.getState().equippedSkin,
       onEvent,
       onGameOver,

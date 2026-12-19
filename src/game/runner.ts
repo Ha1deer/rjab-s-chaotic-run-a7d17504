@@ -7,6 +7,8 @@ export interface RunnerPose {
   landing: number;
   /** Slip spin from a banana peel, 0..1. Purely visual. */
   slip?: number;
+  reaction?: number;
+  reactionVariant?: number;
 }
 
 export type Accessory = "none" | "football" | "groom" | "tourist" | "chef" | "astronaut" | "hero" | "jebba";
@@ -51,7 +53,9 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
   const cycle = pose.phase * Math.PI * 2;
   const bob = -Math.sin(cycle * 2) * 1.8 * (1 - air);
   const squash = Math.sin(Math.min(1, pose.landing / 0.18) * Math.PI) * 0.07;
-  const panic = air > 0 && pose.variant === 0;
+  const reacting = (pose.reaction ?? 0) > 0;
+  const reaction = Math.sin((pose.reaction ?? 0) * Math.PI);
+  const panic = (air > 0 && pose.variant === 0) || (reacting && pose.reactionVariant === 1);
   ctx.save();
   ctx.translate(cx, feetY);
   ctx.scale(1 + squash * 0.5, 1 - squash);
@@ -99,6 +103,11 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
     const targetHand = { x: rear ? -30 : 38, y: raised ? -118 : -88 };
     const e = { x: lerp(elbow.x, targetElbow.x, air), y: lerp(elbow.y, targetElbow.y, air) };
     const h = { x: lerp(hand.x, targetHand.x, air), y: lerp(hand.y, targetHand.y, air) };
+    if (reacting && !rear) {
+      const gesture = pose.reactionVariant === 0 ? { x: 15, y: -116 } : pose.reactionVariant === 1 ? { x: 38, y: -115 } : { x: 30, y: -91 };
+      e.x = lerp(e.x, 35, reaction); e.y = lerp(e.y, -88, reaction);
+      h.x = lerp(h.x, gesture.x, reaction); h.y = lerp(h.y, gesture.y, reaction);
+    }
     limb(shoulder, e, h, rear ? c.shirtShade : c.shirt, 10);
     ellipse(h.x, h.y, 5.5, 6, rear ? c.shade : c.skin);
   };
@@ -138,7 +147,7 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
     for (const [x, y] of [[-10, -72], [14, -60], [-2, -50]]) { ctx.beginPath(); ctx.arc(x, y + bob, 3.5, 0, Math.PI * 2); ctx.fill(); }
   }
   leg(false);
-  const hx = lerp(7, 1, air), hy = -104 + bob * 0.4;
+  const hx = lerp(7, 1, reacting ? Math.max(air, reaction) : air), hy = -104 + bob * 0.4;
   ellipse(hx, hy, 20, 22, c.skin);
   ellipse(hx - 14, hy + 3, 4.5, 6, c.shade);
   ellipse(hx + 4, hy + 18, 13, 5, c.skin);
@@ -149,7 +158,7 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
     ellipse(x, hy - 2, 4.5, panic ? 5.5 : 4, c.sole);
     ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(x + (air > 0.5 ? 0 : 2), hy - 1, 2, 0, Math.PI * 2); ctx.fill();
   };
-  if (air > 0.5) eye(hx - 8);
+  if (air > 0.5 || reacting) eye(hx - 8);
   eye(hx + 8);
   ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(hx + 3, hy - (panic ? 13 : 10)); ctx.lineTo(hx + 14, hy - 9); ctx.stroke();
@@ -185,7 +194,7 @@ export function drawRunner(ctx: CanvasRenderingContext2D, cx: number, feetY: num
   }
   arm(false);
   // Comedic exertion, not distorted whole-body spinning.
-  if (panic || pose.time % 3.5 > 3.15) {
+  if (reacting || panic || pose.time % 3.5 > 3.15) {
     ctx.fillStyle = c.sweat;
     for (let i = 0; i < 2; i++) {
       ctx.beginPath(); ctx.ellipse(hx - 29 - i * 7, hy + i * 8, 2, 4, -0.7, 0, Math.PI * 2); ctx.fill();

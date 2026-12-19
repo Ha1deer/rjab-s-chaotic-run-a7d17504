@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POWERUP_SECONDS, DAILY_REWARD_COINS, canClaimDaily, loseHeart, pickupReach, shieldImpact } from './rules';
+import { POWERUP_SECONDS, DAILY_REWARD_COINS, canClaimDaily, loseHeart, pickupReach, shieldImpact, isNearMissClearance } from './rules';
 import { useGameStore } from './store';
 
 describe('game rewards and power-ups', () => {
@@ -48,5 +48,19 @@ describe('game rewards and power-ups', () => {
     useGameStore.getState().equipSkin('chef');
     expect(useGameStore.getState().equippedSkin).toBe('classic');
     expect(useGameStore.getState().coins).toBe(299);
+  });
+});
+describe('near-miss clearance', () => {
+  const player = { x: 100, y: 100, w: 64, h: 114 };
+  it('recognises a narrow clearance above an overlapping obstacle', () => {
+    expect(isNearMissClearance(player, { x: 150, y: 214, w: 100, h: 100 })).toBe(true);
+    expect(isNearMissClearance(player, { x: 150, y: 238, w: 100, h: 100 })).toBe(true);
+  });
+  it('does not celebrate a collision', () => {
+    expect(isNearMissClearance(player, { x: 150, y: 213, w: 100, h: 100 })).toBe(false);
+  });
+  it('ignores a high jump or an obstacle that has not reached the runner', () => {
+    expect(isNearMissClearance(player, { x: 150, y: 239, w: 100, h: 100 })).toBe(false);
+    expect(isNearMissClearance(player, { x: 165, y: 220, w: 100, h: 100 })).toBe(false);
   });
 });

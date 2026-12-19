@@ -3,7 +3,7 @@ import { sfx } from "./audio";
 import { BG_SCENES } from "./preload";
 import { drawRunner, readRunnerLooks } from "./runner";
 import { obstacleSource } from "./obstacleAssets";
-import { POWERUP_SECONDS, loseHeart, shieldImpact, pickupReach, type PowerUpKind } from "./rules";
+import { POWERUP_SECONDS, loseHeart, shieldImpact, pickupReach, isNearMissClearance, type PowerUpKind } from "./rules";
 
 import binImg from "@/assets/obstacle-bin.webp";
 import scooterImg from "@/assets/obstacle-scooter.webp";
@@ -37,6 +37,7 @@ export interface GameCallbacks {
   onGameOver: (score: number, coins: number) => void;
   getSkinFilter: () => string;
   getSkinId?: () => string;
+  onNearMiss?: () => void;
   onPowerups?: (timers: Record<PowerUpKind, number>) => void;
   getSettings: () => GameSettings;
 }
@@ -46,6 +47,9 @@ export const MAX_HEARTS = 2;
 interface Obstacle {
   x: number; y: number; w: number; h: number;
   img: HTMLImageElement;
+  nearClearance?: boolean;
+  reacted?: boolean;
+  hit?: boolean;
 }
 interface Coin { x: number; y: number; collected: boolean; pulse: number; }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; }
@@ -109,6 +113,8 @@ export class GameEngine {
   private jumpVariant = 0;
   private stridePhase = 0;
   private landingTimer = 0;
+  private nearMissTimer = 0;
+  private nearMissVariant = 0;
   private runnerLooks = readRunnerLooks();
   private powerups: { x: number; y: number; kind: PowerUpKind }[] = [];
   private powerTimers: Record<PowerUpKind, number> = { magnet: 0, shield: 0, boost: 0 };
@@ -182,6 +188,9 @@ export class GameEngine {
     donkey: loadImage(obstacleSource("donkey").src, obstacleSource("donkey").fallback),
     oranges: loadImage(obstacleSource("oranges").src, obstacleSource("oranges").fallback),
     pots: loadImage(obstacleSource("pots").src, obstacleSource("pots").fallback),
+    handcart: loadImage(obstacleSource("handcart").src, obstacleSource("handcart").fallback),
+    breadstand: loadImage(obstacleSource("breadstand").src, obstacleSource("breadstand").fallback),
+    redscooter: loadImage(obstacleSource("redscooter").src, obstacleSource("redscooter").fallback),
     bicycle: loadImage(obstacleSource("bicycle").src, obstacleSource("bicycle").fallback),
     coin: loadImage(coinImg),
     cat: loadImage(catImg),
@@ -234,6 +243,7 @@ export class GameEngine {
     this.peels = [];
     this.peelTimer = 11;
     this.slipTimer = 0;
+    this.nearMissTimer = 0;
     this.cb.onPowerups?.({ ...this.powerTimers });
     this.dogX = DOG_OFFSCREEN_X;
     this.dogVisibleTimer = 0; // no intro cameo — dog only appears on hit
@@ -349,6 +359,7 @@ export class GameEngine {
 
   private update(dt: number) {
     this.timeAlive += dt;
+    this.nearMissTimer = Math.max(0, this.nearMissTimer - dt);
     for (const kind of Object.keys(this.powerTimers) as PowerUpKind[]) this.powerTimers[kind] = Math.max(0, this.powerTimers[kind] - dt);
     this.slipTimer = Math.max(0, this.slipTimer - dt);
     const speedMul = (this.activeEvent === "police" ? 0.55 : 1) * (this.powerTimers.boost > 0 ? 1.25 : 1) * (this.slipTimer > 0 ? 0.75 : 1);
@@ -683,6 +694,9 @@ export class GameEngine {
       { img: this.makeShape("hookah"),     w: 80,  h: 125, groundOffset: 9 },
       { img: this.makeShape("streetlamp"), w: 70,  h: 165, groundOffset: 8 },
       { img: this.makeShape("sign"),       w: 105, h: 150, groundOffset: 6 },
+      { img: this.imgs.handcart,           w: 174, h: 100, groundOffset: 0 },
+      { img: this.imgs.breadstand,         w: 146, h: 112, groundOffset: 0 },
+      { img: this.imgs.redscooter,         w: 157, h: 109, groundOffset: 0 },
       { img: this.imgs.donkey,             w: 122, h: 128, groundOffset: 0 },
       { img: this.imgs.oranges,            w: 106, h: 107, groundOffset: 0 },
       { img: this.imgs.pots,               w: 52, h: 120, groundOffset: 0 },
@@ -779,11 +793,20 @@ export class GameEngine {
         }
       }
     }
-    if (this.hurtTimer > 0) return;
     for (const o of this.obstacles) {
       if (this.boxesOverlap(pb, o)) {
-        this.hit();
-        break;
+        o.hit = true;
+        if (this.hurtTimer <= 0) this.hit();
+      } else if (this.hurtTimer <= 0 && isNearMissClearance(pb, o)) {
+        o.nearClearance = true;
+      }
+      if (!o.reacted && o.x + o.w <= pb.x) {
+        o.reacted = true;
+        if (o.nearClearance && !o.hit && this.hurtTimer <= 0) {
+          this.nearMissVariant = (this.nearMissVariant + 1) % 3;
+          this.nearMissTimer = 1.1;
+          this.cb.onNearMiss?.();
+        }
       }
     }
   }
@@ -1279,6 +1302,8 @@ export class GameEngine {
     const look = this.runnerLooks[this.cb.getSkinId?.() || "classic"] || this.runnerLooks.classic;
     ctx.filter = "none";
     drawRunner(ctx, cx, feetY, {
+      reaction: this.nearMissTimer / 1.1,
+      reactionVariant: this.nearMissVariant,
       phase: this.stridePhase,
       time: this.timeAlive,
       airborne: jumping ? Math.min(1, height / 55) : 0,

@@ -36,7 +36,7 @@ export const BG_SCENES: string[] = [
 const CRITICAL_ASSETS: string[] = [
   binImg, scooterImg, watermelonImg, tagineImg, cartImg, scooterPileImg,
   olivesImg, couscousImg, spicesImg, coinImg, catImg, policeImg,
-  ...(["donkey", "oranges", "pots", "bicycle"] as const).map(key => obstacleSource(key).fallback),
+  ...(["donkey", "oranges", "pots", "bicycle", "handcart", "breadstand", "redscooter"] as const).map(key => obstacleSource(key).fallback),
 ];
 
 let cached: Promise<void> | null = null;

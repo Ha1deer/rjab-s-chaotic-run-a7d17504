@@ -92,7 +92,13 @@ function rollDailyMissions(): Mission[] {
   return picks.map((p) => ({ ...p, progress: 0, claimed: false }));
 }
 
+export interface RunSummary { distance: number; coins: number; at: string }
+
 interface GameStoreState {
+  totalDistance: number;
+  trackedRuns: number;
+  bestRunCoins: number;
+  recentRuns: RunSummary[];
   lang: Lang;
   rewardDay: string;
   claimDailyReward: () => boolean;
@@ -131,6 +137,10 @@ interface GameStoreState {
 export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
+      totalDistance: 0,
+      trackedRuns: 0,
+      bestRunCoins: 0,
+      recentRuns: [],
       lang: "en",
       rewardDay: "",
       claimDailyReward: () => {
@@ -228,6 +238,10 @@ export const useGameStore = create<GameStoreState>()(
         set({
           lifetimeCoins,
           totalRuns,
+          totalDistance: (s.totalDistance ?? 0) + distance,
+          trackedRuns: (s.trackedRuns ?? 0) + 1,
+          bestRunCoins: Math.max(s.bestRunCoins ?? 0, coins),
+          recentRuns: [{ distance, coins, at: new Date().toISOString() }, ...(s.recentRuns ?? [])].slice(0, 8),
           dailyDay: today,
           dailyMissions: missions,
           achievements: Array.from(owned),
@@ -249,10 +263,14 @@ export const useGameStore = create<GameStoreState>()(
     }),
     {
       name: "ejrii-rjab-store",
-      version: 4,
+      version: 5,
       migrate: (state: unknown, _version) => {
         const s = (state ?? {}) as Partial<GameStoreState> & { lang?: string };
         if (!s.lang || !["en", "fr", "ar"].includes(s.lang)) s.lang = "en";
+        s.totalDistance ??= 0;
+        s.trackedRuns ??= 0;
+        s.bestRunCoins ??= 0;
+        s.recentRuns ??= [];
         s.lifetimeCoins ??= s.coins ?? 0;
         s.totalRuns ??= 0;
         s.achievements ??= [];

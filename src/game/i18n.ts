@@ -9,6 +9,15 @@ export const LANG_META: Record<Lang, { label: string; flag: string; dir: "ltr" |
 
 
 type Dict = {
+  statistics: string;
+  totalDistance: string;
+  totalRuns: string;
+  lifetimeCoins: string;
+  bestRunCoins: string;
+  recentRuns: string;
+  noRuns: string;
+  trackingNote: string;
+  nearMiss: string;
   title: string;
   tagline: string;
   play: string;
@@ -75,6 +84,15 @@ type Dict = {
 
 export const T: Record<Lang, Dict> = {
   en: {
+    statistics: "Run statistics",
+    totalDistance: "Total distance",
+    totalRuns: "Total runs",
+    lifetimeCoins: "Coins collected",
+    bestRunCoins: "Best coin run",
+    recentRuns: "Recent runs",
+    noRuns: "Finish a run to see it here.",
+    trackingNote: "Distance, coin-run records and run history are tracked from this update. Earlier totals and your high score are kept.",
+    nearMiss: "That was close!",
     title: "Run, TOOHEMI!",
     tagline: "Run TOOHEMI, run! The dogs are coming!",
     play: "Play",
@@ -147,6 +165,15 @@ export const T: Record<Lang, Dict> = {
     achievementUnlocked: "Achievement unlocked!",
   },
   fr: {
+    statistics: "Statistiques",
+    totalDistance: "Distance totale",
+    totalRuns: "Parties jouées",
+    lifetimeCoins: "Pièces collectées",
+    bestRunCoins: "Record de pièces",
+    recentRuns: "Parties récentes",
+    noRuns: "Termine une partie pour la voir ici.",
+    trackingNote: "La distance, les records de pièces par partie et l’historique sont suivis depuis cette mise à jour. Les anciens totaux et le meilleur score sont conservés.",
+    nearMiss: "C’était juste !",
     title: "Cours, TOOHEMI !",
     tagline: "Cours TOOHEMI, cours ! Les chiens arrivent !",
     play: "Jouer",
@@ -219,6 +246,15 @@ export const T: Record<Lang, Dict> = {
     achievementUnlocked: "Succès débloqué !",
   },
   ar: {
+    statistics: "إحصائيات الجولات",
+    totalDistance: "المسافة الإجمالية",
+    totalRuns: "عدد الجولات",
+    lifetimeCoins: "العملات المجموعة",
+    bestRunCoins: "أفضل جولة عملات",
+    recentRuns: "الجولات الأخيرة",
+    noRuns: "أكمل جولة لتظهر هنا.",
+    trackingNote: "يبدأ تسجيل المسافة وأفضل جولة عملات وسجل الجولات من هذا التحديث. تبقى المجاميع السابقة وأفضل نتيجة محفوظة.",
+    nearMiss: "نجوت بأعجوبة!",
     title: "اجرِ يا توهامي!",
     tagline: "اجرِ يا توهامي، الكلاب وراك!",
     play: "العب",

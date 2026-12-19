@@ -7,6 +7,8 @@ type EngineProbe = {
   dogX: number; powerTimers: { shield: number; magnet: number; boost: number };
   powerups: { x: number; y: number; kind: string }[];
   peels: { x: number; touched: boolean }[]; coins: { x: number; y: number; collected: boolean }[];
+  obstacles: { x: number; y: number; w: number; h: number; img: HTMLImageElement; nearClearance?: boolean; reacted?: boolean; hit?: boolean }[];
+  nearMissTimer: number;
   slipTimer: number; py: number; px: number; groundY: number;
   hit(): void; drawDog(): void; handleCollisions(): void;
 };
@@ -76,5 +78,34 @@ describe('engine regression rules', () => {
     expect(peel.touched).toBe(true);
     expect(probe.slipTimer).toBe(0.8);
     expect(probe.hearts).toBe(2);
+  });
+});
+describe('near-miss reactions', () => {
+  it('reacts once after a narrow clean clearance without changing hearts', () => {
+    const { probe } = setup();
+    probe.py = 100;
+    const o = { x: probe.px + 60, y: 229, w: 100, h: 100, img: new Image() };
+    probe.obstacles = [o];
+    probe.handleCollisions();
+    expect(probe.nearMissTimer).toBe(0);
+    o.x = probe.px - 100;
+    probe.handleCollisions();
+    expect(probe.nearMissTimer).toBe(1.1);
+    expect(probe.hearts).toBe(2);
+    probe.nearMissTimer = 0;
+    probe.handleCollisions();
+    expect(probe.nearMissTimer).toBe(0);
+  });
+  it('never celebrates an obstacle that hit the runner', () => {
+    const { probe } = setup();
+    probe.py = 100;
+    const o = { x: probe.px + 60, y: 200, w: 100, h: 100, img: new Image(), nearClearance: true };
+    probe.obstacles = [o];
+    probe.handleCollisions();
+    expect(probe.hearts).toBe(1);
+    probe.hurtTimer = 0;
+    o.x = probe.px - 100;
+    probe.handleCollisions();
+    expect(probe.nearMissTimer).toBe(0);
   });
 });

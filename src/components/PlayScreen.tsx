@@ -22,6 +22,9 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
   const [paused, setPaused] = useState(false);
   const [event, setEvent] = useState<{ key: Exclude<GameEventKey, null>; id: number } | null>(null);
   const [showHint, setShowHint] = useState(true);
+  const [nearMiss, setNearMiss] = useState(false);
+  const reactionTimeout = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(reactionTimeout.current), []);
   const high = useGameStore((s) => s.highScore);
   const eventIdRef = useRef(0);
 
@@ -34,6 +37,11 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
     <div className="absolute inset-0 overflow-hidden">
       <GameCanvas
         paused={paused}
+        onNearMiss={() => {
+          clearTimeout(reactionTimeout.current);
+          setNearMiss(true);
+          reactionTimeout.current = setTimeout(() => setNearMiss(false), 1100);
+        }}
         onPowerups={setPowerups}
         onScore={(s, c, h) => { setScore(s); setCoins(c); setHearts(h); }}
         onEvent={(e) => {
@@ -88,6 +96,8 @@ export function PlayScreen({ onExit, onGameOver }: Props) {
           </div>
         </div>
       )}
+
+      {nearMiss && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-36 z-20 flex justify-center"><span className="chip bg-secondary text-secondary-foreground animate-pop-in">{t.nearMiss}</span></div>}
 
       {/* Controls hint */}
       {showHint && (
